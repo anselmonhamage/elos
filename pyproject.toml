@@ -1,0 +1,55 @@
+[project]
+name = "elos"
+version = "2.0.0"
+description = "Elos — Comunidade Dev, Partilha Tecnológica e Espaços de Celebração Self-Hosted"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-ra -q --strict-markers"
+markers = [
+    "unit: testes unitários isolados de serviços, modelos e utilitários",
+    "integration: testes de integração de blueprints, rotas HTTP, privacidade e persistência",
+    "e2e: testes End-to-End de jornadas completas multi-utilizador",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::ResourceWarning",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+omit = [
+    "app/static/*",
+    "app/templates/*",
+    "app/**/__pycache__/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+check_untyped_defs = true
+ignore_missing_imports = true
+exclude = [
+    "venv",
+    "migrations",
+    "build",
+    "dist",
+]

@@ -1,8 +1,9 @@
-# Uploads de Usuários
+# Uploads de Utilizadores (Self-Hosted)
 uploads/*
+app/static/uploads/*
+!app/static/uploads/.gitkeep
 static/uploads/*
 !static/uploads/.gitkeep
-!uploads/.gitkeep
 
 # Ambientes Virtuais & Pacotes
 venv/
@@ -15,11 +16,24 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 
-# Banco de Dados & Instância Local
+# Cobertura e Relatórios de Teste
+.coverage
+coverage.xml
+htmlcov/
+junit.xml
+test-results/
+
+# Banco de Dados, Logs & Instância Local
 instance/*.db
+instance/*.sqlite3
 *.db
 *.sqlite3
+postgres_data/
+logs/
 
 # Arquivos de Configuração Sensíveis
 .env

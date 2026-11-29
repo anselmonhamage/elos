@@ -3,15 +3,17 @@ services:
     image: postgres:16-alpine
     container_name: elos_postgres
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-elos_db}
       POSTGRES_USER: ${POSTGRES_USER:-elos_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-elos_prod_pass_2026}
-      PGDATA: /var/lib/postgresql/data/pgdata
-    ports:
-      - "${POSTGRES_PORT:-5434}:5432"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-elos_secure_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-elos_db}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - ./postgres_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    shm_size: 256mb
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-elos_user} -d ${POSTGRES_DB:-elos_db}"]
       interval: 10s
@@ -19,6 +21,21 @@ services:
       retries: 5
       start_period: 10s
 
-volumes:
-  postgres_data:
-    driver: local
+  app:
+    build: .
+    container_name: elos_app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      IS_PRODUCTION: "True"
+      FLASK_PORT: "${FLASK_PORT:-8000}"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-elos_user}:${POSTGRES_PASSWORD:-elos_secure_pass}@postgres:5432/${POSTGRES_DB:-elos_db}
+    volumes:
+      - ./app/static/uploads:/app/app/static/uploads
+      - ./logs:/app/logs
+    ports:
+      - "${FLASK_PORT:-8000}:${FLASK_PORT:-8000}"
+    depends_on:
+      postgres:
+        condition: service_healthy

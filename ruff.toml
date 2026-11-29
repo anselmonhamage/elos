@@ -1,0 +1,18 @@
+# Configuração Ruff — alinhada ao padrão de qualidade do Elos
+line-length = 120
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "W", "I"]
+ignore = [
+    "E501",  # Line too long (controlado por convenção)
+    "W291",  # Trailing whitespace
+    "W293",  # Blank line contains whitespace
+]
+
+[lint.per-file-ignores]
+"app/models/__init__.py" = ["F401"]
+"app/services/__init__.py" = ["F401"]
+"app/forms/__init__.py" = ["F401"]
+"app/blueprints/__init__.py" = ["F401"]
+"migrations/*" = ["E", "F", "W", "I"]

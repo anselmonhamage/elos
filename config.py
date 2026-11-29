@@ -1,50 +1,83 @@
+"""Configuração centralizada da aplicação Elos (Self-Hosted).
+
+Suporta desenvolvimento local com SQLite e produção self-hosted com PostgreSQL
+controlado por variáveis de ambiente no ficheiro `.env`.
+"""
+
+from __future__ import annotations
+
 import os
+from datetime import timedelta
 
-class Config:
-    SECRET_KEY = os.environ.get('SECRET_KEY', 'default_secret_key_change_me')
-    SQLALCHEMY_TRACK_MODIFICATIONS = False
-    MAX_CONTENT_LENGTH = 16 * 1024 * 1024
-    
-    # Upload folder
-    BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-    UPLOAD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads')
-    
-    # Storage Configuration
-    STORAGE_PROVIDER = os.environ.get('STORAGE_PROVIDER', 'local')
-    GCS_BUCKET_NAME = os.environ.get('GCS_BUCKET_NAME')
+from dotenv import load_dotenv
 
-class DevelopmentConfig(Config):
-    DEBUG = True
-    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or \
-        f"sqlite:///{os.path.join(Config.BASE_DIR, 'instance', 'birthday.db')}"
+load_dotenv()
 
-class TestingConfig(Config):
-    TESTING = True
-    SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
-    WTF_CSRF_ENABLED = False
-    DEBUG = True
 
-class ProductionConfig(Config):
-    DEBUG = False
-    
-    @property
-    def SECRET_KEY(self):
-        val = os.environ.get('SECRET_KEY')
-        if not val or val == 'default_secret_key_change_me':
-            raise ValueError("SECRET_KEY environment variable is required in production!")
-        return val
+def _parse_bool(value: str | bool | None, default: bool = False) -> bool:
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return default
+    return str(value).strip().lower() in ("true", "1", "yes", "on")
 
-    @property
-    def SQLALCHEMY_DATABASE_URI(self):
-        database_url = os.environ.get('DATABASE_URL')
-        if not database_url:
-            raise ValueError("DATABASE_URL environment variable is required in production!")
-        if database_url.startswith("postgres://"):
-            database_url = database_url.replace("postgres://", "postgresql://", 1)
-        return database_url
 
-config_by_name = {
-    'development': DevelopmentConfig,
-    'testing': TestingConfig,
-    'production': ProductionConfig
+def _parse_int(value: str | int | None, default: int) -> int:
+    if isinstance(value, int):
+        return value
+    if value is None:
+        return default
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _normalize_database_url(url: str) -> str:
+    if url.startswith("postgres://"):
+        return url.replace("postgres://", "postgresql://", 1)
+    return url
+
+
+IS_PRODUCTION = _parse_bool(os.environ.get("IS_PRODUCTION"), default=False)
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+if IS_PRODUCTION and DATABASE_URL:
+    SQLALCHEMY_DATABASE_URI = _normalize_database_url(DATABASE_URL)
+else:
+    SQLALCHEMY_DATABASE_URI = "sqlite:///elos.db"
+
+SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+SECRET_KEY = os.environ.get("SECRET_KEY", "elos-dev-secret-change-in-production")
+
+WTF_CSRF_ENABLED = True
+WTF_CSRF_TIME_LIMIT = 3600
+WTF_CSRF_HEADERS = ["X-CSRFToken", "X-CSRF-Token"]
+
+REMEMBER_COOKIE_DURATION = timedelta(days=30)
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SECURE = _parse_bool(
+    os.environ.get("SESSION_COOKIE_SECURE"),
+    default=IS_PRODUCTION,
+)
+
+DEBUG = _parse_bool(os.environ.get("FLASK_DEBUG"), default=not IS_PRODUCTION)
+
+MAX_CONTENT_LENGTH = _parse_int(os.environ.get("MAX_CONTENT_LENGTH"), 16 * 1024 * 1024)
+MAX_IMAGE_SIZE_MB = _parse_int(os.environ.get("MAX_IMAGE_SIZE_MB"), 10)
+ALLOWED_IMAGE_EXTENSIONS = {
+    ext.strip().lower()
+    for ext in os.environ.get("ALLOWED_IMAGE_EXTENSIONS", "jpg,jpeg,png,webp,gif").split(",")
+    if ext.strip()
 }
+
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get(
+        "CORS_ORIGINS",
+        "http://localhost:5000,http://127.0.0.1:5000,http://localhost:8000,http://127.0.0.1:8000",
+    ).split(",")
+    if origin.strip()
+]
