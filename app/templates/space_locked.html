@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Acesso Restrito — {{ space.title }} | Elos{% endblock %}
+
+{% block content %}
+{% set owner_obj = space.owner if space.owner is defined else None %}
+{% set owner_username = owner_obj.username if owner_obj else (space.owner_username or '') %}
+{% set owner_name = owner_obj.name if owner_obj else (space.owner_name or 'Anfitrião') %}
+{% set owner_avatar = owner_obj.profile_image if owner_obj else space.owner_avatar %}
+{% set owner_initials = owner_obj.initials if owner_obj else (space.owner_initials or 'EL') %}
+{% set occasion_labels = {
+    'birthday': '🎂 Aniversário Dev',
+    'promotion': '🚀 Promoção',
+    'launch': '✨ Lançamento',
+    'milestone': '🏆 Conquista',
+    'tribute': '💖 Homenagem'
+} %}
+
+<div class="main-container">
+    <section class="locked-gate-card">
+        <div class="locked-icon-circle">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+
+        <div class="badges-row" style="justify-content:center;">
+            <span class="pill-badge pill-occasion-{{ space.occasion_type or 'tribute' }}">
+                {{ occasion_labels.get(space.occasion_type, 'Celebração') }}
+            </span>
+            {% if space.visibility == 'private' %}
+                <span class="pill-badge pill-vis-private">Privado por Convite</span>
+            {% else %}
+                <span class="pill-badge pill-vis-followers">Apenas Seguidores</span>
+            {% endif %}
+        </div>
+
+        <h1 style="font-size:1.55rem;font-weight:800;line-height:1.25;">{{ space.title }}</h1>
+
+        {% if space.visibility == 'private' %}
+            <p class="card-desc" style="margin-bottom:4px;">
+                Este espaço de celebração é <strong>privado</strong>. Apenas o anfitrião e pessoas que receberem o link secreto de convite podem visualizá-lo e participar.
+            </p>
+        {% else %}
+            <p class="card-desc" style="margin-bottom:4px;">
+                Este espaço de celebração é exclusivo para <strong>seguidores aceitos</strong> de <span class="handle-link">@{{ owner_username }}</span>. Siga este perfil para desbloquear o acesso assim que for aprovado!
+            </p>
+        {% endif %}
+
+        {% if owner_username %}
+            <a href="/@{{ owner_username }}" class="locked-owner-chip">
+                {% if owner_avatar %}
+                    <img src="{{ owner_avatar }}" alt="{{ owner_name }}" class="avatar-circle">
+                {% else %}
+                    <span class="avatar-circle">{{ owner_initials }}</span>
+                {% endif %}
+                <div style="text-align:left;">
+                    <div style="font-weight:700;font-size:0.9rem;">{{ owner_name }}</div>
+                    <div class="handle-link">@{{ owner_username }}</div>
+                </div>
+            </a>
+        {% endif %}
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px;">
+            {% if space.visibility == 'followers' %}
+                {% if current_user.is_authenticated and owner_username %}
+                    {% set rel = relationship_status or 'none' %}
+                    <button
+                        type="button"
+                        class="btn-follow-toggle {% if rel == 'following' %}btn-following{% elif rel == 'pending' %}btn-pending{% else %}btn-follow{% endif %}"
+                        data-username="{{ owner_username }}"
+                        data-status="{{ rel }}"
+                        data-reload-on-follow="true"
+                    >
+                        {% if rel == 'following' %}Seguindo @{{ owner_username }}{% elif rel == 'pending' %}Solicitação Pendente{% else %}Seguir @{{ owner_username }}{% endif %}
+                    </button>
+                {% elif not current_user.is_authenticated %}
+                    <button type="button" class="btn btn-primary" data-open-modal="login-modal">Entrar para Seguir</button>
+                    <button type="button" class="btn btn-outline-pink" data-open-modal="register-modal">Criar Conta</button>
+                {% endif %}
+            {% elif not current_user.is_authenticated %}
+                <button type="button" class="btn btn-primary" data-open-modal="login-modal">Entrar na Minha Conta</button>
+            {% endif %}
+            <a href="/spaces" class="btn btn-outline">Voltar às Celebrações</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

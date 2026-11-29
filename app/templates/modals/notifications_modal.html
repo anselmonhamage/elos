@@ -1,0 +1,24 @@
+<div id="notifications-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card modal-card-lg">
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:36px;margin-bottom:6px;">
+            <h2 class="modal-title" style="margin-bottom:0;padding-right:0;">Notificações &amp; Pedidos</h2>
+            <button type="button" id="mark-all-notifs-read-btn" class="btn btn-xs btn-outline">Marcar todas como lidas</button>
+        </div>
+        <p class="modal-subtitle">Acompanhe novos seguidores, solicitações pendentes, felicitações e comentários.</p>
+
+        <div class="modal-body-scroll">
+            <div id="pending-requests-section" class="hidden">
+                <h3 class="notif-section-title">Pedidos de Seguimento Pendentes</h3>
+                <div id="pending-requests-list" class="sidebar-list" style="margin-bottom:14px;"></div>
+            </div>
+
+            <div>
+                <h3 class="notif-section-title">Atividade Recente</h3>
+                <div id="notifications-list" class="sidebar-list">
+                    <p class="form-help">Carregando notificações...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

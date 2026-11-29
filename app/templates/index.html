@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}Elos — {{ 'Explorar Comunidade Dev' if active_tab == 'explore' else 'Feed & Celebrações Dev' }}{% endblock %}
+
+{% block content %}
+{% set occasion_labels = {
+    'birthday': '🎂 Aniversário Dev',
+    'promotion': '🚀 Promoção',
+    'launch': '✨ Lançamento',
+    'milestone': '🏆 Conquista',
+    'tribute': '💖 Homenagem'
+} %}
+{% set visibility_labels = {
+    'public': 'Público',
+    'followers': 'Seguidores',
+    'private': 'Privado'
+} %}
+{% set base_feed_url = '/explore' if active_tab == 'explore' else '/' %}
+
+<div class="page-container">
+    {# Top Hero Strip (for guests or featuring a celebration spotlight) #}
+    {% if (not current_user.is_authenticated) or featured_space %}
+        <section class="hub-hero-banner">
+            <div>
+                <span class="hub-hero-kicker">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    <span>self-hosted &middot; dev community</span>
+                </span>
+                <h1 class="hub-hero-title">
+                    Celebre marcos, compartilhe código e <span>crie elos</span> na comunidade tech.
+                </h1>
+                <p class="hub-hero-subtitle">
+                    Crie espaços interativos de celebração com galeria, mensagem especial, terminal dev e mural de felicitações &mdash; com privacidade por seguidores ou link de convite.
+                </p>
+                <div class="hub-hero-actions">
+                    {% if current_user.is_authenticated %}
+                        <button type="button" class="btn btn-primary" data-open-modal="create-space-modal">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            <span>Nova Celebração</span>
+                        </button>
+                        <button type="button" class="btn btn-outline-pink" data-open-modal="create-post-modal">
+                            <span>+ Nova Partilha Dev</span>
+                        </button>
+                    {% else %}
+                        <button type="button" class="btn btn-primary" data-open-modal="register-modal">
+                            <span>Criar Conta Dev</span>
+                        </button>
+                        <button type="button" class="btn btn-outline-pink" data-open-modal="login-modal">
+                            <span>Entrar</span>
+                        </button>
+                    {% endif %}
+                    <a href="/spaces" class="btn btn-outline">Explorar Celebrações</a>
+                </div>
+            </div>
+
+            {% if featured_space %}
+                {% set fs_owner_username = featured_space.owner_username if featured_space is mapping else (featured_space.owner.username if featured_space.owner else '') %}
+                {% set fs_wishes_count = featured_space.wishes_count if featured_space is mapping else (featured_space.wishes.count() if featured_space.wishes is defined else 0) %}
+                <div class="hero-spotlight-card">
+                    <div class="hero-spotlight-top">
+                        <span class="hero-spotlight-tag">DESTAQUE DA COMUNIDADE</span>
+                        <span class="pill-badge pill-occasion-{{ featured_space.occasion_type or 'tribute' }}">
+                            {{ occasion_labels.get(featured_space.occasion_type, 'Celebração') }}
+                        </span>
+                    </div>
+                    <h2 class="hero-spotlight-title">{{ featured_space.title }}</h2>
+                    <p class="hero-spotlight-desc">{{ featured_space.subtitle or featured_space.welcome_content }}</p>
+                    <div class="hero-spotlight-meta">
+                        <span>
+                            {% if fs_owner_username %}
+                                por <a href="/@{{ fs_owner_username }}" style="color:#ff758c;font-family:var(--font-code);font-weight:600;">@{{ fs_owner_username }}</a>
+                            {% endif %}
+                            &middot; {{ fs_wishes_count }} recados
+                        </span>
+                        <a href="/celebrations/{{ featured_space.slug }}" class="btn btn-primary btn-xs btn-pill">Abrir Celebração &rarr;</a>
+                    </div>
+                </div>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <div class="hub-layout">
+        {# Main Feed Column #}
+        <div class="hub-main">
+            {# Inline Quick Composer Prompt Bar (logged in) #}
+            {% if current_user.is_authenticated %}
+                <div class="quick-composer-card">
+                    {% if current_user.profile_image %}
+                        <img src="{{ current_user.profile_image }}" alt="{{ current_user.name }}" class="avatar-circle avatar-md">
+                    {% else %}
+                        <span class="avatar-circle avatar-md">{{ current_user.initials }}</span>
+                    {% endif %}
+                    <button type="button" class="quick-composer-trigger" data-open-modal="create-post-modal">
+                        O que você construiu, celebrou ou descobriu hoje, {{ current_user.name.split()[0] }}?
+                    </button>
+                    <button type="button" class="btn btn-outline-pink btn-sm btn-pill" data-open-modal="create-space-modal" title="Criar novo espaço de celebração">
+                        🎉 Celebração
+                    </button>
+                </div>
+            {% endif %}
+
+            {# Celebration Spaces Highlight Strip #}
+            {% if visible_spaces %}
+                <section aria-label="Espaços de Celebração em Destaque">
+                    <div class="section-header-row">
+                        <h2 class="section-heading">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--pink-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                            <span>Espaços de Celebração</span>
+                        </h2>
+                        <a href="/spaces" class="section-link">Ver todos &rarr;</a>
+                    </div>
+                    <div class="spaces-strip">
+                        {% for sp in visible_spaces %}
+                            <a href="/celebrations/{{ sp.slug }}" class="space-mini-card">
+                                <div class="badges-row">
+                                    <span class="pill-badge pill-occasion-{{ sp.occasion_type or 'tribute' }}">
+                                        {{ occasion_labels.get(sp.occasion_type, 'Celebração') }}
+                                    </span>
+                                    <span class="pill-badge pill-vis-{{ sp.visibility or 'public' }}">
+                                        {{ visibility_labels.get(sp.visibility, 'Público') }}
+                                    </span>
+                                </div>
+                                <h3 class="space-mini-title">{{ sp.title }}</h3>
+                                {% if sp.subtitle %}
+                                    <p style="font-size:0.8rem;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">{{ sp.subtitle }}</p>
+                                {% endif %}
+                                <div class="space-mini-footer">
+                                    <span class="handle-link">@{{ sp.owner_username }}</span>
+                                    <span>{{ sp.wishes_count or 0 }} felicitações</span>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+
+            {# Feed Filter Bar #}
+            <section class="feed-filter-card" aria-label="Filtros do Feed">
+                <div class="feed-tabs-row">
+                    <div class="feed-tabs">
+                        {% if current_user.is_authenticated %}
+                            <a href="/" class="feed-tab {% if active_tab == 'following' %}active{% endif %}">Para Você / Seguindo</a>
+                        {% endif %}
+                        <a href="/explore" class="feed-tab {% if active_tab == 'explore' %}active{% endif %}">Explorar Público</a>
+                    </div>
+
+                    {% if current_user.is_authenticated %}
+                        <button type="button" class="btn btn-primary btn-xs btn-pill" data-open-modal="create-post-modal">+ Nova Partilha</button>
+                    {% endif %}
+                </div>
+
+                <div class="filter-chips-row">
+                    {% set type_filters = [
+                        ('', 'Todos'),
+                        ('kudos', '💖 Kudos'),
+                        ('milestone', '🏆 Conquistas'),
+                        ('snippet', '💻 Snippets'),
+                        ('discussion', '💬 Discussões'),
+                        ('release', '🚀 Releases')
+                    ] %}
+                    {% for t_key, t_label in type_filters %}
+                        {% set qs_parts = [] %}
+                        {% if t_key %}{% set _ = qs_parts.append('type=' ~ t_key) %}{% endif %}
+                        {% if active_tag %}{% set _ = qs_parts.append('tag=' ~ (active_tag | urlencode)) %}{% endif %}
+                        {% if search_query %}{% set _ = qs_parts.append('q=' ~ (search_query | urlencode)) %}{% endif %}
+                        <a href="{{ base_feed_url }}{% if qs_parts %}?{{ qs_parts | join('&') }}{% endif %}" class="filter-chip {% if (active_post_type or '') == t_key %}active{% endif %}">
+                            {{ t_label }}
+                        </a>
+                    {% endfor %}
+                </div>
+
+                {% if active_tag or search_query %}
+                    <div class="active-filter-banner">
+                        <span>
+                            Filtrando por:
+                            {% if active_tag %}<strong class="font-code">#{{ active_tag }}</strong>{% endif %}
+                            {% if search_query %}<strong>"{{ search_query }}"</strong>{% endif %}
+                        </span>
+                        <a href="{{ base_feed_url }}" class="btn btn-xs btn-outline">Limpar filtro &times;</a>
+                    </div>
+                {% endif %}
+            </section>
+
+            {# Dev Posts Feed #}
+            <section id="posts-feed-list" class="posts-feed-list" aria-label="Publicações da Comunidade Dev">
+                {% if posts %}
+                    {% for post in posts %}
+                        {% include 'components/post_card.html' %}
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state-card">
+                        <div class="empty-state-icon">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                        </div>
+                        <h3>Nenhuma partilha encontrada aqui</h3>
+                        <p class="card-desc" style="margin-bottom:4px;">
+                            {% if active_tab == 'following' %}
+                                Comece seguindo outros devs na barra lateral ou publique sua primeira conquista!
+                            {% else %}
+                                Seja a primeira pessoa a publicar um kudos, conquista ou snippet técnico.
+                            {% endif %}
+                        </p>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+                            {% if current_user.is_authenticated %}
+                                <button type="button" class="btn btn-primary btn-sm" data-open-modal="create-post-modal">+ Criar Partilha</button>
+                            {% endif %}
+                            {% if active_tab == 'following' %}
+                                <a href="/explore" class="btn btn-outline btn-sm">Ver Explorar Público</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            </section>
+
+            {# Pagination #}
+            {% if posts_pagination and posts_pagination.pages > 1 %}
+                <nav class="pagination-bar" aria-label="Paginação do Feed">
+                    {% if posts_pagination.has_prev %}
+                        <a href="{{ base_feed_url }}?page={{ posts_pagination.page - 1 }}{% if active_post_type %}&type={{ active_post_type }}{% endif %}{% if active_tag %}&tag={{ active_tag | urlencode }}{% endif %}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}" class="btn btn-outline btn-sm">&larr; Anterior</a>
+                    {% endif %}
+                    <span class="pagination-info">Página {{ posts_pagination.page }} de {{ posts_pagination.pages }}</span>
+                    {% if posts_pagination.has_next %}
+                        <a href="{{ base_feed_url }}?page={{ posts_pagination.page + 1 }}{% if active_post_type %}&type={{ active_post_type }}{% endif %}{% if active_tag %}&tag={{ active_tag | urlencode }}{% endif %}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}" class="btn btn-outline btn-sm">Próxima &rarr;</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        </div>
+
+        {# Sticky Right Sidebar #}
+        <aside class="hub-sidebar" aria-label="Destaques da Rede">
+            {% if current_user.is_authenticated %}
+                <section class="sidebar-widget">
+                    <h3 class="sidebar-widget-title">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--pink-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg>
+                        <span>Aniversariantes &amp; Marcos</span>
+                    </h3>
+                    {% if upcoming_birthdays %}
+                        <div class="sidebar-list">
+                            {% for dev in upcoming_birthdays %}
+                                <div class="sidebar-dev-item">
+                                    <a href="/@{{ dev.username }}" class="sidebar-dev-info">
+                                        {% if dev.profile_image %}
+                                            <img src="{{ dev.profile_image }}" alt="{{ dev.name }}" class="avatar-circle">
+                                        {% else %}
+                                            <span class="avatar-circle">{{ dev.initials or 'EL' }}</span>
+                                        {% endif %}
+                                        <div class="sidebar-dev-text">
+                                            <span class="sidebar-dev-name">{{ dev.name }}</span>
+                                            <span class="sidebar-dev-sub font-code">@{{ dev.username }} &middot; {{ dev.birthday_label }}</span>
+                                        </div>
+                                    </a>
+                                    <span class="birthday-badge">
+                                        {% if dev.days_until == 0 %}Hoje! 🎉{% elif dev.days_until == 1 %}Amanhã{% else %}Em {{ dev.days_until }}d{% endif %}
+                                    </span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="form-help">Siga devs da comunidade ou adicione sua data de aniversário no seu perfil para celebrar juntos!</p>
+                    {% endif %}
+                </section>
+            {% endif %}
+
+            <section class="sidebar-widget">
+                <h3 class="sidebar-widget-title">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--pink-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+                    <span>Tags em Alta</span>
+                </h3>
+                {% if trending_tags %}
+                    <div class="trending-tags-cloud">
+                        {% for item in trending_tags %}
+                            <a href="/explore?tag={{ item.tag | urlencode }}" class="trending-tag-pill">
+                                <span>#{{ item.tag }}</span>
+                                <span class="trending-tag-count">{{ item.count }}</span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="form-help">Use tags como <code class="font-code">python</code>, <code class="font-code">docker</code> ou <code class="font-code">carreira</code> nas suas partilhas.</p>
+                {% endif %}
+            </section>
+
+            <section class="sidebar-widget">
+                <h3 class="sidebar-widget-title">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--pink-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                    <span>Devs para Seguir</span>
+                </h3>
+                {% if suggested_devs %}
+                    <div class="sidebar-list">
+                        {% for dev in suggested_devs %}
+                            <div class="sidebar-dev-item">
+                                <div class="sidebar-dev-info">
+                                    <a href="/@{{ dev.username }}">
+                                        {% if dev.profile_image %}
+                                            <img src="{{ dev.profile_image }}" alt="{{ dev.name }}" class="avatar-circle">
+                                        {% else %}
+                                            <span class="avatar-circle">{{ dev.initials or 'EL' }}</span>
+                                        {% endif %}
+                                    </a>
+                                    <div class="sidebar-dev-text">
+                                        <a href="/@{{ dev.username }}" class="sidebar-dev-name">{{ dev.name }}</a>
+                                        <span class="sidebar-dev-sub font-code">@{{ dev.username }}</span>
+                                        {% if dev.tech_stack %}
+                                            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;">
+                                                {% for tech in dev.tech_stack[:2] %}
+                                                    <span class="tech-tag" style="padding:1px 6px;font-size:0.66rem;">{{ tech }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% if current_user.is_authenticated %}
+                                    {% set rel = dev.relationship_status or 'none' %}
+                                    <button
+                                        type="button"
+                                        class="btn-follow-toggle {% if rel == 'following' %}btn-following{% elif rel == 'pending' %}btn-pending{% else %}btn-follow{% endif %}"
+                                        data-username="{{ dev.username }}"
+                                        data-status="{{ rel }}"
+                                    >
+                                        {% if rel == 'following' %}Seguindo{% elif rel == 'pending' %}Solicitado{% else %}Seguir{% endif %}
+                                    </button>
+                                {% else %}
+                                    <button type="button" class="btn-follow" data-open-modal="login-modal">Seguir</button>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="form-help">Você já está conectado com todos os devs sugeridos!</p>
+                {% endif %}
+            </section>
+        </aside>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}{{ space.title }} — Elos Celebração{% endblock %}
+
+{% block content %}
+{% set occasion_labels = {
+    'birthday': '🎂 Aniversário Dev',
+    'promotion': '🚀 Promoção',
+    'launch': '✨ Lançamento',
+    'milestone': '🏆 Conquista',
+    'tribute': '💖 Homenagem'
+} %}
+{% set visibility_labels = {
+    'public': 'Público',
+    'followers': 'Apenas Seguidores',
+    'private': 'Privado'
+} %}
+{% set share_path = '/celebrations/' ~ space.slug ~ ('?invite=' ~ space.invite_token if (can_edit and space.visibility == 'private' and space.invite_token) else '') %}
+
+<div class="main-container">
+    <div class="space-context-bar">
+        <div class="space-context-left">
+            <a href="/spaces" class="btn btn-xs btn-outline">&larr; Celebrações</a>
+            {% if space.owner %}
+                <a href="/@{{ space.owner.username }}" style="display:inline-flex;align-items:center;gap:8px;">
+                    {% if space.owner.profile_image %}
+                        <img src="{{ space.owner.profile_image }}" alt="{{ space.owner.name }}" class="avatar-circle" style="width:28px;height:28px;">
+                    {% else %}
+                        <span class="avatar-circle" style="width:28px;height:28px;font-size:0.72rem;">{{ space.owner.initials }}</span>
+                    {% endif %}
+                    <span class="handle-link">@{{ space.owner.username }}</span>
+                </a>
+            {% endif %}
+            <span class="pill-badge pill-occasion-{{ space.occasion_type or 'tribute' }}">
+                {{ occasion_labels.get(space.occasion_type, 'Celebração') }}
+            </span>
+            <span class="pill-badge pill-vis-{{ space.visibility or 'public' }}">
+                {{ visibility_labels.get(space.visibility, 'Público') }}
+            </span>
+            {% if space.event_date %}
+                <span class="pill-badge pill-vis-public font-code">{{ space.event_date.strftime('%d/%m/%Y') if space.event_date.strftime is defined else space.event_date }}</span>
+            {% endif %}
+        </div>
+
+        <div class="space-context-right">
+            <button type="button" class="btn btn-xs btn-outline-pink btn-share-space" data-share-path="{{ share_path }}">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <span>Compartilhar Link</span>
+            </button>
+            {% if can_edit %}
+                <button id="open-space-settings-btn" type="button" class="btn btn-xs btn-primary">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Configurar Espaço</span>
+                </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <div
+        class="wizard-wrapper"
+        id="celebration-wizard"
+        data-space-slug="{{ space.slug }}"
+        data-active-step="{{ active_step or 1 }}"
+        data-terminal-enabled="{{ 'true' if terminal_enabled else 'false' }}"
+        data-invite-token="{{ invite_token or '' }}"
+    >
+        {% include 'components/steps_nav.html' %}
+        {% include 'components/step_welcome.html' %}
+        {% include 'components/step_special_msg.html' %}
+        {% include 'components/step_terminal.html' %}
+        {% include 'components/step_mural.html' %}
+    </div>
+</div>
+{% endblock %}
+
+{% block page_modals %}
+    {% if can_edit %}
+        {% include 'modals/writer_modals.html' %}
+    {% endif %}
+{% endblock %}

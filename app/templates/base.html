@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}Elos — Comunidade Dev & Celebrações{% endblock %}</title>
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+</head>
+<body data-authenticated="{{ 'true' if current_user.is_authenticated else 'false' }}" data-current-user-id="{{ current_user.id if current_user.is_authenticated else '' }}" data-current-username="{{ current_user.username if current_user.is_authenticated else '' }}">
+    {% include 'components/header.html' %}
+
+    <main class="page-main">
+        {% with flashed = get_flashed_messages(with_categories=true) %}
+            {% if flashed %}
+                <div class="page-container" style="margin-bottom: 0; margin-top: 16px;">
+                    {% for category, msg in flashed %}
+                        <div class="info-alert-banner" style="margin-bottom: 10px;">
+                            <div class="info-alert-left">
+                                <svg class="alert-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                <span>{{ msg }}</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% include 'components/footer.html' %}
+
+    {# Global Modals #}
+    {% include 'modals/auth_modals.html' %}
+    {% if current_user.is_authenticated %}
+        {% include 'modals/profile_modal.html' %}
+        {% include 'modals/create_space_modal.html' %}
+        {% include 'modals/create_post_modal.html' %}
+        {% include 'modals/notifications_modal.html' %}
+        {% if current_user.is_admin %}
+            {% include 'modals/admin_modal.html' %}
+        {% endif %}
+    {% endif %}
+    {% include 'modals/legal_modals.html' %}
+    {% block page_modals %}{% endblock %}
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

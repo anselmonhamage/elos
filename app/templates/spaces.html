@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Elos — Espaços de Celebração{% endblock %}
+
+{% block content %}
+{% set occasion_labels = {
+    'birthday': '🎂 Aniversário Dev',
+    'promotion': '🚀 Promoção',
+    'launch': '✨ Lançamento',
+    'milestone': '🏆 Conquista',
+    'tribute': '💖 Homenagem'
+} %}
+{% set visibility_labels = {
+    'public': 'Público',
+    'followers': 'Apenas Seguidores',
+    'private': 'Privado'
+} %}
+
+<div class="page-container">
+    <section class="directory-hero">
+        <div>
+            <h1>Espaços de Celebração</h1>
+            <p>Explore homenagens públicas, celebrações da sua rede de devs ou gerencie os seus próprios espaços de 4 passos.</p>
+        </div>
+        {% if current_user.is_authenticated %}
+            <button type="button" class="btn btn-primary" data-open-modal="create-space-modal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Criar Espaço de Celebração</span>
+            </button>
+        {% else %}
+            <button type="button" class="btn btn-primary" data-open-modal="login-modal">Entrar para Criar Espaço</button>
+        {% endif %}
+    </section>
+
+    <section class="feed-filter-card">
+        <div class="feed-tabs-row">
+            <div class="feed-tabs">
+                <a href="/spaces?scope=explore" class="feed-tab {% if (active_scope or 'explore') == 'explore' %}active{% endif %}">Explorar Públicas</a>
+                {% if current_user.is_authenticated %}
+                    <a href="/spaces?scope=following" class="feed-tab {% if active_scope == 'following' %}active{% endif %}">Da Minha Rede</a>
+                    <a href="/spaces?scope=mine" class="feed-tab {% if active_scope == 'mine' %}active{% endif %}">Minhas Celebrações</a>
+                {% endif %}
+            </div>
+
+            <form action="/spaces" method="get" style="display:flex;gap:8px;align-items:center;">
+                <input type="hidden" name="scope" value="{{ active_scope or 'explore' }}">
+                {% if active_occasion %}
+                    <input type="hidden" name="occasion" value="{{ active_occasion }}">
+                {% endif %}
+                <input type="search" name="q" value="{{ search_query or '' }}" class="form-control" style="padding:7px 12px;width:220px;" placeholder="Pesquisar celebração...">
+                <button type="submit" class="btn btn-outline btn-sm">Buscar</button>
+            </form>
+        </div>
+
+        <div class="filter-chips-row">
+            {% set occ_filters = [
+                ('', 'Todas Ocasiões'),
+                ('birthday', '🎂 Aniversário Dev'),
+                ('promotion', '🚀 Promoção'),
+                ('launch', '✨ Lançamento'),
+                ('milestone', '🏆 Conquista'),
+                ('tribute', '💖 Homenagem')
+            ] %}
+            {% for o_key, o_label in occ_filters %}
+                <a href="/spaces?scope={{ active_scope or 'explore' }}{% if o_key %}&occasion={{ o_key }}{% endif %}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}" class="filter-chip {% if (active_occasion or '') == o_key %}active{% endif %}">
+                    {{ o_label }}
+                </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% if spaces %}
+        <div class="spaces-grid">
+            {% for sp in spaces %}
+                {% set cover_img = (sp.images[0] if sp.images else None) %}
+                <article class="space-card">
+                    <a href="/celebrations/{{ sp.slug }}" class="space-card-cover">
+                        {% if cover_img %}
+                            {% if cover_img.startswith('http://') or cover_img.startswith('https://') or cover_img.startswith('/') %}
+                                <img src="{{ cover_img }}" alt="{{ sp.title }}">
+                            {% elif cover_img.startswith('hero_') %}
+                                <img src="{{ url_for('static', filename='uploads/' ~ cover_img) }}" alt="{{ sp.title }}">
+                            {% else %}
+                                <img src="{{ url_for('static', filename='images/' ~ cover_img) }}" alt="{{ sp.title }}">
+                            {% endif %}
+                        {% else %}
+                            <div class="space-card-cover-placeholder">
+                                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                                <span>elos://celebration</span>
+                            </div>
+                        {% endif %}
+                        <div class="space-card-cover-badges">
+                            <span class="pill-badge pill-occasion-{{ sp.occasion_type or 'tribute' }}">
+                                {{ occasion_labels.get(sp.occasion_type, 'Celebração') }}
+                            </span>
+                            <span class="pill-badge pill-vis-{{ sp.visibility or 'public' }}">
+                                {{ visibility_labels.get(sp.visibility, 'Público') }}
+                            </span>
+                        </div>
+                    </a>
+                    <div class="space-card-body">
+                        <a href="/celebrations/{{ sp.slug }}" class="space-card-title">{{ sp.title }}</a>
+                        <p class="space-card-subtitle">{{ sp.subtitle or sp.welcome_content }}</p>
+                        <div class="space-card-footer">
+                            <a href="/@{{ sp.owner_username }}" style="display:inline-flex;align-items:center;gap:8px;min-width:0;">
+                                {% if sp.owner_avatar %}
+                                    <img src="{{ sp.owner_avatar }}" alt="{{ sp.owner_name }}" class="avatar-circle" style="width:26px;height:26px;">
+                                {% else %}
+                                    <span class="avatar-circle" style="width:26px;height:26px;font-size:0.7rem;">{{ sp.owner_initials or 'EL' }}</span>
+                                {% endif %}
+                                <span class="handle-link">@{{ sp.owner_username }}</span>
+                            </a>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <span style="font-size:0.78rem;color:var(--text-secondary);">{{ sp.wishes_count or 0 }} recados</span>
+                                <a href="/celebrations/{{ sp.slug }}" class="btn btn-outline-pink btn-xs btn-pill">Abrir &rarr;</a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state-card" style="margin-top:20px;">
+            <div class="empty-state-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/></svg>
+            </div>
+            <h3>Nenhum espaço de celebração encontrado</h3>
+            <p class="card-desc" style="margin-bottom:4px;">Crie uma celebração interativa para o seu aniversário, deploy especial ou homenagem à equipa!</p>
+            {% if current_user.is_authenticated %}
+                <button type="button" class="btn btn-primary btn-sm" data-open-modal="create-space-modal">+ Criar Celebração</button>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if pagination and pagination.pages > 1 %}
+        <nav class="pagination-bar" aria-label="Paginação de Espaços">
+            {% if pagination.has_prev %}
+                <a href="/spaces?scope={{ active_scope or 'explore' }}&page={{ pagination.page - 1 }}{% if active_occasion %}&occasion={{ active_occasion }}{% endif %}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}" class="btn btn-outline btn-sm">&larr; Anterior</a>
+            {% endif %}
+            <span class="pagination-info">Página {{ pagination.page }} de {{ pagination.pages }}</span>
+            {% if pagination.has_next %}
+                <a href="/spaces?scope={{ active_scope or 'explore' }}&page={{ pagination.page + 1 }}{% if active_occasion %}&occasion={{ active_occasion }}{% endif %}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}" class="btn btn-outline btn-sm">Próxima &rarr;</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

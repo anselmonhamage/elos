@@ -1,0 +1,74 @@
+<div id="admin-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card modal-card-xl">
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <h2 class="modal-title">Painel Administrativo — Elos Self-Hosted</h2>
+        <p class="modal-subtitle">Métricas da comunidade, controles globais e gerenciamento de membros e papéis RBAC.</p>
+
+        <div class="modal-body-scroll">
+            {# KPI Metrics Grid #}
+            <div id="admin-metrics-grid" class="admin-metrics-grid">
+                <div class="kpi-card">
+                    <span class="kpi-value" id="kpi-users">--</span>
+                    <span class="kpi-label">Utilizadores</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-value" id="kpi-spaces">--</span>
+                    <span class="kpi-label">Celebrações</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-value" id="kpi-wishes">--</span>
+                    <span class="kpi-label">Felicitações</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-value" id="kpi-posts">--</span>
+                    <span class="kpi-label">Publicações Dev</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-value" id="kpi-follows">--</span>
+                    <span class="kpi-label">Conexões</span>
+                </div>
+            </div>
+
+            {# Global Terminal Setting #}
+            <div class="admin-control-row">
+                <div>
+                    <strong style="font-size:0.92rem;">Terminal Interativo Global</strong>
+                    <p class="form-help">Habilita ou desabilita o Passo 3 (Terminal Dev) em todos os espaços da instância.</p>
+                </div>
+                <button
+                    type="button"
+                    id="global-terminal-toggle"
+                    class="btn btn-sm {% if global_terminal_enabled %}btn-primary{% else %}btn-outline{% endif %}"
+                    data-enabled="{{ 'true' if global_terminal_enabled else 'false' }}"
+                >
+                    {{ 'Ativo' if global_terminal_enabled else 'Desativado' }}
+                </button>
+            </div>
+
+            {# Searchable Users Table #}
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                <h3 style="font-size:0.96rem;font-weight:800;">Membros da Comunidade</h3>
+                <input type="search" id="admin-user-search" class="form-control" style="max-width:280px;padding:8px 12px;" placeholder="Filtrar por nome, @username ou email...">
+            </div>
+
+            <div class="table-scroll-wrap">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>Membro</th>
+                            <th>E-mail</th>
+                            <th>Papel</th>
+                            <th>Estado</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-users-tbody">
+                        <tr>
+                            <td colspan="5" style="text-align:center;color:var(--text-secondary);">Abra o painel para carregar a lista de utilizadores...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

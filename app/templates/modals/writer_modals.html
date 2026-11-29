@@ -1,0 +1,241 @@
+{% set images = space.get_images_list() if space.get_images_list is defined else (space.images or []) %}
+{% set invite_path = '/celebrations/' ~ space.slug ~ '?invite=' ~ (space.invite_token or '') %}
+
+{# Modal 1: Editar Boas-vindas & Galeria #}
+<div id="edit-welcome-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card modal-card-lg">
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <h2 class="modal-title">Editar Boas-vindas &amp; Galeria</h2>
+        <p class="modal-subtitle">Atualize o texto inicial e gerencie as imagens do carrossel deste espaço.</p>
+
+        <div class="modal-body-scroll">
+            <form id="edit-welcome-form" class="form-container" data-space-slug="{{ space.slug }}" enctype="multipart/form-data">
+                {% if welcome_form is defined and welcome_form %}
+                    {{ welcome_form.hidden_tag() }}
+                {% endif %}
+                <div class="form-group">
+                    <label for="ew-title">Título de Boas-vindas</label>
+                    <input type="text" id="ew-title" name="title" class="form-control" maxlength="200" value="{{ space.welcome_title }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="ew-content">Mensagem de Boas-vindas</label>
+                    <textarea id="ew-content" name="content" class="form-control" rows="3" maxlength="2000" required>{{ space.welcome_content }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Imagens Atuais na Galeria (clique na miniatura para ampliar)</label>
+                    <div id="current-images-grid" class="current-images-grid">
+                        {% if images %}
+                            {% for img_fn in images %}
+                                {% if img_fn.startswith('http://') or img_fn.startswith('https://') or img_fn.startswith('/') %}
+                                    {% set resolved_src = img_fn %}
+                                {% elif img_fn.startswith('hero_') %}
+                                    {% set resolved_src = url_for('static', filename='uploads/' ~ img_fn) %}
+                                {% else %}
+                                    {% set resolved_src = url_for('static', filename='images/' ~ img_fn) %}
+                                {% endif %}
+                                <div class="manage-image-card" data-filename="{{ img_fn }}">
+                                    <img src="{{ resolved_src }}" alt="Miniatura da galeria" class="manage-image-thumb" data-zoom-src="{{ resolved_src }}">
+                                    <button type="button" class="btn-delete-img" data-filename="{{ img_fn }}" title="Remover imagem">&times;</button>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <span class="form-help">Nenhuma imagem adicionada ainda.</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="ew-images">Enviar Novas Imagens (Upload Local)</label>
+                    <input type="file" id="ew-images" name="images" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+                    <span class="form-help">Selecione uma ou várias imagens (JPG, PNG, WEBP, GIF).</span>
+                </div>
+
+                <div class="form-row-grid">
+                    <div class="form-group">
+                        <label for="ew-image-fit">Ajuste Visual da Imagem</label>
+                        <select id="ew-image-fit" name="image_fit" class="form-control">
+                            <option value="contain" {% if (space.image_fit or 'contain') == 'contain' %}selected{% endif %}>Ajustar sem Recortes (Contain)</option>
+                            <option value="cover" {% if space.image_fit == 'cover' %}selected{% endif %}>Preencher e Recortar (Cover)</option>
+                            <option value="scale-down" {% if space.image_fit == 'scale-down' %}selected{% endif %}>Proporcional Reduzido (Scale-down)</option>
+                        </select>
+                    </div>
+                    <div class="form-group checkbox-group" style="align-self:end;padding-bottom:8px;">
+                        <input type="checkbox" id="ew-append-images" name="append_images" value="y" checked>
+                        <label for="ew-append-images">Adicionar às fotos existentes</label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Salvar Boas-vindas &amp; Galeria</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{# Overlay de Zoom de Imagem #}
+<div id="image-preview-overlay" class="image-preview-overlay hidden" aria-hidden="true">
+    <div class="image-preview-box">
+        <button type="button" id="close-image-preview" class="modal-close-btn" style="top:-14px;right:-14px;" aria-label="Fechar pré-visualização">&times;</button>
+        <img id="image-preview-img" src="" alt="Pré-visualização ampliada">
+    </div>
+</div>
+
+{# Modal 2: Editar Mensagem Especial #}
+<div id="edit-special-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card modal-card-lg">
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <h2 class="modal-title">Editar Mensagem Especial</h2>
+        <p class="modal-subtitle">Personalize a homenagem poética exibida no Passo 2 (separe parágrafos com uma linha em branco).</p>
+
+        <div class="modal-body-scroll">
+            <form id="edit-special-form" class="form-container" data-space-slug="{{ space.slug }}">
+                {% if special_msg_form is defined and special_msg_form %}
+                    {{ special_msg_form.hidden_tag() }}
+                {% endif %}
+                <div class="form-group">
+                    <label for="es-title">Título da Mensagem</label>
+                    <input type="text" id="es-title" name="title" class="form-control" maxlength="200" value="{{ space.special_title }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="es-content">Conteúdo</label>
+                    <textarea id="es-content" name="content" class="form-control" rows="8" maxlength="5000" required>{{ space.special_content }}</textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Salvar Mensagem Especial</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{# Modal 3: Configurações do Espaço & Link de Convite #}
+<div id="space-settings-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card modal-card-lg">
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <h2 class="modal-title">Configurar Espaço de Celebração</h2>
+        <p class="modal-subtitle">Controle privacidade, permissões do mural, link secreto de convite e terminal interativo.</p>
+
+        <div class="modal-body-scroll">
+            <form id="space-settings-form" class="form-container" data-space-slug="{{ space.slug }}">
+                {% if space_settings_form is defined and space_settings_form %}
+                    {{ space_settings_form.hidden_tag() }}
+                {% endif %}
+                <div class="form-group">
+                    <label for="ss-title">Título do Espaço</label>
+                    <input type="text" id="ss-title" name="title" class="form-control" minlength="3" maxlength="180" value="{{ space.title }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="ss-subtitle">Subtítulo / Resumo</label>
+                    <input type="text" id="ss-subtitle" name="subtitle" class="form-control" maxlength="280" value="{{ space.subtitle or '' }}">
+                </div>
+                <div class="form-row-grid">
+                    <div class="form-group">
+                        <label for="ss-occasion">Ocasião</label>
+                        <select id="ss-occasion" name="occasion_type" class="form-control">
+                            <option value="birthday" {% if space.occasion_type == 'birthday' %}selected{% endif %}>🎂 Aniversário Dev</option>
+                            <option value="promotion" {% if space.occasion_type == 'promotion' %}selected{% endif %}>🚀 Promoção / Novo Cargo</option>
+                            <option value="launch" {% if space.occasion_type == 'launch' %}selected{% endif %}>✨ Lançamento / Deploy</option>
+                            <option value="milestone" {% if space.occasion_type == 'milestone' %}selected{% endif %}>🏆 Conquista / Certificação</option>
+                            <option value="tribute" {% if space.occasion_type == 'tribute' %}selected{% endif %}>💖 Homenagem de Equipa</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ss-event-date">Data do Marco</label>
+                        <input type="date" id="ss-event-date" name="event_date" class="form-control" value="{{ space.event_date.isoformat() if space.event_date and space.event_date.isoformat is defined else (space.event_date or '') }}">
+                    </div>
+                </div>
+                <div class="form-row-grid">
+                    <div class="form-group">
+                        <label for="ss-visibility">Visibilidade</label>
+                        <select id="ss-visibility" name="visibility" class="form-control">
+                            <option value="public" {% if space.visibility == 'public' %}selected{% endif %}>Público — toda a comunidade</option>
+                            <option value="followers" {% if space.visibility == 'followers' %}selected{% endif %}>Apenas Seguidores aceitos</option>
+                            <option value="private" {% if space.visibility == 'private' %}selected{% endif %}>Privado — dono e link de convite</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ss-who-can-wish">Quem pode felicitar no Mural</label>
+                        <select id="ss-who-can-wish" name="who_can_wish" class="form-control">
+                            <option value="authenticated" {% if space.who_can_wish == 'authenticated' %}selected{% endif %}>Qualquer membro com acesso</option>
+                            <option value="followers" {% if space.who_can_wish == 'followers' %}selected{% endif %}>Apenas seguidores aceitos</option>
+                            <option value="writers_only" {% if space.who_can_wish == 'writers_only' %}selected{% endif %}>Apenas Escritores e Dono</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="ss-terminal-enabled" name="terminal_enabled" value="y" {% if space.terminal_enabled %}checked{% endif %}>
+                    <label for="ss-terminal-enabled">Ativar Passo 3 (Terminal Interativo Dev) neste espaço</label>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Salvar Configurações</button>
+            </form>
+
+            <div class="invite-link-box">
+                <strong style="font-size:0.88rem;">Link Secreto de Convite</strong>
+                <p class="form-help">Quem tiver este link poderá acessar este espaço mesmo quando a visibilidade estiver definida como Privado ou Seguidores.</p>
+                <div class="invite-input-row">
+                    <input type="text" id="space-invite-url-input" class="form-control font-code" data-invite-path="{{ invite_path }}" value="{{ invite_path }}" readonly>
+                    <button type="button" id="copy-invite-link-btn" class="btn btn-outline-pink btn-sm">Copiar Link</button>
+                    <button type="button" id="regenerate-invite-btn" class="btn btn-outline btn-sm" data-space-slug="{{ space.slug }}">Regenerar</button>
+                </div>
+            </div>
+
+            <div class="danger-zone-box">
+                <h4 class="danger-zone-title">Zona de Perigo — Apagar Celebração</h4>
+                <p class="form-help" style="color:#991b1b;">Remove permanentemente este espaço, todas as felicitações do mural e comandos do terminal.</p>
+                <button type="button" id="delete-space-btn" class="btn btn-danger btn-sm" data-space-slug="{{ space.slug }}">Eliminar Este Espaço</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Modal 4: Gerenciador de Comandos do Terminal do Espaço #}
+<div id="space-terminal-cmds-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card modal-card-lg">
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <h2 class="modal-title">Comandos do Terminal Dev</h2>
+        <p class="modal-subtitle">Adicione ou personalize comandos exclusivos para o terminal deste espaço de celebração.</p>
+
+        <div class="modal-body-scroll">
+            <form id="space-terminal-cmd-form" class="form-container" data-space-slug="{{ space.slug }}">
+                <div class="form-row-grid">
+                    <div class="form-group">
+                        <label for="st-cmd-name">Comando</label>
+                        <input type="text" id="st-cmd-name" name="command" class="form-control font-code" maxlength="60" placeholder="ex: deploy, coffee, equipa" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="st-cmd-resp">Resposta do Terminal</label>
+                        <input type="text" id="st-cmd-resp" name="response" class="form-control" maxlength="1500" placeholder="Texto exibido ao executar o comando..." required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Adicionar / Atualizar Comando</button>
+            </form>
+
+            <div class="table-scroll-wrap">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>Comando</th>
+                            <th>Resposta</th>
+                            <th style="width:90px;">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="space-terminal-cmds-tbody" data-space-slug="{{ space.slug }}">
+                        {% if terminal_cmds %}
+                            {% for cmd in terminal_cmds %}
+                                <tr data-cmd-id="{{ cmd.id }}">
+                                    <td class="font-code" style="color:var(--pink-primary);font-weight:700;">{{ cmd.command }}</td>
+                                    <td>{{ cmd.response }}</td>
+                                    <td>
+                                        <button type="button" class="btn btn-xs btn-danger-outline btn-delete-space-cmd" data-cmd-id="{{ cmd.id }}">Remover</button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="3" style="text-align:center;color:var(--text-secondary);">Nenhum comando customizado ainda. Os comandos nativos (help, poetry, whoami, stack, stats) continuam ativos.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Publicações Guardadas — Elos{% endblock %}
+
+{% block content %}
+<div class="page-container" style="max-width: 860px;">
+    <section class="directory-hero">
+        <div>
+            <h1>Publicações Guardadas</h1>
+            <p>Seus snippets favoritos, discussões técnicas e kudos salvos para consultar quando quiser.</p>
+        </div>
+        <a href="/explore" class="btn btn-outline-pink btn-sm">Explorar Comunidade</a>
+    </section>
+
+    {% if posts %}
+        <section id="posts-feed-list" class="posts-feed-list">
+            {% for post in posts %}
+                {% include 'components/post_card.html' %}
+            {% endfor %}
+        </section>
+    {% else %}
+        <div class="empty-state-card">
+            <div class="empty-state-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+            </div>
+            <h3>Nenhuma publicação guardada ainda</h3>
+            <p class="card-desc" style="margin-bottom:4px;">Clique em <strong>Guardar</strong> em qualquer partilha do feed para salvá-la aqui.</p>
+            <a href="/explore" class="btn btn-primary btn-sm">Explorar Partilhas</a>
+        </div>
+    {% endif %}
+
+    {% if pagination and pagination.pages > 1 %}
+        <nav class="pagination-bar" aria-label="Paginação de Guardados">
+            {% if pagination.has_prev %}
+                <a href="/bookmarks?page={{ pagination.page - 1 }}" class="btn btn-outline btn-sm">&larr; Anterior</a>
+            {% endif %}
+            <span class="pagination-info">Página {{ pagination.page }} de {{ pagination.pages }}</span>
+            {% if pagination.has_next %}
+                <a href="/bookmarks?page={{ pagination.page + 1 }}" class="btn btn-outline btn-sm">Próxima &rarr;</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

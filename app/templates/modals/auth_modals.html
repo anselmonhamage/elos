@@ -1,0 +1,80 @@
+{# Modal: Login #}
+<div id="login-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card">
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <h2 class="modal-title">Entrar no Elos</h2>
+        <p class="modal-subtitle">Acesse seu perfil dev, suas celebrações e sua rede de conexões.</p>
+
+        <form id="login-form" class="form-container" action="/login" method="post">
+            {{ login_form.hidden_tag() }}
+            <div class="form-group">
+                <label for="login-email">E-mail ou @username</label>
+                <input type="text" id="login-email" name="email" class="form-control" placeholder="voce@elos.dev ou @seuhandle" autocomplete="username" required>
+            </div>
+            <div class="form-group">
+                <label for="login-password">Senha</label>
+                <input type="password" id="login-password" name="password" class="form-control" placeholder="••••••••" autocomplete="current-password" required>
+            </div>
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="login-remember" name="remember_me" value="y" checked>
+                <label for="login-remember">Manter minha sessão conectada</label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+        </form>
+
+        <div class="modal-switch-footer">
+            Ainda não tem conta?
+            <button type="button" id="switch-to-register" class="modal-switch-link">Cadastre-se gratuitamente</button>
+        </div>
+    </div>
+</div>
+
+{# Modal: Register #}
+<div id="register-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card">
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <h2 class="modal-title">Criar Conta Dev</h2>
+        <p class="modal-subtitle">Junte-se à comunidade Elos para celebrar marcos e partilhar conhecimento.</p>
+
+        <div class="modal-body-scroll">
+            <form id="register-form" class="form-container" action="/register" method="post">
+                {{ register_form.hidden_tag() }}
+                <div class="form-row-grid">
+                    <div class="form-group">
+                        <label for="reg-name">Nome Completo</label>
+                        <input type="text" id="reg-name" name="name" class="form-control" placeholder="Ana Silva" minlength="2" maxlength="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-username">Username (@handle)</label>
+                        <input type="text" id="reg-username" name="username" class="form-control font-code" placeholder="anasilva_dev" maxlength="32">
+                        <span class="form-help">Opcional: gerado automaticamente se vazio.</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">E-mail</label>
+                    <input type="email" id="reg-email" name="email" class="form-control" placeholder="ana@dev.com" autocomplete="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-headline">Cargo / Especialidade Tech</label>
+                    <input type="text" id="reg-headline" name="headline" class="form-control" placeholder="Ex: Full-Stack Engineer · Python & TypeScript" maxlength="140">
+                </div>
+                <div class="form-row-grid">
+                    <div class="form-group">
+                        <label for="reg-password">Senha</label>
+                        <input type="password" id="reg-password" name="password" class="form-control" minlength="6" maxlength="128" autocomplete="new-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-confirm-password">Confirmar Senha</label>
+                        <input type="password" id="reg-confirm-password" name="confirm_password" class="form-control" minlength="6" maxlength="128" autocomplete="new-password" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Criar Minha Conta</button>
+            </form>
+        </div>
+
+        <div class="modal-switch-footer">
+            Já possui uma conta?
+            <button type="button" id="switch-to-login" class="modal-switch-link">Entrar agora</button>
+        </div>
+    </div>
+</div>

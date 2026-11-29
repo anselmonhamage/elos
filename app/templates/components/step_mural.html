@@ -1,0 +1,199 @@
+{% set wish_reactions = [
+    ('heart', '❤️', 'Carinho'),
+    ('party', '🎉', 'Festa'),
+    ('rocket', '🚀', 'Foguete'),
+    ('fire', '🔥', 'Brabo'),
+    ('code', '💻', 'Dev')
+] %}
+<section class="section-block step-card {% if (active_step or 1) == 4 %}active{% endif %}" data-step="4">
+    <article class="mockup-card">
+        <h2 class="card-title icon-header">
+            <svg class="header-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Mural de Felicitações</span>
+        </h2>
+        <p class="card-desc">Deixe um recado memorável, código carinhoso ou reação para eternizar esta celebração.</p>
+
+        {% if can_wish %}
+            <div class="writer-screen-box">
+                <form id="wish-form" class="form-container" data-space-slug="{{ space.slug }}">
+                    {% if wish_form is defined and wish_form %}
+                        {{ wish_form.hidden_tag() }}
+                    {% endif %}
+                    {% if invite_token %}
+                        <input type="hidden" name="invite_token" value="{{ invite_token }}">
+                    {% endif %}
+                    <div class="form-row-grid">
+                        <div class="form-group">
+                            <label for="wish-author">Seu Nome</label>
+                            <input type="text" id="wish-author" name="author" class="form-control" maxlength="100" value="{{ current_user.name if current_user.is_authenticated else '' }}" placeholder="Seu nome" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="wish-role">Cargo / Relação</label>
+                            <input type="text" id="wish-role" name="role" class="form-control" maxlength="100" value="{{ current_user.headline or '' if current_user.is_authenticated else '' }}" placeholder="Ex: Backend Dev, Tech Lead, Amigo">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="wish-message">Sua Felicitação</label>
+                        <textarea id="wish-message" name="message" class="form-control" rows="3" maxlength="2000" placeholder="Escreva seus parabéns, kudos ou homenagem especial..." required></textarea>
+                    </div>
+                    <div>
+                        <button type="button" id="toggle-wish-snippet-btn" class="btn btn-xs btn-outline">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                            <span>+ Adicionar Snippet Dev Opcional</span>
+                        </button>
+                    </div>
+                    <div id="wish-snippet-group" class="form-group hidden">
+                        <label for="wish-code-snippet">Snippet Dev (Opcional)</label>
+                        <textarea id="wish-code-snippet" name="code_snippet" class="form-control form-control-code" rows="3" maxlength="1000" placeholder="console.log('Parabéns pelo marco! 🎉');"></textarea>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-primary">
+                            <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                            <span>Publicar no Mural</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        {% else %}
+            <div class="info-alert-banner">
+                <div class="info-alert-left">
+                    <svg class="alert-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span>{{ wish_restriction_reason or 'Faça login para deixar sua felicitação neste mural.' }}</span>
+                </div>
+                {% if not current_user.is_authenticated %}
+                    <button type="button" class="btn btn-primary btn-sm" data-open-modal="login-modal">Entrar</button>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <hr class="section-divider">
+
+        <div class="mural-scroll-container" id="mural-scroll-container">
+            <div class="insta-counter-badge {% if wishes|length == 0 %}hidden{% endif %}" id="mural-counter-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span id="mural-curr-idx">{{ 1 if wishes|length > 0 else 0 }}</span>/<span id="mural-total-idx">{{ wishes|length }}</span>
+            </div>
+
+            <div class="wishes-horizontal-scroll" id="wishes-list" data-space-slug="{{ space.slug }}" data-can-edit="{{ 'true' if can_edit else 'false' }}">
+                {% for wish in wishes %}
+                    <div class="wish-scroll-card {% if wish.is_pinned %}is-pinned{% endif %}" data-wish-id="{{ wish.id }}">
+                        <div class="wish-item-header">
+                            <div class="wish-author-wrap">
+                                {% if wish.author_avatar %}
+                                    <img src="{{ wish.author_avatar }}" alt="{{ wish.author }}" class="avatar-circle">
+                                {% else %}
+                                    <span class="avatar-circle">{{ wish.author_initials or 'EL' }}</span>
+                                {% endif %}
+                                <div>
+                                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                                        <strong>{{ wish.author }}</strong>
+                                        {% if wish.author_username %}
+                                            <a href="/@{{ wish.author_username }}" class="handle-link">@{{ wish.author_username }}</a>
+                                        {% endif %}
+                                        {% if wish.is_pinned %}
+                                            <span class="wish-pin-badge">📌 Fixado</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="wish-role">{{ wish.role or 'Comunidade Dev' }} &middot; <span class="wish-time">{{ wish.timestamp }}</span></div>
+                                </div>
+                            </div>
+
+                            <div class="table-actions-group">
+                                {% if can_edit %}
+                                    <button type="button" class="btn btn-xs btn-outline btn-pin-wish" data-wish-id="{{ wish.id }}" title="{{ 'Desafixar' if wish.is_pinned else 'Fixar no topo' }}">
+                                        {{ 'Desafixar' if wish.is_pinned else '📌 Fixar' }}
+                                    </button>
+                                {% endif %}
+                                {% if can_edit or (current_user.is_authenticated and wish.user_id == current_user.id) %}
+                                    <button type="button" class="btn btn-xs btn-danger-outline btn-delete-wish" data-wish-id="{{ wish.id }}" title="Remover felicitação">
+                                        Apagar
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <p class="wish-text">{{ wish.message }}</p>
+
+                        {% if wish.code_snippet %}
+                            <div class="code-snippet-block">
+                                <div class="code-snippet-header">
+                                    <span class="code-lang-pill">snippet</span>
+                                    <button type="button" class="btn-copy-code">Copiar Código</button>
+                                </div>
+                                <pre class="code-snippet-pre"><code>{{ wish.code_snippet }}</code></pre>
+                            </div>
+                        {% endif %}
+
+                        <div class="wish-footer-bar">
+                            <div class="reactions-bar" data-wish-reactions="{{ wish.id }}">
+                                {% for r_key, r_emoji, r_label in wish_reactions %}
+                                    {% set r_count = (wish.reaction_counts or {}).get(r_key, 0) %}
+                                    <button
+                                        type="button"
+                                        class="reaction-pill btn-wish-react {% if wish.my_reaction == r_key %}active{% endif %}"
+                                        data-wish-id="{{ wish.id }}"
+                                        data-reaction="{{ r_key }}"
+                                        title="{{ r_label }}"
+                                    >
+                                        <span>{{ r_emoji }}</span>
+                                        <span class="reaction-count">{{ r_count }}</span>
+                                    </button>
+                                {% endfor %}
+                            </div>
+
+                            <button type="button" class="post-util-btn btn-toggle-wish-replies" data-wish-id="{{ wish.id }}">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                                <span>Respostas (<span id="wish-replies-count-{{ wish.id }}">{{ wish.replies_count or 0 }}</span>)</span>
+                            </button>
+                        </div>
+
+                        <div id="wish-replies-{{ wish.id }}" class="wish-replies-drawer hidden">
+                            <div class="post-comments-list" id="wish-replies-list-{{ wish.id }}">
+                                {% for reply in (wish.replies or []) %}
+                                    <div class="comment-item">
+                                        <div class="comment-header">
+                                            <a href="/@{{ reply.author_username }}" class="comment-author">
+                                                <span>{{ reply.author_name }}</span>
+                                                <span class="handle-link">@{{ reply.author_username }}</span>
+                                            </a>
+                                            <span class="wish-time">{{ reply.created_at }}</span>
+                                        </div>
+                                        <div class="comment-body">{{ reply.content }}</div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% if current_user.is_authenticated %}
+                                <form class="wish-reply-form comment-form-row" data-wish-id="{{ wish.id }}">
+                                    <input type="text" name="content" class="form-control" placeholder="Responder ou agradecer esta felicitação..." maxlength="1000" required>
+                                    <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <button type="button" class="insta-arrow-btn prev-arrow {% if wishes|length <= 1 %}hidden{% endif %}" id="mural-prev-arrow" title="Felicitação Anterior" aria-label="Felicitação Anterior">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button type="button" class="insta-arrow-btn next-arrow {% if wishes|length <= 1 %}hidden{% endif %}" id="mural-next-arrow" title="Próxima Felicitação" aria-label="Próxima Felicitação">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+
+            <div id="mural-empty-state" class="empty-state-card {% if wishes|length > 0 %}hidden{% endif %}" style="margin-top: 12px;">
+                <div class="empty-state-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <h3>Ainda não há felicitações por aqui</h3>
+                <p class="card-desc" style="margin-bottom:0;">Seja a primeira pessoa a deixar uma mensagem especial neste mural!</p>
+            </div>
+        </div>
+
+        <div class="step-nav-footer">
+            <button type="button" class="btn btn-outline btn-prev-step">
+                <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                <span>Voltar</span>
+            </button>
+        </div>
+    </article>
+</section>

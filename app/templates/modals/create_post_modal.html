@@ -1,0 +1,73 @@
+<div id="create-post-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-card modal-card-lg">
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <h2 class="modal-title">Nova Partilha Dev</h2>
+        <p class="modal-subtitle">Compartilhe kudos, conquistas, snippets de código, discussões técnicas ou novos releases.</p>
+
+        <div class="modal-body-scroll">
+            <form id="create-post-form" class="form-container" action="/api/posts" method="post">
+                {{ create_post_form.hidden_tag() }}
+                <div class="form-group">
+                    <label>Tipo de Partilha</label>
+                    <input type="hidden" id="cp-post-type" name="post_type" value="milestone">
+                    <div class="post-type-selector" id="cp-post-type-pills">
+                        <button type="button" class="post-type-option" data-post-type="kudos">💖 Kudos</button>
+                        <button type="button" class="post-type-option active" data-post-type="milestone">🏆 Conquista</button>
+                        <button type="button" class="post-type-option" data-post-type="snippet">💻 Snippet</button>
+                        <button type="button" class="post-type-option" data-post-type="discussion">💬 Discussão</button>
+                        <button type="button" class="post-type-option" data-post-type="release">🚀 Release</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="cp-title">Título</label>
+                    <input type="text" id="cp-title" name="title" class="form-control" minlength="3" maxlength="200" placeholder="Ex: Deploy v2.0 sem downtime usando Docker Compose!" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="cp-body">Conteúdo</label>
+                    <textarea id="cp-body" name="body" class="form-control" rows="4" minlength="3" maxlength="5000" placeholder="Conte os detalhes, aprendizados ou dê um shout-out para alguém da comunidade..." required></textarea>
+                </div>
+
+                <div>
+                    <button type="button" id="toggle-post-code-btn" class="btn btn-xs btn-outline">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                        <span>+ Anexar Bloco de Código</span>
+                    </button>
+                </div>
+
+                <div id="post-code-section" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+                    <div class="form-group">
+                        <label for="cp-code-language">Linguagem</label>
+                        <input type="text" id="cp-code-language" name="code_language" class="form-control font-code" maxlength="30" placeholder="python, typescript, bash, sql...">
+                    </div>
+                    <div class="form-group">
+                        <label for="cp-code-snippet">Código</label>
+                        <textarea id="cp-code-snippet" name="code_snippet" class="form-control form-control-code" rows="5" maxlength="4000" placeholder="# Cole seu snippet aqui..."></textarea>
+                    </div>
+                </div>
+
+                <div class="form-row-grid">
+                    <div class="form-group">
+                        <label for="cp-tags">Tags (separadas por vírgula)</label>
+                        <input type="text" id="cp-tags" name="tags" class="form-control font-code" maxlength="255" placeholder="python, docker, carreira">
+                    </div>
+                    <div class="form-group">
+                        <label for="cp-visibility">Visibilidade</label>
+                        <select id="cp-visibility" name="visibility" class="form-control">
+                            <option value="public">Público — comunidade geral</option>
+                            <option value="followers">Apenas Seguidores — rede privada</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="cp-space-slug">Vincular Espaço de Celebração (Slug Opcional)</label>
+                    <input type="text" id="cp-space-slug" name="celebration_space_slug" class="form-control font-code" maxlength="100" placeholder="ex: celebracao-comunidade-elos">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Publicar na Comunidade</button>
+            </form>
+        </div>
+    </div>
+</div>
