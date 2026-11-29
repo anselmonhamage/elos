@@ -6,6 +6,7 @@ controlado por variáveis de ambiente no ficheiro `.env`.
 
 from __future__ import annotations
 
+import importlib.util
 import os
 from datetime import timedelta
 
@@ -34,9 +35,11 @@ def _parse_int(value: str | int | None, default: int) -> int:
 
 
 def _normalize_database_url(url: str) -> str:
-    if url.startswith("postgres://"):
-        return url.replace("postgres://", "postgresql://", 1)
-    return url
+    normalized = url.replace("postgres://", "postgresql://", 1) if url.startswith("postgres://") else url
+    if normalized.startswith("postgresql://"):
+        if importlib.util.find_spec("psycopg") is None and importlib.util.find_spec("psycopg2") is not None:
+            normalized = normalized.replace("postgresql://", "postgresql+psycopg2://", 1)
+    return normalized
 
 
 IS_PRODUCTION = _parse_bool(os.environ.get("IS_PRODUCTION"), default=False)
