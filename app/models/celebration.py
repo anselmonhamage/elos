@@ -1,4 +1,4 @@
-"""Modelos de Espaços de Celebração (sessões multi-utilizador), Terminal e Configurações."""
+"""Modelos de Espaços de Celebração (sessões multi-utilizador) e Configurações."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ def _generate_invite_token() -> str:
 
 
 class CelebrationSpace(TimeStampedModel):
-    """Espaço interativo de celebração e felicitações com 4 passos por utilizador."""
+    """Espaço interativo de celebração e felicitações por utilizador."""
 
     __tablename__ = "celebration_spaces"
 
@@ -37,19 +37,16 @@ class CelebrationSpace(TimeStampedModel):
     who_can_wish = db.Column(db.String(20), default="authenticated", nullable=False)
     invite_token = db.Column(db.String(40), unique=True, nullable=False, default=_generate_invite_token)
 
-    # Passo 1: Boas-vindas & Galeria
+    # Secção de Boas-vindas & Galeria
     welcome_title = db.Column(db.String(200), nullable=False)
     welcome_content = db.Column(db.Text, nullable=False)
     image_filename = db.Column(db.String(512), nullable=True)
     image_filenames = db.Column(db.Text, nullable=True)  # JSON list de URLs/nomes locais
     image_fit = db.Column(db.String(20), default="contain", nullable=False)
 
-    # Passo 2: Mensagem Especial
+    # Secção de Mensagem Especial
     special_title = db.Column(db.String(200), nullable=False)
     special_content = db.Column(db.Text, nullable=False)
-
-    # Passo 3: Terminal Interativo
-    terminal_enabled = db.Column(db.Boolean, default=True, nullable=False)
 
     # Destaque e arquivo
     is_featured = db.Column(db.Boolean, default=False, nullable=False, index=True)
@@ -59,12 +56,6 @@ class CelebrationSpace(TimeStampedModel):
     owner = db.relationship("User", back_populates="celebration_spaces")
     wishes = db.relationship(
         "Wish",
-        back_populates="space",
-        lazy="dynamic",
-        cascade="all, delete-orphan",
-    )
-    terminal_commands = db.relationship(
-        "TerminalCommand",
         back_populates="space",
         lazy="dynamic",
         cascade="all, delete-orphan",
@@ -108,7 +99,6 @@ class CelebrationSpace(TimeStampedModel):
             "image_fit": self.image_fit or "contain",
             "special_title": self.special_title,
             "special_content": self.special_content,
-            "terminal_enabled": self.terminal_enabled,
             "is_featured": self.is_featured,
             "is_archived": self.is_archived,
             "wishes_count": self.wishes.count(),
@@ -120,38 +110,6 @@ class CelebrationSpace(TimeStampedModel):
 
     def __repr__(self) -> str:
         return f"<CelebrationSpace {self.slug} ({self.visibility})>"
-
-
-class TerminalCommand(TimeStampedModel):
-    """Comandos customizados do terminal interativo por espaço de celebração."""
-
-    __tablename__ = "terminal_commands"
-    __table_args__ = (
-        db.UniqueConstraint("space_id", "command", name="uq_terminal_commands_space_command"),
-    )
-
-    id = db.Column(db.Integer, primary_key=True)
-    space_id = db.Column(
-        db.Integer,
-        db.ForeignKey("celebration_spaces.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
-    command = db.Column(db.String(60), nullable=False)
-    response = db.Column(db.Text, nullable=False)
-
-    space = db.relationship("CelebrationSpace", back_populates="terminal_commands")
-
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "id": self.id,
-            "space_id": self.space_id,
-            "command": self.command,
-            "response": self.response,
-        }
-
-    def __repr__(self) -> str:
-        return f"<TerminalCommand {self.command} (space={self.space_id})>"
 
 
 class AppSetting(TimeStampedModel):

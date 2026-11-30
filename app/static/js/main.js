@@ -15,7 +15,6 @@ import { initNotifications } from './modules/notifications.js';
 import { initSocial } from './modules/social.js';
 import { initSpaces } from './modules/spaces.js';
 import { initTheme } from './modules/theme.js';
-import { initWizard } from './modules/wizard.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
@@ -24,7 +23,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initModals();
     initInteractions();
     initAuthForms();
-    initWizard();
     initInstagramCarousels();
     initSpaces();
     initSocial();

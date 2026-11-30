@@ -10,7 +10,7 @@
             {{ login_form.hidden_tag() }}
             <div class="form-group">
                 <label for="login-email">{{ t('auth.email_or_user') }}</label>
-                <input type="text" id="login-email" name="email" class="form-control" placeholder="voce@elos.dev" autocomplete="username" required>
+                <input type="text" id="login-email" name="email" class="form-control" placeholder="{{ t('auth.email_ph') }}" autocomplete="username" required>
             </div>
             <div class="form-group">
                 <label for="login-password">{{ t('auth.password') }}</label>
@@ -47,17 +47,17 @@
                     </div>
                     <div class="form-group">
                         <label for="reg-username">{{ t('auth.username') }}</label>
-                        <input type="text" id="reg-username" name="username" class="form-control font-code" placeholder="anasilva_dev" maxlength="32">
+                        <input type="text" id="reg-username" name="username" class="form-control font-code" placeholder="{{ t('auth.username_ph') }}" maxlength="32">
                         <span class="form-help">{{ t('auth.username_help') }}</span>
                     </div>
                 </div>
                 <div class="form-group">
                     <label for="reg-email">{{ t('auth.email') }}</label>
-                    <input type="email" id="reg-email" name="email" class="form-control" placeholder="ana@dev.com" autocomplete="email" required>
+                    <input type="email" id="reg-email" name="email" class="form-control" placeholder="{{ t('auth.email_ph') }}" autocomplete="email" required>
                 </div>
                 <div class="form-group">
                     <label for="reg-headline">{{ t('auth.headline') }}</label>
-                    <input type="text" id="reg-headline" name="headline" class="form-control" placeholder="Full-Stack Engineer · Python & TypeScript" maxlength="140">
+                    <input type="text" id="reg-headline" name="headline" class="form-control" placeholder="{{ t('auth.headline_ph') }}" maxlength="140">
                 </div>
                 <div class="form-row-grid">
                     <div class="form-group">

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% from 'components/icons.html' import icon with context %}
+
+{% block title %}{{ t('modal.create_post_title') }} — Elos{% endblock %}
+
+{% block content %}
+{% set selected_type = initial_post_type or 'milestone' %}
+<div class="page-container form-page-container">
+    <section class="profile-hero-card form-hero-card">
+        <div class="profile-cover-banner" aria-hidden="true">
+            <span class="profile-cover-code">{{ t('post_form.badge') }}</span>
+        </div>
+
+        <div class="profile-hero-inner">
+            <div class="profile-hero-top">
+                <div class="profile-identity">
+                    <span class="avatar-circle avatar-lg profile-avatar-overlap form-hero-icon-badge" aria-hidden="true">
+                        {{ icon('edit', 28) }}
+                    </span>
+                    <div class="profile-identity-details">
+                        <div class="profile-name-row">
+                            <h1 class="profile-name">{{ t('modal.create_post_title') }}</h1>
+                        </div>
+                        <p class="profile-bio">{{ t('modal.create_post_subtitle') }}</p>
+                    </div>
+                </div>
+
+                <div class="profile-hero-actions">
+                    <a href="/" class="btn btn-outline btn-sm">
+                        {{ icon('arrow-left', 13) }}
+                        <span>{{ t('form.back_feed') }}</span>
+                    </a>
+                    <a href="/spaces/new" class="btn btn-outline-pink btn-sm">
+                        {{ icon('gift', 13) }}
+                        <span>{{ t('hero.btn_new_space') }}</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="elos-card form-section-card">
+        <form id="create-post-form" class="form-container" action="/api/posts" method="post">
+            {{ create_post_form.hidden_tag() }}
+
+            <div class="form-group">
+                <label>{{ t('post_form.type_label') }}</label>
+                <input type="hidden" id="cp-post-type" name="post_type" value="{{ selected_type }}">
+                <div class="post-type-selector" id="cp-post-type-pills">
+                    <button type="button" class="post-type-option {% if selected_type == 'kudos' %}active{% endif %}" data-post-type="kudos">
+                        {{ icon('heart', 14) }}
+                        <span>{{ t('post.type_kudos') }}</span>
+                    </button>
+                    <button type="button" class="post-type-option {% if selected_type == 'milestone' %}active{% endif %}" data-post-type="milestone">
+                        {{ icon('trophy', 14) }}
+                        <span>{{ t('post.type_milestone') }}</span>
+                    </button>
+                    <button type="button" class="post-type-option {% if selected_type == 'snippet' %}active{% endif %}" data-post-type="snippet">
+                        {{ icon('code', 14) }}
+                        <span>{{ t('post.type_snippet') }}</span>
+                    </button>
+                    <button type="button" class="post-type-option {% if selected_type == 'discussion' %}active{% endif %}" data-post-type="discussion">
+                        {{ icon('message-square', 14) }}
+                        <span>{{ t('post.type_discussion') }}</span>
+                    </button>
+                    <button type="button" class="post-type-option {% if selected_type == 'release' %}active{% endif %}" data-post-type="release">
+                        {{ icon('megaphone', 14) }}
+                        <span>{{ t('post.type_release') }}</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="cp-title">{{ t('post_form.title_label') }}</label>
+                <input type="text" id="cp-title" name="title" class="form-control" minlength="3" maxlength="200" placeholder="{{ t('post_form.title_ph') }}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="cp-body">{{ t('post_form.body_label') }}</label>
+                <textarea id="cp-body" name="body" class="form-control" rows="5" minlength="3" maxlength="5000" placeholder="{{ t('post_form.body_ph') }}" required></textarea>
+            </div>
+
+            <div>
+                <button type="button" id="toggle-post-code-btn" class="btn btn-xs btn-outline">
+                    {{ icon('code', 13) }}
+                    <span>{{ t('post_form.attach_note_btn') }}</span>
+                </button>
+            </div>
+
+            <div id="post-code-section" class="{% if selected_type != 'snippet' %}hidden{% endif %} form-subblock">
+                <div class="form-group">
+                    <label for="cp-code-language">{{ t('post_form.note_label_field') }}</label>
+                    <input type="text" id="cp-code-language" name="code_language" class="form-control" maxlength="30" placeholder="{{ t('post_form.note_label_ph') }}">
+                </div>
+                <div class="form-group">
+                    <label for="cp-code-snippet">{{ t('post_form.note_content_label') }}</label>
+                    <textarea id="cp-code-snippet" name="code_snippet" class="form-control form-control-code" rows="4" maxlength="4000" placeholder="{{ t('post_form.note_content_ph') }}"></textarea>
+                </div>
+            </div>
+
+            <div class="form-row-grid">
+                <div class="form-group">
+                    <label for="cp-tags">{{ t('post_form.tags_label') }}</label>
+                    <input type="text" id="cp-tags" name="tags" class="form-control" maxlength="255" placeholder="{{ t('post_form.tags_ph') }}">
+                </div>
+                <div class="form-group">
+                    <label for="cp-visibility">{{ t('post_form.visibility_label') }}</label>
+                    <select id="cp-visibility" name="visibility" class="form-control">
+                        <option value="public">{{ t('post_form.vis_public') }}</option>
+                        <option value="followers">{{ t('post_form.vis_followers') }}</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="cp-space-slug">{{ t('post_form.space_slug_label') }}</label>
+                <input type="text" id="cp-space-slug" name="celebration_space_slug" class="form-control font-code" value="{{ initial_space_slug or '' }}" maxlength="100" placeholder="{{ t('post_form.space_slug_ph') }}">
+            </div>
+
+            <div class="form-page-actions">
+                <a href="/" class="btn btn-outline">{{ t('form.back_feed') }}</a>
+                <button type="submit" class="btn btn-primary">{{ t('modal.create_post_btn') }}</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

@@ -144,7 +144,7 @@ export function initSocial() {
             const users = data.users || data.items || [];
 
             if (!users.length) {
-                bodyEl.innerHTML = '<p class="form-help">Nenhum dev encontrado nesta lista ainda.</p>';
+                bodyEl.innerHTML = `<p class="form-help">${escapeHtml(t('js.social_empty', 'Nenhuma pessoa encontrada nesta lista ainda.'))}</p>`;
                 return;
             }
 
@@ -175,7 +175,7 @@ export function initSocial() {
                             <a href="/@${encodeURIComponent(u.username || '')}" class="sidebar-dev-info">
                                 ${avatarHtml}
                                 <div class="sidebar-dev-text">
-                                    <span class="sidebar-dev-name">${escapeHtml(u.name || 'Dev')}</span>
+                                    <span class="sidebar-dev-name">${escapeHtml(u.name || t('js.default_member', 'Membro'))}</span>
                                     <span class="sidebar-dev-sub font-code">@${escapeHtml(u.username || '')}${u.headline ? ' · ' + escapeHtml(u.headline) : ''}</span>
                                 </div>
                             </a>

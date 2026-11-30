@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% from 'components/icons.html' import icon with context %}
+
+{% block title %}{{ t('modal.profile_title') }} — Elos{% endblock %}
+
+{% block content %}
+{% set active_tab = active_profile_tab or 'info' %}
+{% set months_pt = [(1,'Janeiro'),(2,'Fevereiro'),(3,'Março'),(4,'Abril'),(5,'Maio'),(6,'Junho'),(7,'Julho'),(8,'Agosto'),(9,'Setembro'),(10,'Outubro'),(11,'Novembro'),(12,'Dezembro')] %}
+{% set months_en = [(1,'January'),(2,'February'),(3,'March'),(4,'April'),(5,'May'),(6,'June'),(7,'July'),(8,'August'),(9,'September'),(10,'October'),(11,'November'),(12,'December')] %}
+{% set months_es = [(1,'Enero'),(2,'Febrero'),(3,'Marzo'),(4,'Abril'),(5,'Mayo'),(6,'Junio'),(7,'Julio'),(8,'Agosto'),(9,'Septiembre'),(10,'Octubre'),(11,'Noviembre'),(12,'Diciembre')] %}
+{% set months = months_en if current_lang == 'en' else (months_es if current_lang == 'es' else months_pt) %}
+
+<div class="page-container form-page-container">
+    <section class="profile-hero-card form-hero-card">
+        <div class="profile-cover-banner" aria-hidden="true">
+            <span class="profile-cover-code">@{{ current_user.username }}</span>
+        </div>
+
+        <div class="profile-hero-inner">
+            <div class="profile-hero-top">
+                <div class="profile-identity">
+                    {% if current_user.profile_image %}
+                        <img id="profile-avatar-preview" src="{{ current_user.profile_image }}" alt="{{ current_user.name }}" class="avatar-circle avatar-lg profile-avatar-overlap">
+                    {% else %}
+                        <span id="profile-avatar-preview" class="avatar-circle avatar-lg profile-avatar-overlap">{{ current_user.initials }}</span>
+                    {% endif %}
+
+                    <div class="profile-identity-details">
+                        <div class="profile-name-row">
+                            <h1 class="profile-name">{{ t('modal.profile_title') }}</h1>
+                        </div>
+                        <div class="profile-handle">@{{ current_user.username }}</div>
+                        <p class="profile-bio">{{ t('modal.profile_subtitle') }}</p>
+                    </div>
+                </div>
+
+                <div class="profile-hero-actions">
+                    <a href="/@{{ current_user.username }}" class="btn btn-outline btn-sm">
+                        {{ icon('arrow-left', 13) }}
+                        <span>{{ t('form.back_profile') }}</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="profile-tabs-bar" role="tablist">
+        <button type="button" class="profile-tab-btn {% if active_tab != 'security' %}active{% endif %}" data-profile-tab="info" role="tab" aria-selected="{{ 'true' if active_tab != 'security' else 'false' }}">
+            {{ icon('user', 15) }}
+            <span>{{ t('modal.profile_tab_info') }}</span>
+        </button>
+        <button type="button" class="profile-tab-btn {% if active_tab == 'security' %}active{% endif %}" data-profile-tab="security" role="tab" aria-selected="{{ 'true' if active_tab == 'security' else 'false' }}">
+            {{ icon('shield', 15) }}
+            <span>{{ t('modal.profile_tab_security') }}</span>
+        </button>
+    </div>
+
+    {# Tab 1: Profile Details #}
+    <section id="profile-tab-info" class="profile-tab-panel {% if active_tab == 'security' %}hidden{% endif %}">
+        <form id="profile-form" class="form-page-stack" action="/profile/update" method="post" enctype="multipart/form-data">
+            {{ profile_form.hidden_tag() }}
+
+            <div class="elos-card form-section-card">
+                <h2 class="form-section-heading">
+                    {{ icon('user', 16) }}
+                    <span>{{ t('profile_form.section_identity') }}</span>
+                </h2>
+                <div class="form-container">
+                    <div class="modal-avatar-box">
+                        <div class="form-group" style="flex:1;">
+                            <label for="profile-image-input">{{ t('profile_form.avatar_label') }}</label>
+                            <input type="file" id="profile-image-input" name="profile_image" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif">
+                            <span class="form-help">{{ t('profile_form.avatar_help') }}</span>
+                        </div>
+                    </div>
+
+                    <div class="form-row-grid">
+                        <div class="form-group">
+                            <label for="prof-name">{{ t('profile_form.name_label') }}</label>
+                            <input type="text" id="prof-name" name="name" class="form-control" value="{{ current_user.name }}" minlength="2" maxlength="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="prof-username">{{ t('profile_form.username_label') }}</label>
+                            <input type="text" id="prof-username" name="username" class="form-control font-code" value="{{ current_user.username }}" minlength="3" maxlength="32">
+                        </div>
+                    </div>
+
+                    <div class="form-row-grid">
+                        <div class="form-group">
+                            <label for="prof-headline">{{ t('profile_form.headline_label') }}</label>
+                            <input type="text" id="prof-headline" name="headline" class="form-control" value="{{ current_user.headline or '' }}" maxlength="140" placeholder="{{ t('profile_form.headline_ph') }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="prof-location">{{ t('profile_form.location_label') }}</label>
+                            <input type="text" id="prof-location" name="location" class="form-control" value="{{ current_user.location or '' }}" maxlength="100" placeholder="{{ t('profile_form.location_ph') }}">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prof-bio">{{ t('profile_form.bio_label') }}</label>
+                        <textarea id="prof-bio" name="bio" class="form-control" rows="3" maxlength="600" placeholder="{{ t('profile_form.bio_ph') }}">{{ current_user.bio or '' }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prof-tech-stack">{{ t('profile_form.interests_label') }}</label>
+                        <input type="text" id="prof-tech-stack" name="tech_stack" class="form-control" value="{{ current_user.tech_stack or '' }}" maxlength="300" placeholder="{{ t('profile_form.interests_ph') }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="elos-card form-section-card">
+                <h2 class="form-section-heading">
+                    {{ icon('cake', 16) }}
+                    <span>{{ t('profile_form.section_details') }}</span>
+                </h2>
+                <div class="form-container">
+                    <div class="form-row-grid">
+                        <div class="form-group">
+                            <label for="prof-bday-day">{{ t('profile_form.bday_day_label') }}</label>
+                            <input type="number" id="prof-bday-day" name="birthday_day" class="form-control" min="1" max="31" value="{{ current_user.birthday_day or '' }}" placeholder="1 - 31">
+                        </div>
+                        <div class="form-group">
+                            <label for="prof-bday-month">{{ t('profile_form.bday_month_label') }}</label>
+                            <select id="prof-bday-month" name="birthday_month" class="form-control">
+                                <option value="">{{ t('profile_form.bday_none') }}</option>
+                                {% for m_val, m_name in months %}
+                                    <option value="{{ m_val }}" {% if current_user.birthday_month == m_val %}selected{% endif %}>{{ m_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row-grid">
+                        <div class="form-group">
+                            <label for="prof-linkedin">{{ t('profile_form.linkedin_label') }}</label>
+                            <input type="url" id="prof-linkedin" name="linkedin_url" class="form-control" value="{{ current_user.linkedin_url or '' }}" maxlength="255" placeholder="https://linkedin.com/in/usuario">
+                        </div>
+                        <div class="form-group">
+                            <label for="prof-website">{{ t('profile_form.website_label') }}</label>
+                            <input type="url" id="prof-website" name="website_url" class="form-control" value="{{ current_user.website_url or '' }}" maxlength="255" placeholder="{{ t('profile_form.website_ph') }}">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="prof-github">{{ t('profile_form.other_link_label') }}</label>
+                        <input type="url" id="prof-github" name="github_url" class="form-control" value="{{ current_user.github_url or '' }}" maxlength="255" placeholder="{{ t('profile_form.other_link_ph') }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="elos-card form-section-card">
+                <h2 class="form-section-heading">
+                    {{ icon('lock', 16) }}
+                    <span>{{ t('profile_form.section_privacy') }}</span>
+                </h2>
+                <div class="form-container">
+                    <div class="form-group checkbox-group modal-privacy-box">
+                        <input type="checkbox" id="prof-private-account" name="is_private_account" value="y" {% if current_user.is_private_account %}checked{% endif %}>
+                        <label for="prof-private-account">
+                            <strong>{{ t('profile.private_account') }}</strong> — {{ t('profile_form.private_desc') }}
+                        </label>
+                    </div>
+
+                    <div class="form-page-actions">
+                        <a href="/@{{ current_user.username }}" class="btn btn-outline">{{ t('form.back_profile') }}</a>
+                        <button type="submit" class="btn btn-primary">{{ t('modal.profile_save') }}</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    {# Tab 2: Security & Account #}
+    <section id="profile-tab-security" class="profile-tab-panel {% if active_tab != 'security' %}hidden{% endif %}">
+        <div class="form-page-stack">
+            <div class="elos-card form-section-card">
+                <h2 class="form-section-heading">
+                    {{ icon('shield', 16) }}
+                    <span>{{ t('profile_form.security_title') }}</span>
+                </h2>
+                <p class="form-help" style="margin-bottom: 14px;">{{ t('profile_form.security_subtitle') }}</p>
+                <form id="change-password-form" class="form-container" action="/profile/password" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-group">
+                        <label for="pwd-current">{{ t('profile_form.pwd_current') }}</label>
+                        <input type="password" id="pwd-current" name="current_password" class="form-control" autocomplete="current-password" required>
+                    </div>
+                    <div class="form-row-grid">
+                        <div class="form-group">
+                            <label for="pwd-new">{{ t('profile_form.pwd_new') }}</label>
+                            <input type="password" id="pwd-new" name="new_password" class="form-control" minlength="6" maxlength="128" autocomplete="new-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pwd-confirm">{{ t('profile_form.pwd_confirm') }}</label>
+                            <input type="password" id="pwd-confirm" name="confirm_password" class="form-control" minlength="6" maxlength="128" autocomplete="new-password" required>
+                        </div>
+                    </div>
+                    <div class="form-page-actions">
+                        <button type="submit" class="btn btn-primary">{{ t('profile_form.pwd_save') }}</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="elos-card form-section-card">
+                <div class="danger-zone-box">
+                    <h3 class="danger-zone-title">{{ t('profile_form.danger_title') }}</h3>
+                    <p class="form-help danger-zone-desc">{{ t('profile_form.danger_desc') }}</p>
+                    <form id="delete-account-form" class="form-container" action="/profile/delete" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="form-group">
+                            <label for="delete-account-password">{{ t('profile_form.danger_pwd_label') }}</label>
+                            <input type="password" id="delete-account-password" name="password" class="form-control" placeholder="{{ t('profile_form.danger_pwd_ph') }}">
+                        </div>
+                        <div class="form-page-actions">
+                            <button type="submit" id="delete-account-btn" class="btn btn-danger btn-sm">{{ t('profile_form.danger_btn') }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -9,13 +9,13 @@ from wtforms.validators import DataRequired, Length, Optional
 
 class DevPostForm(FlaskForm):
     post_type = SelectField(
-        "Tipo de Partilha",
+        "Tipo de Publicação",
         choices=[
-            ("kudos", "Kudos & Reconhecimento"),
+            ("kudos", "Reconhecimento & Gratidão"),
             ("milestone", "Conquista / Marco"),
-            ("snippet", "Snippet & Dica Técnica"),
+            ("snippet", "Dica / Nota"),
             ("discussion", "Discussão / Pergunta"),
-            ("release", "Release / Projeto"),
+            ("release", "Novidade / Projeto"),
         ],
         default="milestone",
     )
@@ -25,11 +25,11 @@ class DevPostForm(FlaskForm):
     )
     body = TextAreaField(
         "Conteúdo",
-        validators=[DataRequired(message="Escreva o conteúdo da partilha"), Length(min=3, max=5000)],
+        validators=[DataRequired(message="Escreva o conteúdo da publicação"), Length(min=3, max=5000)],
     )
-    code_snippet = TextAreaField("Bloco de Código (Opcional)", validators=[Optional(), Length(max=4000)])
-    code_language = StringField("Linguagem (ex: python, ts, bash)", validators=[Optional(), Length(max=30)])
-    tags = StringField("Tags (ex: python, docker, carreira)", validators=[Optional(), Length(max=255)])
+    code_snippet = TextAreaField("Texto em Destaque (Opcional)", validators=[Optional(), Length(max=4000)])
+    code_language = StringField("Etiqueta do Destaque (ex: citação, resumo)", validators=[Optional(), Length(max=30)])
+    tags = StringField("Tags (ex: equipa, parabens, conquista)", validators=[Optional(), Length(max=255)])
     visibility = SelectField(
         "Visibilidade",
         choices=[

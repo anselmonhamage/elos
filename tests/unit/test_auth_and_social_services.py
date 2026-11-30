@@ -196,7 +196,7 @@ class TestUserService:
         assert user_service.get_by_id(user_id) is None
         assert not avatar_path.exists()
 
-    def test_search_suggested_and_active_step(self, app, create_user, create_follow) -> None:
+    def test_search_and_suggested_members(self, app, create_user, create_follow) -> None:
         alice = create_user(
             name="Alice Rust",
             email="alice@elos.test",
@@ -247,12 +247,6 @@ class TestUserService:
 
         carol_entry = next(s for s in suggestions if s["username"] == "carol")
         assert carol_entry["relationship_status"] == "pending"
-
-        assert user_service.update_active_step(alice, 3) is True
-        assert alice.active_step == 3
-        assert user_service.update_active_step(alice, 0) is False
-        assert user_service.update_active_step(alice, 5) is False
-        assert user_service.update_active_step(alice, True) is False
 
     def test_upcoming_birthdays_handles_dec_to_jan_year_wrap(
         self, app, create_user, create_follow

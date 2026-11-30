@@ -4,34 +4,16 @@
  * - Listagem e busca de utilizadores (GET /admin/users)
  * - Alternar papel Escritor (POST /admin/toggle-role/<id>)
  * - Suspender / Reativar conta (POST /admin/toggle-active/<id>)
- * - Interruptor global do Terminal (POST /admin/toggle-terminal)
  */
 
 import { apiFetch, escapeHtml, safeUrl, showToast } from './utils.js';
-import { syncWizardState } from './wizard.js';
 
 export function initAdmin() {
     const adminModal = document.getElementById('admin-modal');
     const usersTbody = document.getElementById('admin-users-tbody');
     const userSearchInput = document.getElementById('admin-user-search');
-    const terminalToggleBtn = document.getElementById('global-terminal-toggle');
 
     if (!adminModal) return;
-
-    function updateTerminalToggleUI(enabled) {
-        if (!terminalToggleBtn) return;
-        terminalToggleBtn.setAttribute('data-enabled', enabled ? 'true' : 'false');
-        terminalToggleBtn.textContent = enabled ? 'Ativo' : 'Desativado';
-        terminalToggleBtn.classList.toggle('btn-primary', enabled);
-        terminalToggleBtn.classList.toggle('btn-outline', !enabled);
-
-        // Sincroniza passo 3 se estivermos numa página de celebração
-        const step3Nav = document.getElementById('step-item-3');
-        const step3Section = document.getElementById('step-terminal-section');
-        if (step3Nav) step3Nav.classList.toggle('hidden', !enabled);
-        if (step3Section) step3Section.classList.toggle('hidden', !enabled);
-        syncWizardState();
-    }
 
     async function loadMetrics() {
         try {
@@ -46,10 +28,6 @@ export function initAdmin() {
             setKpi('kpi-wishes', m.total_wishes);
             setKpi('kpi-posts', m.total_posts);
             setKpi('kpi-follows', m.total_follows);
-
-            if (m.global_terminal_enabled !== undefined) {
-                updateTerminalToggleUI(Boolean(m.global_terminal_enabled));
-            }
         } catch (err) {
             showToast(err.message || 'Erro ao carregar métricas administrativas.', 'error');
         }
@@ -136,26 +114,6 @@ export function initAdmin() {
             searchTimer = setTimeout(() => {
                 loadUsers(userSearchInput.value.trim());
             }, 250);
-        });
-    }
-
-    if (terminalToggleBtn) {
-        terminalToggleBtn.addEventListener('click', async () => {
-            terminalToggleBtn.disabled = true;
-            try {
-                const data = await apiFetch('/admin/toggle-terminal', { method: 'POST', json: {} });
-                if (data.success) {
-                    const enabled = Boolean(data.terminal_enabled ?? data.global_terminal_enabled ?? data.enabled);
-                    updateTerminalToggleUI(enabled);
-                    showToast(data.message || 'Estado global do terminal atualizado!', 'success');
-                } else {
-                    showToast(data.error || 'Erro ao alternar terminal.', 'error');
-                }
-            } catch (err) {
-                showToast(err.message || 'Erro ao alternar terminal.', 'error');
-            } finally {
-                terminalToggleBtn.disabled = false;
-            }
         });
     }
 

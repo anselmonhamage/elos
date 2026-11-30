@@ -1,11 +1,11 @@
-"""Testes de integração de Espaços de Celebração, matriz de acesso, galeria, mural e terminal."""
+"""Testes de integração de Espaços de Celebração, matriz de acesso, galeria e mural."""
 
 from __future__ import annotations
 
 from io import BytesIO
 from pathlib import Path
 
-from app.models import CelebrationSpace, TerminalCommand
+from app.models import CelebrationSpace
 
 
 class TestSpaceCreationAndAccessMatrix:
@@ -28,7 +28,6 @@ class TestSpaceCreationAndAccessMatrix:
                 "occasion_type": "birthday",
                 "visibility": "public",
                 "who_can_wish": "authenticated",
-                "terminal_enabled": "y",
             },
         )
         assert resp_pub.status_code == 201
@@ -223,7 +222,7 @@ class TestSpaceEditingGalleryAndInviteRoutes:
         assert client.get(f"/celebrations/{space.slug}").status_code == 404
 
 
-class TestWishesAndTerminalRoutes:
+class TestWishesRoutes:
     def test_wishes_who_can_wish_enforcement_xss_react_pin_reply_delete(
         self, client, create_user, create_space, create_follow, login_as
     ):
@@ -331,88 +330,3 @@ class TestWishesAndTerminalRoutes:
         # Autor apaga o próprio wish -> 200
         assert login_as("fol@elos.test").status_code == 200
         assert client.delete(f"/spaces/{space_fol.slug}/wishes/{wish_id}").status_code == 200
-
-    def test_terminal_builtin_custom_commands_privacy_and_crud(
-        self, client, create_user, create_space, login_as
-    ):
-        owner = create_user(name="Term Host", email="thost@elos.test", username="thost_dev", tech_stack="Python,Rust")
-        create_user(name="Outro Dev", email="tother@elos.test", username="tother_dev")
-        pub_space = create_space(owner=owner, title="Terminal Público", visibility="public", is_featured=True)
-        priv_space = create_space(owner=owner, title="Terminal Privado", visibility="private")
-
-        # Comandos nativos no espaço público (guest)
-        for cmd, expected_sub in (
-            ("help", "Comandos disponíveis"),
-            ("poetry", "Parabéns"),
-            ("whoami", "@thost_dev"),
-            ("stack", "Python"),
-            ("stats", "Terminal Público"),
-        ):
-            r = client.post(f"/api/spaces/{pub_space.slug}/terminal", json={"command": cmd})
-            assert r.status_code == 200
-            assert r.get_json()["success"] is True
-            assert expected_sub in r.get_json()["response"]
-
-        # secret dispara confetti; clear retorna clear=True
-        r_secret = client.post("/api/terminal", json={"space_slug": pub_space.slug, "command": "secret"})
-        assert r_secret.status_code == 200
-        assert r_secret.get_json().get("confetti") is True
-
-        r_clear = client.post("/api/terminal", json={"command": "clear"})
-        assert r_clear.status_code == 200
-        assert r_clear.get_json().get("clear") is True
-
-        # Espaço privado bloqueado sem convite (403) e permitido com convite (200)
-        assert client.post(f"/api/spaces/{priv_space.slug}/terminal", json={"command": "help"}).status_code == 403
-        ok_priv = client.post(
-            f"/api/spaces/{priv_space.slug}/terminal",
-            json={"command": "whoami", "invite_token": priv_space.invite_token},
-        )
-        assert ok_priv.status_code == 200
-        assert "@thost_dev" in ok_priv.get_json()["response"]
-
-        # Não-dono não pode adicionar comandos via terminal nem via CRUD -> 403
-        assert login_as("tother@elos.test").status_code == 200
-        assert (
-            client.post(f"/api/spaces/{pub_space.slug}/terminal", json={"command": "add coffee Cafe pronto"}).status_code
-            == 403
-        )
-        assert client.get(f"/api/spaces/{pub_space.slug}/terminal/commands").status_code == 403
-        assert (
-            client.post(
-                f"/api/spaces/{pub_space.slug}/terminal/commands",
-                json={"command": "coffee", "response": "Cafe"},
-            ).status_code
-            == 403
-        )
-        client.get("/logout")
-
-        # Dono cria, executa, atualiza e remove comando personalizado (terminal e CRUD)
-        assert login_as("thost@elos.test").status_code == 200
-        add_r = client.post(
-            f"/api/spaces/{pub_space.slug}/terminal",
-            json={"command": "add deploy Zero downtime deploy concluido!"},
-        )
-        assert add_r.status_code == 200
-        assert add_r.get_json()["success"] is True
-
-        run_r = client.post(f"/api/spaces/{pub_space.slug}/terminal", json={"command": "deploy"})
-        assert run_r.status_code == 200
-        assert "Zero downtime" in run_r.get_json()["response"]
-
-        # CRUD JSON usado pelo modal writer_modals.html
-        upsert_r = client.post(
-            f"/api/spaces/{pub_space.slug}/terminal/commands",
-            json={"command": "coffee", "response": "Espresso duplo para o time!"},
-        )
-        assert upsert_r.status_code == 200
-        assert any(c["command"] == "coffee" for c in upsert_r.get_json()["commands"])
-
-        cmd_obj = TerminalCommand.query.filter_by(space_id=pub_space.id, command="coffee").first()
-        assert cmd_obj is not None
-        del_r = client.delete(f"/api/spaces/{pub_space.slug}/terminal/commands/{cmd_obj.id}")
-        assert del_r.status_code == 200
-
-        # Desativar terminal do espaço -> 403
-        client.post(f"/spaces/{pub_space.slug}/settings", json={"terminal_enabled": False})
-        assert client.post(f"/api/spaces/{pub_space.slug}/terminal", json={"command": "help"}).status_code == 403

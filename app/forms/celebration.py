@@ -27,10 +27,10 @@ class CelebrationSpaceForm(FlaskForm):
     occasion_type = SelectField(
         "Ocasião",
         choices=[
-            ("birthday", "Aniversário Dev"),
+            ("birthday", "Aniversário"),
             ("promotion", "Promoção / Novo Cargo"),
-            ("launch", "Lançamento / Deploy"),
-            ("milestone", "Conquista / Certificação"),
+            ("launch", "Lançamento / Projeto"),
+            ("milestone", "Conquista / Marco de Carreira"),
             ("tribute", "Homenagem de Equipa"),
         ],
         default="birthday",
@@ -58,7 +58,6 @@ class CelebrationSpaceForm(FlaskForm):
     welcome_content = TextAreaField("Mensagem de Boas-vindas", validators=[Optional(), Length(max=2000)])
     special_title = StringField("Título da Mensagem Especial", validators=[Optional(), Length(max=200)])
     special_content = TextAreaField("Mensagem Especial", validators=[Optional(), Length(max=5000)])
-    terminal_enabled = BooleanField("Ativar Terminal Interativo Dev", default=True)
 
 
 class WelcomeSectionForm(FlaskForm):
@@ -108,7 +107,7 @@ class SpecialMessageSectionForm(FlaskForm):
 
 class WishForm(FlaskForm):
     author = StringField("Seu Nome", validators=[Optional(), Length(max=100)])
-    role = StringField("Seu Cargo ou Relação (ex: Backend Dev)", validators=[Optional(), Length(max=100)])
+    role = StringField("Seu Cargo ou Relação (ex: Colega de Equipa)", validators=[Optional(), Length(max=100)])
     message = TextAreaField(
         "Sua Felicitação",
         validators=[
@@ -116,4 +115,4 @@ class WishForm(FlaskForm):
             Length(min=2, max=2000),
         ],
     )
-    code_snippet = TextAreaField("Snippet Dev Opcional", validators=[Optional(), Length(max=1000)])
+    code_snippet = TextAreaField("Citação ou Destaque Opcional", validators=[Optional(), Length(max=1000)])

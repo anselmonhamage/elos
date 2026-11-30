@@ -95,6 +95,13 @@ def test_css_contains_responsive_and_touch_rules() -> None:
         "@media (max-width: 560px)",
         "@media (max-width: 540px)",
         "border-radius: 20px 20px 0 0;",
+        "html.sidebar-collapsed .app-shell",
+        "grid-template-columns: 0px minmax(0, 1fr);",
+        "max-width: 1440px;",
+        ".form-page-container",
+        ".form-hero-card",
+        ".form-section-card",
+        "env(safe-area-inset-top",
     ]
     for marker in expected_contracts:
         assert marker in css, f"Regra responsiva ausente no CSS: {marker}"
@@ -248,6 +255,11 @@ def test_celebration_sidebar_and_terminal_removed(
             'id="terminal-input"',
             "space-terminal-cmds-modal",
             "global-terminal-toggle",
+            "celebration-wizard",
+            "data-active-step",
+            "data-step-target",
+            "data-terminal-enabled",
+            "step-card",
         ):
             assert removed_marker not in html, f"Elemento removido ainda presente: {removed_marker}"
 
@@ -256,10 +268,12 @@ def test_celebration_sidebar_and_terminal_removed(
         assert not duplicates, f"IDs duplicados encontrados no HTML: {duplicates}"
 
         if is_space_route:
-            assert 'data-step-target="1"' in html
-            assert 'data-step-target="2"' in html
-            assert 'data-step-target="4"' in html
-            assert 'data-step-target="3"' not in html
+            assert 'data-section-target="welcome"' in html
+            assert 'data-section-target="message"' in html
+            assert 'data-section-target="mural"' in html
+            assert 'data-space-section="welcome"' in html
+            assert 'data-space-section="message"' in html
+            assert 'data-space-section="mural"' in html
 
         if authenticated:
             assert 'id="create-menu-toggle"' in html
@@ -295,3 +309,120 @@ def test_celebration_sidebar_and_terminal_removed(
         is_space_route=True,
         authenticated=True,
     )
+
+
+def test_dedicated_form_pages_and_generalized_copy(
+    client: FlaskClient,
+    create_user,
+    login_as,
+) -> None:
+    """Páginas de criar publicação/celebração e editar perfil usam layout de página e copy inclusivo."""
+    # Visitante é redirecionado para login
+    for protected_route in ("/posts/new", "/spaces/new", "/profile/edit", "/settings/profile"):
+        resp = client.get(protected_route)
+        assert resp.status_code == 302, f"Rota {protected_route} devia exigir autenticação"
+
+    create_user(
+        name="Mariana Costa",
+        email="mariana.ui@elos.test",
+        username="marianacosta",
+        headline="Coordenadora de Pessoas",
+    )
+    login_as("mariana.ui@elos.test")
+
+    forbidden_dev_phrases = (
+        "New Dev Post",
+        "Nova Partilha Dev",
+        "Aniversário Dev",
+        "Dev Birthday",
+        "Cumpleaños Dev",
+        "Devs para Seguir",
+        "Devs to Follow",
+        "Publicações Dev",
+        "Dev Posts",
+        "Profissional de Tecnologia",
+        "Tech Professional",
+        "Comunidade Dev",
+        "comunidade@elos.dev",
+        "git commit",
+        "Criar Conta Dev",
+        "Create Dev Account",
+    )
+
+    for lang in ("pt", "en", "es"):
+        client.post("/api/preferences/locale", json={"lang": lang})
+
+        for route, expected_form_id in (
+            ("/posts/new", 'id="create-post-form"'),
+            ("/spaces/new", 'id="create-space-form"'),
+            ("/profile/edit", 'id="profile-form"'),
+            ("/profile/edit?tab=security", 'id="change-password-form"'),
+            ("/", 'id="open-create-post-btn"'),
+        ):
+            r = client.get(route)
+            assert r.status_code == 200, f"Falha ao renderizar {route} em {lang}"
+            html = r.get_data(as_text=True)
+
+            assert expected_form_id in html
+            assert not EMOJI_AND_SYMBOL_RE.search(html), f"Emoji em {route} ({lang})"
+            assert html.count("<svg") == html.count("</svg>"), f"SVG desbalanceado em {route} ({lang})"
+
+            ids = re.findall(r'\bid="([^"]+)"', html)
+            duplicates = [id_val for id_val, count in Counter(ids).items() if count > 1]
+            assert not duplicates, f"IDs duplicados em {route} ({lang}): {duplicates}"
+
+            if route in ("/posts/new", "/spaces/new", "/profile/edit", "/profile/edit?tab=security"):
+                assert 'class="profile-hero-card form-hero-card"' in html
+                assert 'class="page-container form-page-container"' in html
+
+            assert 'href="/posts/new"' in html
+            assert 'href="/spaces/new"' in html
+            assert 'href="/profile/edit"' in html
+
+            for phrase in forbidden_dev_phrases:
+                assert phrase not in html, f"Texto exclusivo dev '{phrase}' encontrado em {route} ({lang})"
+
+        # Verifica pré-seleção da aba Segurança & Conta via query ?tab=security
+        sec_html = client.get("/profile/edit?tab=security").get_data(as_text=True)
+        assert 'data-profile-tab="security" role="tab" aria-selected="true"' in sec_html
+        assert 'id="profile-tab-security" class="profile-tab-panel "' in sec_html
+
+
+def test_logo_compact_and_zero_legacy_terminal_or_step_artifacts() -> None:
+    """Logo tem margens aparadas e código/modelos não contêm legado de terminal nem steps."""
+    from PIL import Image
+
+    from app import models
+    from app.models import CelebrationSpace, User
+
+    logo_path = PROJECT_ROOT / "app" / "static" / "images" / "elos_logo.png"
+    with Image.open(logo_path) as logo_img:
+        width, height = logo_img.size
+        bbox = logo_img.getbbox()
+    assert width <= 180 and height <= 60, f"Logo com espaço excessivo em volta: {width}x{height}"
+    assert bbox is not None and (width - bbox[2]) <= 10 and bbox[0] <= 10
+
+    # Modelos e ficheiros legados removidos
+    assert not hasattr(models, "TerminalCommand")
+    assert not hasattr(CelebrationSpace, "terminal_enabled")
+    assert not hasattr(CelebrationSpace, "terminal_commands")
+    assert not hasattr(User, "active_step")
+
+    for removed_file in (
+        "app/services/terminal_service.py",
+        "app/static/js/modules/terminal.js",
+        "app/static/js/modules/wizard.js",
+        "app/templates/components/step_terminal.html",
+        "app/templates/components/steps_nav.html",
+        "app/templates/components/step_welcome.html",
+        "app/templates/components/step_special_msg.html",
+        "app/templates/components/step_mural.html",
+    ):
+        assert not (PROJECT_ROOT / removed_file).exists(), f"Ficheiro legado ainda existe: {removed_file}"
+
+    css = STYLESHEET_PATH.read_text(encoding="utf-8")
+    for legacy_css in (".steps-wizard-nav", ".step-badge", ".terminal-window", "#terminal-input", ".step-card"):
+        assert legacy_css not in css, f"Regra CSS legada ainda presente: {legacy_css}"
+    assert ".space-section-panel" in css
+
+

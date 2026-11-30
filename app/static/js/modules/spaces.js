@@ -1,21 +1,21 @@
 /**
- * Gestão completa de Espaços de Celebração, Galeria, Mensagem Especial,
- * Configurações, Link de Convite, Comandos de Terminal e Mural de Felicitações.
+ * Gestão completa de Espaços de Celebração, Navegação de Secções, Galeria,
+ * Mensagem Especial, Configurações, Link de Convite e Mural de Felicitações.
  */
 
 import { updateMuralCarouselCounter, updateWelcomeCarouselCounter } from './carousels.js';
 import { t } from './i18n.js';
 import { renderIcon } from './icons.js';
 import { closeModal } from './modals.js';
-import { triggerConfetti } from './sound.js';
+import { soundFx, triggerConfetti } from './sound.js';
 import { apiFetch, copyToClipboard, escapeHtml, resolveMediaUrl, safeUrl, showToast } from './utils.js';
 
 const WISH_REACTION_META = [
     ['heart', 'heart', 'Carinho'],
     ['party', 'party', 'Festa'],
-    ['rocket', 'rocket', 'Foguete'],
-    ['fire', 'fire', 'Brabo'],
-    ['code', 'code', 'Dev']
+    ['rocket', 'rocket', 'Impulso'],
+    ['fire', 'fire', 'Incrível'],
+    ['code', 'award', 'Destaque']
 ];
 
 function renderWishCardHtml(wish, canEdit, currentUserId) {
@@ -42,8 +42,8 @@ function renderWishCardHtml(wish, canEdit, currentUserId) {
         ? `
             <div class="code-snippet-block">
                 <div class="code-snippet-header">
-                    <span class="code-lang-pill">snippet</span>
-                    <button type="button" class="btn-copy-code">${renderIcon('copy', 12)} ${escapeHtml(t('js.copy_code', 'Copiar Código'))}</button>
+                    <span class="code-lang-pill">${escapeHtml(t('js.highlight_label', 'Destaque'))}</span>
+                    <button type="button" class="btn-copy-code">${renderIcon('copy', 12)} ${escapeHtml(t('js.copy_code', 'Copiar Trecho'))}</button>
                 </div>
                 <pre class="code-snippet-pre"><code>${escapeHtml(wish.code_snippet)}</code></pre>
             </div>`
@@ -80,7 +80,7 @@ function renderWishCardHtml(wish, canEdit, currentUserId) {
                             ${handleHtml}
                             ${pinBadgeHtml}
                         </div>
-                        <div class="wish-role">${escapeHtml(wish.role || 'Comunidade Dev')} &middot; <span class="wish-time">${escapeHtml(wish.timestamp || 'Agora')}</span></div>
+                        <div class="wish-role">${escapeHtml(wish.role || t('js.default_role', 'Comunidade'))} &middot; <span class="wish-time">${escapeHtml(wish.timestamp || 'Agora')}</span></div>
                     </div>
                 </div>
                 <div class="table-actions-group">
@@ -151,8 +151,87 @@ function syncWelcomeGalleryUI(images, imageFit = 'contain') {
     updateWelcomeCarouselCounter();
 }
 
+const VALID_SPACE_SECTIONS = new Set(['welcome', 'message', 'mural']);
+
+function initSpaceSections() {
+    const workspace = document.getElementById('celebration-workspace');
+    if (!workspace) return;
+
+    const spaceSlug = workspace.getAttribute('data-space-slug') || 'default';
+    const storageKey = `elos_space_section_${spaceSlug}`;
+    const triggers = document.querySelectorAll('[data-section-target]');
+    const panels = workspace.querySelectorAll('.space-section-panel[data-space-section]');
+
+    if (!panels.length) return;
+
+    const normalize = (raw) => {
+        const cleaned = String(raw || '').trim().toLowerCase();
+        return VALID_SPACE_SECTIONS.has(cleaned) ? cleaned : 'welcome';
+    };
+
+    const getInitialSection = () => {
+        const hashKey = window.location.hash.replace(/^#/, '').trim().toLowerCase();
+        if (VALID_SPACE_SECTIONS.has(hashKey)) return hashKey;
+
+        const querySection = new URLSearchParams(window.location.search).get('section');
+        if (querySection && VALID_SPACE_SECTIONS.has(querySection.toLowerCase())) {
+            return querySection.toLowerCase();
+        }
+
+        try {
+            const saved = localStorage.getItem(storageKey);
+            if (saved && VALID_SPACE_SECTIONS.has(saved)) return saved;
+        } catch {
+            // ignore storage errors
+        }
+
+        return normalize(workspace.getAttribute('data-active-section') || 'welcome');
+    };
+
+    const activateSection = (sectionKey, updateHash = false) => {
+        const key = normalize(sectionKey);
+        workspace.setAttribute('data-active-section', key);
+
+        try {
+            localStorage.setItem(storageKey, key);
+        } catch {
+            // ignore storage errors
+        }
+
+        if (updateHash && window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', `#${key}`);
+        }
+
+        panels.forEach((panel) => {
+            const panelKey = panel.getAttribute('data-space-section');
+            panel.classList.toggle('active', panelKey === key);
+        });
+
+        triggers.forEach((btn) => {
+            const targetKey = btn.getAttribute('data-section-target');
+            btn.classList.toggle('active', targetKey === key);
+        });
+    };
+
+    triggers.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-section-target');
+            soundFx.playBeep();
+            activateSection(target, true);
+        });
+    });
+
+    window.addEventListener('hashchange', () => {
+        activateSection(getInitialSection(), false);
+    });
+
+    activateSection(getInitialSection(), false);
+}
+
 export function initSpaces() {
-    // 1. Create Celebration Space Modal Form
+    initSpaceSections();
+
+    // 1. Create Celebration Space Form
     const createSpaceForm = document.getElementById('create-space-form');
     if (createSpaceForm) {
         createSpaceForm.addEventListener('submit', async (e) => {
@@ -430,86 +509,7 @@ export function initSpaces() {
         });
     }
 
-    // 6. Space Terminal Commands CRUD
-    const termCmdForm = document.getElementById('space-terminal-cmd-form');
-    const termCmdsTbody = document.getElementById('space-terminal-cmds-tbody');
-
-    function renderTerminalCmdsTable(commands) {
-        if (!termCmdsTbody) return;
-        if (!commands || !commands.length) {
-            termCmdsTbody.innerHTML =
-                '<tr><td colspan="3" style="text-align:center;color:var(--text-secondary);">Nenhum comando customizado ainda.</td></tr>';
-            return;
-        }
-        termCmdsTbody.innerHTML = commands
-            .map(
-                (cmd) => `
-                <tr data-cmd-id="${Number(cmd.id)}">
-                    <td class="font-code" style="color:var(--pink-primary);font-weight:700;">${escapeHtml(cmd.command)}</td>
-                    <td>${escapeHtml(cmd.response)}</td>
-                    <td><button type="button" class="btn btn-xs btn-danger-outline btn-delete-space-cmd" data-cmd-id="${Number(cmd.id)}">Remover</button></td>
-                </tr>`
-            )
-            .join('');
-    }
-
-    if (termCmdForm && termCmdsTbody) {
-        const slug = termCmdForm.getAttribute('data-space-slug');
-
-        termCmdForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const command = document.getElementById('st-cmd-name')?.value.trim() || '';
-            const response = document.getElementById('st-cmd-resp')?.value.trim() || '';
-            if (!command || !response) return;
-
-            try {
-                const data = await apiFetch(`/api/spaces/${encodeURIComponent(slug)}/terminal/commands`, {
-                    method: 'POST',
-                    json: { command, response }
-                });
-                if (data.success) {
-                    showToast(data.message || 'Comando salvo no terminal!', 'success');
-                    termCmdForm.reset();
-                    if (Array.isArray(data.commands)) {
-                        renderTerminalCmdsTable(data.commands);
-                    } else {
-                        const refreshed = await apiFetch(`/api/spaces/${encodeURIComponent(slug)}/terminal/commands`);
-                        renderTerminalCmdsTable(refreshed.commands || []);
-                    }
-                } else {
-                    showToast(data.error || 'Erro ao salvar comando.', 'error');
-                }
-            } catch (err) {
-                showToast(err.message || 'Erro ao salvar comando.', 'error');
-            }
-        });
-
-        termCmdsTbody.addEventListener('click', async (e) => {
-            const delBtn = e.target.closest('.btn-delete-space-cmd');
-            if (!delBtn) return;
-            const cmdId = delBtn.getAttribute('data-cmd-id');
-            if (!cmdId) return;
-            try {
-                const data = await apiFetch(
-                    `/api/spaces/${encodeURIComponent(slug)}/terminal/commands/${encodeURIComponent(cmdId)}`,
-                    { method: 'DELETE' }
-                );
-                if (data.success) {
-                    showToast(data.message || 'Comando removido.', 'success');
-                    delBtn.closest('tr')?.remove();
-                    if (!termCmdsTbody.querySelector('tr[data-cmd-id]')) {
-                        renderTerminalCmdsTable([]);
-                    }
-                } else {
-                    showToast(data.error || 'Erro ao remover comando.', 'error');
-                }
-            } catch (err) {
-                showToast(err.message || 'Erro ao remover comando.', 'error');
-            }
-        });
-    }
-
-    // 7. Mural: Toggle Optional Dev Snippet & Create Wish
+    // 6. Mural: Toggle Optional Highlight & Create Wish
     const toggleWishSnippetBtn = document.getElementById('toggle-wish-snippet-btn');
     const wishSnippetGroup = document.getElementById('wish-snippet-group');
     if (toggleWishSnippetBtn && wishSnippetGroup) {
@@ -655,8 +655,8 @@ export function initSpaces() {
             const content = input ? input.value.trim() : '';
             if (!content) return;
 
-            const wizardRoot = document.getElementById('celebration-wizard');
-            const inviteToken = wizardRoot ? wizardRoot.getAttribute('data-invite-token') || '' : '';
+            const workspaceRoot = document.getElementById('celebration-workspace');
+            const inviteToken = workspaceRoot ? workspaceRoot.getAttribute('data-invite-token') || '' : '';
 
             try {
                 const payload = { content };
@@ -677,7 +677,7 @@ export function initSpaces() {
                             <div class="comment-item">
                                 <div class="comment-header">
                                     <a href="/@${encodeURIComponent(reply.author_username || '')}" class="comment-author">
-                                        <span>${escapeHtml(reply.author_name || 'Dev')}</span>
+                                        <span>${escapeHtml(reply.author_name || t('js.default_member', 'Membro'))}</span>
                                         <span class="handle-link">@${escapeHtml(reply.author_username || '')}</span>
                                     </a>
                                     <span class="wish-time">${escapeHtml(reply.created_at || 'Agora')}</span>

@@ -12,7 +12,7 @@
         <section class="hub-hero-banner">
             <div class="hub-hero-copy">
                 <span class="hub-hero-kicker">
-                    {{ icon('code', 12) }}
+                    {{ icon('sparkles', 12) }}
                     <span>{{ t('hero.kicker') }}</span>
                 </span>
                 <h1 class="hub-hero-title">
@@ -21,14 +21,14 @@
                 <p class="hub-hero-subtitle">{{ t('hero.subtitle') }}</p>
                 <div class="hub-hero-actions">
                     {% if current_user.is_authenticated %}
-                        <button type="button" class="btn btn-primary" data-open-modal="create-space-modal">
+                        <a href="/spaces/new" class="btn btn-primary">
                             {{ icon('plus', 15) }}
                             <span>{{ t('hero.btn_new_space') }}</span>
-                        </button>
-                        <button type="button" class="btn btn-outline-pink" data-open-modal="create-post-modal">
-                            {{ icon('code', 14) }}
+                        </a>
+                        <a href="/posts/new" class="btn btn-outline-pink">
+                            {{ icon('edit', 14) }}
                             <span>{{ t('hero.btn_new_post') }}</span>
-                        </button>
+                        </a>
                     {% else %}
                         <button type="button" class="btn btn-primary" data-open-modal="register-modal">
                             {{ icon('user-plus', 15) }}
@@ -85,13 +85,13 @@
                     {% else %}
                         <span class="avatar-circle avatar-md">{{ current_user.initials }}</span>
                     {% endif %}
-                    <button type="button" class="quick-composer-trigger" data-open-modal="create-post-modal">
+                    <a href="/posts/new" class="quick-composer-trigger">
                         {{ t('composer.prompt', name=current_user.name.split()[0]) }}
-                    </button>
-                    <button type="button" class="btn btn-outline-pink btn-sm btn-pill quick-composer-space-btn" data-open-modal="create-space-modal" title="{{ t('composer.space_title') }}">
+                    </a>
+                    <a href="/spaces/new" class="btn btn-outline-pink btn-sm btn-pill quick-composer-space-btn" title="{{ t('composer.space_title') }}">
                         {{ icon('gift', 14) }}
                         <span>{{ t('composer.space_btn') }}</span>
-                    </button>
+                    </a>
                 </div>
             {% endif %}
 
@@ -151,7 +151,7 @@
                         ('milestone', 'trophy', t('feed.filter_milestone')),
                         ('snippet', 'code', t('feed.filter_snippet')),
                         ('discussion', 'message-square', t('feed.filter_discussion')),
-                        ('release', 'rocket', t('feed.filter_release'))
+                        ('release', 'megaphone', t('feed.filter_release'))
                     ] %}
                     {% for t_key, t_icon, t_label in type_filters %}
                         {% set qs_parts = [] %}
@@ -189,7 +189,7 @@
                 {% else %}
                     <div class="empty-state-card">
                         <div class="empty-state-icon">
-                            {{ icon('code', 22) }}
+                            {{ icon('sparkles', 22) }}
                         </div>
                         <h3>{{ t('feed.empty_title') }}</h3>
                         <p class="card-desc" style="margin-bottom:4px;">
@@ -201,10 +201,10 @@
                         </p>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
                             {% if current_user.is_authenticated %}
-                                <button type="button" class="btn btn-primary btn-sm" data-open-modal="create-post-modal">
+                                <a href="/posts/new" class="btn btn-primary btn-sm">
                                     {{ icon('plus', 14) }}
                                     <span>{{ t('feed.create_post_btn') }}</span>
-                                </button>
+                                </a>
                             {% endif %}
                             {% if active_tab == 'following' %}
                                 <a href="/explore" class="btn btn-outline btn-sm">{{ t('feed.view_explore') }}</a>

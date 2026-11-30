@@ -1868,7 +1868,7 @@ img {
 }
 
 /* ==========================================================================
-   ICONIC 4-STEP CELEBRATION WIZARD (/celebrations/<slug>)
+   CELEBRATION SPACE SECTIONS (/celebrations/<slug>)
    ========================================================================== */
 
 .space-context-bar {
@@ -1901,122 +1901,17 @@ img {
     gap: 8px;
 }
 
-.wizard-wrapper {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.steps-wizard-nav {
-    width: 100%;
-    max-width: 800px;
-    margin: 0 auto 30px;
-    position: relative;
-    padding: 0 20px;
-}
-
-.steps-progress-track {
-    position: absolute;
-    top: 22px;
-    left: 42px;
-    right: 42px;
-    height: 4px;
-    background: #e2e8f0;
-    border-radius: 4px;
-    transform: translateY(-50%);
-    z-index: 1;
-}
-
-.steps-progress-bar {
-    height: 100%;
-    width: 0%;
-    background: var(--pink-gradient);
-    border-radius: 4px;
-    transition: width 0.35s ease-in-out;
-}
-
-.steps-list {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.step-item {
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    transition: transform 0.2s ease;
-    outline: none;
-}
-
-.step-item:hover {
-    transform: translateY(-2px);
-}
-
-.step-badge {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: #ffffff;
-    border: 3px solid #cbd5e1;
-    color: #64748b;
-    font-weight: 700;
-    font-size: 1.05rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-}
-
-.step-label {
-    font-size: 0.86rem;
-    font-weight: 600;
-    color: #64748b;
-    transition: color 0.3s ease;
-}
-
-.step-item.active .step-badge {
-    border-color: var(--pink-primary);
-    background: var(--pink-primary);
-    color: #ffffff;
-    box-shadow: 0 0 0 5px rgba(255, 77, 141, 0.2);
-}
-
-.step-item.active .step-label {
-    color: var(--pink-primary);
-    font-weight: 700;
-}
-
-.step-item.completed .step-badge {
-    border-color: #ff758c;
-    background: #ff758c;
-    color: #ffffff;
-    box-shadow: 0 0 0 3px rgba(255, 117, 140, 0.15);
-}
-
-.step-item.completed .step-label {
-    color: #ff758c;
-}
-
-.step-card {
+.space-section-panel {
     width: 100%;
     display: none;
     opacity: 0;
-    transform: translateY(12px);
-    transition: opacity 0.35s ease, transform 0.35s ease;
+    transform: translateY(10px);
+    transition: opacity 0.28s ease, transform 0.28s ease;
     justify-content: center;
     margin-bottom: 32px;
 }
 
-.step-card.active {
+.space-section-panel.active {
     display: flex;
     opacity: 1;
     transform: translateY(0);
@@ -2067,17 +1962,6 @@ img {
     font-size: 0.94rem;
     margin-bottom: 20px;
     text-align: center;
-}
-
-.step-nav-footer {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 14px;
-    margin-top: 28px;
-    padding-top: 20px;
-    border-top: 1px solid var(--border-light);
-    width: 100%;
 }
 
 /* Instagram-Style Horizontal Carousels */
@@ -2314,130 +2198,7 @@ img {
     margin-top: 20px;
 }
 
-/* Step 3: Dark Dev Terminal */
-.terminal-window {
-    background: var(--dark-surface);
-    border-radius: 16px;
-    overflow: hidden;
-    border: 1px solid rgba(56, 189, 248, 0.25);
-    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.2);
-    width: 100%;
-    text-align: left;
-}
-
-.terminal-window-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 16px;
-    background: #1e293b;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
-}
-
-.terminal-dots {
-    display: flex;
-    gap: 6px;
-}
-
-.terminal-dots span {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    display: inline-block;
-}
-
-.terminal-title {
-    font-family: var(--font-code);
-    font-size: 0.78rem;
-    color: #94a3b8;
-}
-
-.terminal-quick-cmds {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 10px 16px;
-    background: rgba(30, 41, 59, 0.55);
-    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-}
-
-.terminal-chip {
-    background: rgba(255, 117, 140, 0.12);
-    border: 1px solid rgba(255, 117, 140, 0.35);
-    color: var(--code-pink);
-    padding: 3px 10px;
-    border-radius: var(--radius-pill);
-    font-family: var(--font-code);
-    font-size: 0.74rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.18s ease;
-}
-
-.terminal-chip:hover {
-    background: var(--pink-primary);
-    color: #ffffff;
-    border-color: var(--pink-primary);
-}
-
-.terminal-box {
-    padding: 18px 20px;
-    font-family: var(--font-code);
-    color: var(--dark-text);
-}
-
-.terminal-logs {
-    min-height: 200px;
-    max-height: 320px;
-    overflow-y: auto;
-    margin-bottom: 14px;
-    font-size: 0.88rem;
-    word-break: break-word;
-}
-
-.terminal-log-line {
-    margin-bottom: 8px;
-    line-height: 1.5;
-    white-space: pre-wrap;
-}
-
-.terminal-log-line.user-cmd {
-    color: var(--code-pink);
-}
-
-.terminal-log-line.out-cmd {
-    color: var(--code-cyan);
-    padding-left: 12px;
-    border-left: 2px solid var(--code-cyan);
-}
-
-.terminal-input-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding-top: 8px;
-    border-top: 1px dashed rgba(148, 163, 184, 0.25);
-}
-
-.prompt-text {
-    color: var(--code-pink);
-    font-weight: 700;
-    white-space: nowrap;
-    font-size: 0.88rem;
-}
-
-#terminal-input {
-    flex: 1;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: var(--code-cyan);
-    font-family: var(--font-code);
-    font-size: 0.92rem;
-    width: 100%;
-}
-
-/* Step 4: Mural Composer & Horizontal Wishes Carousel */
+/* Mural Composer & Horizontal Wishes Carousel */
 .writer-screen-box {
     background: #f8fafc;
     border: 2px dashed var(--border-pink);
@@ -4168,32 +3929,6 @@ img {
         font-size: 0.96rem;
     }
 
-    .terminal-window-bar {
-        padding: 8px 12px;
-        gap: 8px;
-    }
-
-    .terminal-window-bar > span:last-child {
-        display: none;
-    }
-
-    .terminal-box {
-        padding: 14px 12px;
-    }
-
-    .terminal-input-row {
-        gap: 6px;
-    }
-
-    .prompt-text {
-        font-size: 0.78rem;
-    }
-
-    #terminal-input {
-        font-size: 0.84rem;
-        min-width: 0;
-    }
-
     .writer-screen-box {
         padding: 16px 14px;
     }
@@ -4283,27 +4018,6 @@ img {
         padding: 8px 14px;
     }
 
-    .steps-wizard-nav {
-        padding: 0 4px;
-        margin-bottom: 20px;
-    }
-
-    .steps-progress-track {
-        top: 18px;
-        left: 24px;
-        right: 24px;
-    }
-
-    .step-badge {
-        width: 36px;
-        height: 36px;
-        font-size: 0.88rem;
-    }
-
-    .step-label {
-        font-size: 0.72rem;
-    }
-
     .insta-carousel-slide {
         min-height: 200px;
         max-height: 320px;
@@ -4311,23 +4025,6 @@ img {
 
     .welcome-slide-img {
         max-height: 320px;
-    }
-
-    .step-nav-footer {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    .step-nav-footer .btn {
-        width: 100%;
-        justify-content: center;
-        padding: 10px 12px;
-        font-size: 0.85rem;
-    }
-
-    .step-nav-footer .btn:only-child {
-        grid-column: 1 / -1;
     }
 
     .card-actions {
@@ -4767,24 +4464,6 @@ img {
     border-radius: 14px;
 }
 
-.steps-wizard-nav {
-    margin: 0 auto 20px;
-}
-
-.steps-progress-track {
-    top: 18px;
-}
-
-.step-badge {
-    width: 36px;
-    height: 36px;
-    font-size: 0.9rem;
-}
-
-.step-label {
-    font-size: 0.78rem;
-}
-
 .mockup-card {
     padding: 22px 24px;
 }
@@ -4814,14 +4493,6 @@ img {
 .poetic-content p {
     font-size: 0.94rem;
     color: var(--text-body);
-}
-
-.terminal-logs {
-    min-height: 170px;
-    max-height: 270px;
-    font-size: 0.82rem;
-    overscroll-behavior: contain;
-    touch-action: pan-y;
 }
 
 .profile-cover-banner {
@@ -5143,20 +4814,6 @@ img {
 }
 
 @media (max-width: 540px) {
-    .steps-progress-track {
-        top: 16px;
-    }
-
-    .step-badge {
-        width: 32px;
-        height: 32px;
-        font-size: 0.82rem;
-    }
-
-    .step-label {
-        font-size: 0.7rem;
-    }
-
     .app-footer {
         padding: 22px 14px 16px;
     }
@@ -5241,7 +4898,6 @@ img {
 [data-theme="dark"] .sidebar-widget,
 [data-theme="dark"] .space-card,
 [data-theme="dark"] .space-context-bar,
-[data-theme="dark"] .step-badge,
 [data-theme="dark"] .mockup-card,
 [data-theme="dark"] .locked-gate-card,
 [data-theme="dark"] .profile-hero-card,
@@ -5354,15 +5010,6 @@ img {
 [data-theme="dark"] .danger-zone-title,
 [data-theme="dark"] .danger-zone-box .form-help {
     color: #fca5a5 !important;
-}
-
-[data-theme="dark"] .steps-progress-track {
-    background: rgba(148, 163, 184, 0.2);
-}
-
-[data-theme="dark"] .step-badge {
-    border-color: rgba(148, 163, 184, 0.35);
-    color: var(--text-secondary);
 }
 
 [data-theme="dark"] .profile-avatar-overlap {
@@ -5900,7 +5547,7 @@ body.sidebar-open {
     margin-left: auto;
 }
 
-/* Celebration Space Compact Workspace (no steps / no terminal) */
+/* Celebration Space Compact Workspace */
 .celebration-page-container {
     max-width: 860px;
 }
@@ -6237,4 +5884,343 @@ body.sidebar-open {
 [data-theme="dark"] .sidebar-nav-link.active .sidebar-count-pill {
     background: var(--pink-primary);
     color: #ffffff;
+}
+
+/* ==========================================================================
+   DESKTOP COLLAPSIBLE SIDEBAR, WIDER DESKTOP CANVAS & DEDICATED FORM PAGES
+   ========================================================================== */
+
+.page-container {
+    max-width: 1440px;
+    padding: 0 20px;
+}
+
+.topbar-container,
+.footer-container {
+    max-width: 1440px;
+}
+
+.main-container,
+.celebration-page-container,
+.narrow-page-container {
+    max-width: 1080px;
+}
+
+.form-page-container {
+    max-width: 1120px;
+}
+
+@media (min-width: 1181px) {
+    .hub-layout {
+        grid-template-columns: minmax(0, 1fr) 292px;
+        gap: 20px;
+    }
+}
+
+/* Desktop Sidebar Toggle & Collapsible Shell */
+.app-shell {
+    transition: grid-template-columns 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.header-toggle-btn {
+    display: inline-flex;
+}
+
+.header-toggle-btn .icon-mobile-menu {
+    display: none;
+}
+
+.header-toggle-btn .icon-desktop-panel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sidebar-close-btn {
+    display: inline-flex;
+    transition: all 0.18s ease;
+}
+
+.sidebar-close-btn:hover {
+    border-color: var(--pink-primary);
+    color: var(--pink-primary);
+    background: var(--pink-soft);
+}
+
+.sidebar-close-icon-desktop {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sidebar-close-icon-mobile {
+    display: none;
+}
+
+.sidebar-create-block .create-dropdown-item.active,
+.sidebar-user-pill.active {
+    background: var(--pink-soft);
+    border-color: var(--border-pink);
+    color: var(--pink-primary);
+}
+
+@media (min-width: 961px) {
+    .app-sidebar {
+        transition:
+            transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.2s ease,
+            padding 0.2s ease,
+            border-color 0.2s ease;
+    }
+
+    html.sidebar-collapsed .app-shell {
+        grid-template-columns: 0px minmax(0, 1fr);
+    }
+
+    html.sidebar-collapsed .app-sidebar {
+        width: 0;
+        min-width: 0;
+        padding-left: 0;
+        padding-right: 0;
+        border-right-width: 0;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateX(-100%);
+    }
+
+    html.sidebar-collapsed .topbar-mobile-brand {
+        display: inline-flex;
+    }
+}
+
+@media (max-width: 960px) {
+    .header-toggle-btn .icon-mobile-menu {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .header-toggle-btn .icon-desktop-panel {
+        display: none;
+    }
+
+    .sidebar-close-icon-desktop {
+        display: none;
+    }
+
+    .sidebar-close-icon-mobile {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .hub-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Dedicated Form Pages (New Post, New Celebration, Edit Profile & Security) */
+.form-hero-card {
+    margin-bottom: 18px;
+}
+
+.form-hero-card .profile-cover-banner {
+    height: 92px;
+}
+
+.form-hero-icon-badge {
+    background: var(--pink-gradient);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.form-page-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.form-section-card {
+    padding: 22px 24px;
+}
+
+.form-section-card:hover {
+    transform: none;
+}
+
+.form-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.form-section-heading .ui-icon {
+    color: var(--pink-primary);
+}
+
+.form-subblock {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-light);
+}
+
+.form-page-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+}
+
+.danger-zone-desc {
+    color: #991b1b;
+    margin-bottom: 10px;
+}
+
+.footer-tagline {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--pink-primary);
+}
+
+/* Mobile-Safe Modal Bounds (Never Exceed Top Viewport) */
+.modal-overlay {
+    padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px));
+}
+
+.modal-card {
+    max-height: calc(100vh - 36px);
+    max-height: calc(100dvh - max(32px, env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)));
+}
+
+@media (max-width: 640px) {
+    .page-container,
+    .main-container,
+    .celebration-page-container,
+    .narrow-page-container,
+    .form-page-container {
+        padding: 0 12px;
+    }
+
+    .form-hero-card .profile-cover-banner {
+        height: 74px;
+    }
+
+    .form-section-card {
+        padding: 16px 14px;
+    }
+
+    .form-page-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .form-page-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .modal-overlay {
+        align-items: flex-end;
+        padding: max(20px, env(safe-area-inset-top, 0px)) 0 0;
+    }
+
+    .modal-card {
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(100dvh - max(24px, env(safe-area-inset-top, 0px)));
+        border-radius: 20px 20px 0 0;
+        padding: 18px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+[data-theme="dark"] .form-section-card {
+    background: var(--card-bg);
+    border-color: var(--border-pink-soft);
+}
+
+[data-theme="dark"] .form-subblock {
+    background: var(--surface-subtle);
+    border-color: var(--border-light);
+}
+
+[data-theme="dark"] .form-hero-icon-badge {
+    border-color: var(--card-bg);
+}
+
+[data-theme="dark"] .danger-zone-desc {
+    color: #fca5a5;
+}
+
+[data-theme="dark"] .sidebar-close-btn:hover {
+    background: var(--pink-soft);
+    border-color: var(--pink-primary);
+    color: var(--code-pink);
+}
+
+/* Compact Logo Area for Better Menu Space Utilization */
+.app-sidebar {
+    padding: 8px 10px 10px;
+}
+
+.sidebar-top {
+    padding: 0 2px 7px;
+    gap: 6px;
+    min-height: 34px;
+}
+
+.sidebar-top .app-logo {
+    padding: 1px 2px;
+    gap: 0;
+}
+
+.sidebar-top .app-logo-img,
+.topbar-mobile-brand .app-logo-img {
+    height: 24px;
+    width: auto;
+}
+
+.sidebar-close-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+}
+
+.sidebar-scroll-body {
+    padding: 8px 4px 16px;
+    gap: 8px;
+}
+
+[data-theme="dark"] .app-logo,
+[data-theme="dark"] .footer-logo-link {
+    padding: 2px 6px;
+    border-radius: 9px;
+}
+
+[data-theme="dark"] .sidebar-create-block .create-dropdown-item.active,
+[data-theme="dark"] .sidebar-user-pill.active {
+    background: var(--pink-soft);
+    border-color: var(--border-pink);
+    color: var(--code-pink);
 }

@@ -20,7 +20,6 @@ from app.models import (
 )
 from app.services.follow_service import follow_service
 from app.services.storage_service import StorageError, storage_service
-from app.services.terminal_service import terminal_service
 from app.utils.env_parser import parse_bool
 from app.utils.pagination import paginate_query
 from app.utils.sanitizer import sanitize_multiline_text, sanitize_plain_text, slugify
@@ -156,7 +155,7 @@ class CelebrationService:
         owner: User,
         data: Dict[str, Any],
     ) -> Tuple[Optional[CelebrationSpace], Optional[str]]:
-        """Cria um novo espaço de celebração e semeia os comandos padrão do terminal."""
+        """Cria um novo espaço de celebração com validação e slug único."""
         title = sanitize_plain_text(data.get("title"), max_length=180)
         if len(title) < 3:
             return None, "O título da celebração deve ter pelo menos 3 caracteres."
@@ -187,9 +186,8 @@ class CelebrationService:
         special_title = sanitize_plain_text(data.get("special_title"), max_length=200) or "Mensagem Especial"
         special_content = (
             sanitize_multiline_text(data.get("special_content"), max_length=5000)
-            or "Celebrando conquistas, aprendizados e conexões inesquecíveis na comunidade tech!"
+            or "Celebrando conquistas, gratidão e momentos inesquecíveis juntos!"
         )
-        terminal_enabled = parse_bool(data.get("terminal_enabled"), default=True)
 
         slug = self.generate_unique_slug(title)
 
@@ -207,7 +205,6 @@ class CelebrationService:
                 welcome_content=welcome_content,
                 special_title=special_title,
                 special_content=special_content,
-                terminal_enabled=terminal_enabled,
             )
             db.session.add(space)
             db.session.commit()
@@ -216,7 +213,6 @@ class CelebrationService:
             logger.error("Erro ao criar espaço de celebração para %s: %s", owner.id, exc)
             return None, "Não foi possível criar o espaço de celebração."
 
-        terminal_service.seed_default_commands(space)
         return space, None
 
     def get_by_slug(self, slug: str) -> Optional[CelebrationSpace]:
@@ -292,9 +288,6 @@ class CelebrationService:
             if not ok_date:
                 return False, date_err
             updates["event_date"] = parsed_date
-
-        if "terminal_enabled" in data:
-            updates["terminal_enabled"] = parse_bool(data.get("terminal_enabled"), default=True)
 
         if "is_archived" in data:
             updates["is_archived"] = parse_bool(data.get("is_archived"), default=False)

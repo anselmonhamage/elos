@@ -31,11 +31,11 @@ def _serialize_follow_request(link: Follow) -> Dict[str, Any]:
         "follower_id": link.follower_id,
         "status": link.status,
         "created_at": link.created_at.strftime("%d/%m/%Y %H:%M") if link.created_at else "",
-        "follower_name": follower.name if follower else "Dev",
+        "follower_name": follower.name if follower else "Membro",
         "follower_username": follower.username if follower else "",
         "follower_initials": follower.initials if follower else "EL",
         "follower_avatar": follower.profile_image if follower else None,
-        "follower_headline": (follower.headline or "Profissional de Tecnologia") if follower else "",
+        "follower_headline": (follower.headline or "Membro da Comunidade") if follower else "",
         "follower": follower.to_dict() if follower else None,
     }
 

@@ -11,10 +11,10 @@
             <p>{{ t('spaces.subtitle') }}</p>
         </div>
         {% if current_user.is_authenticated %}
-            <button type="button" class="btn btn-primary" data-open-modal="create-space-modal">
+            <a href="/spaces/new" class="btn btn-primary">
                 {{ icon('plus', 15) }}
                 <span>{{ t('spaces.cta_create') }}</span>
-            </button>
+            </a>
         {% else %}
             <button type="button" class="btn btn-primary" data-open-modal="login-modal">
                 {{ icon('user', 14) }}
@@ -81,7 +81,7 @@
                         {% else %}
                             <div class="space-card-cover-placeholder">
                                 {{ icon('gift', 28) }}
-                                <span>elos://celebration</span>
+                                <span>{{ t('occasion.default') }}</span>
                             </div>
                         {% endif %}
                         <div class="space-card-cover-badges">
@@ -125,10 +125,10 @@
             <h3>{{ t('spaces.empty_title') }}</h3>
             <p class="card-desc" style="margin-bottom:4px;">{{ t('spaces.empty_desc') }}</p>
             {% if current_user.is_authenticated %}
-                <button type="button" class="btn btn-primary btn-sm" data-open-modal="create-space-modal">
+                <a href="/spaces/new" class="btn btn-primary btn-sm">
                     {{ icon('plus', 14) }}
                     <span>{{ t('hero.btn_new_space') }}</span>
-                </button>
+                </a>
             {% endif %}
         </div>
     {% endif %}

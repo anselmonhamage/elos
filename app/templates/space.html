@@ -5,15 +5,14 @@
 
 {% block content %}
 {% set share_path = '/celebrations/' ~ space.slug ~ ('?invite=' ~ space.invite_token if (can_edit and space.visibility == 'private' and space.invite_token) else '') %}
-{% set initial_sec = 1 if (active_step or 1) == 3 else (active_step or 1) %}
+{% set current_sec = active_section if active_section in ('welcome', 'message', 'mural') else 'welcome' %}
 
 <div class="main-container celebration-page-container">
     <div
         class="celebration-workspace"
-        id="celebration-wizard"
+        id="celebration-workspace"
         data-space-slug="{{ space.slug }}"
-        data-active-step="{{ active_step or 1 }}"
-        data-terminal-enabled="{{ 'true' if terminal_enabled else 'false' }}"
+        data-active-section="{{ current_sec }}"
         data-invite-token="{{ invite_token or '' }}"
     >
         <section class="space-compact-header">
@@ -72,25 +71,25 @@
             </div>
 
             <nav class="space-section-tabs" aria-label="{{ t('sidebar.current_space') }}">
-                <button type="button" class="space-tab-btn space-section-trigger {% if initial_sec == 1 %}active{% endif %}" data-step-target="1">
+                <button type="button" class="space-tab-btn space-section-trigger {% if current_sec == 'welcome' %}active{% endif %}" data-section-target="welcome">
                     {{ icon('sparkles', 14) }}
-                    <span>{{ t('wizard.step1') }}</span>
+                    <span>{{ t('space.sec_welcome') }}</span>
                 </button>
-                <button type="button" class="space-tab-btn space-section-trigger {% if initial_sec == 2 %}active{% endif %}" data-step-target="2">
+                <button type="button" class="space-tab-btn space-section-trigger {% if current_sec == 'message' %}active{% endif %}" data-section-target="message">
                     {{ icon('heart', 14) }}
-                    <span>{{ t('wizard.step2') }}</span>
+                    <span>{{ t('space.sec_message') }}</span>
                 </button>
-                <button type="button" class="space-tab-btn space-section-trigger {% if initial_sec == 4 %}active{% endif %}" data-step-target="4">
+                <button type="button" class="space-tab-btn space-section-trigger {% if current_sec == 'mural' %}active{% endif %}" data-section-target="mural">
                     {{ icon('message-square', 14) }}
-                    <span>{{ t('wizard.step4') }}</span>
+                    <span>{{ t('space.sec_mural') }}</span>
                     <span class="tab-count-pill">{{ wishes | length }}</span>
                 </button>
             </nav>
         </section>
 
-        {% include 'components/step_welcome.html' %}
-        {% include 'components/step_special_msg.html' %}
-        {% include 'components/step_mural.html' %}
+        {% include 'components/space_welcome.html' %}
+        {% include 'components/space_message.html' %}
+        {% include 'components/space_mural.html' %}
     </div>
 </div>
 {% endblock %}

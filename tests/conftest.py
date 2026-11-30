@@ -12,12 +12,10 @@ from PIL import Image
 from app import create_app
 from app import db as _db
 from app.models import (
-    AppSetting,
     CelebrationSpace,
     DevPost,
     Follow,
     Role,
-    TerminalCommand,
     User,
     UserRole,
 )
@@ -75,7 +73,6 @@ def app(tmp_path):
             ("user", "Membro"),
         ):
             _db.session.add(Role(slug=slug, name=name))
-        _db.session.add(AppSetting(key="global_terminal_enabled", value="true"))
         _db.session.commit()
 
         yield application
@@ -171,7 +168,7 @@ def create_follow(db) -> Callable[..., Follow]:
 
 @pytest.fixture
 def create_space(db) -> Callable[..., CelebrationSpace]:
-    """Fábrica de Espaço de Celebração com comandos padrão do terminal."""
+    """Fábrica de Espaço de Celebração para testes."""
 
     def _factory(
         owner: User,
@@ -189,27 +186,17 @@ def create_space(db) -> Callable[..., CelebrationSpace]:
             owner_id=owner.id,
             slug=resolved_slug,
             title=title,
-            subtitle="Celebrando mais um ciclo em produção!",
+            subtitle="Celebrando mais um marco especial!",
             occasion_type=occasion_type,
             visibility=visibility,
             who_can_wish=who_can_wish,
             welcome_title=title,
             welcome_content="Sejam bem-vindos à celebração!",
             special_title="Mensagem Especial",
-            special_content="Parabéns por mais uma conquista incrível!\n\nQue venham muitos deploys felizes!",
-            terminal_enabled=True,
+            special_content="Parabéns por mais uma conquista incrível!\n\nQue venham muitos novos momentos felizes!",
             is_featured=is_featured,
         )
         db.session.add(space)
-        db.session.commit()
-
-        for cmd_name, cmd_resp in (
-            ("help", "Comandos disponíveis: poetry, git log, status, secret, clear"),
-            ("git log", "HEAD -> main: [COMMIT] Celebrando conquistas dev."),
-            ("status", "HTTP 200 OK - Celebração ativa!"),
-            ("secret", "Modo de comemoração ativado!"),
-        ):
-            db.session.add(TerminalCommand(space_id=space.id, command=cmd_name, response=cmd_resp))
         db.session.commit()
         return space
 

@@ -1,8 +1,8 @@
-"""Testes de integração de RBAC administrativo (/admin/*) e /api/steps/active."""
+"""Testes de integração de RBAC administrativo (/admin/*) e remoção de endpoints legados."""
 
 from __future__ import annotations
 
-from app.models import CelebrationSpace, User
+from app.models import CelebrationSpace
 
 
 class TestAdminRbacAndOperations:
@@ -19,7 +19,6 @@ class TestAdminRbacAndOperations:
             ("GET", "/admin/users"),
             ("POST", f"/admin/toggle-role/{member.id}"),
             ("POST", f"/admin/toggle-active/{member.id}"),
-            ("POST", "/admin/toggle-terminal"),
             ("POST", f"/admin/spaces/{space.id}/feature"),
         ]
 
@@ -52,12 +51,12 @@ class TestAdminRbacAndOperations:
             assert resp.status_code == 200, f"Esperado 200 para admin em {method} {path}, obtido {resp.status_code}"
             assert resp.get_json()["success"] is True
 
-    def test_admin_metrics_users_search_roles_suspend_terminal_and_feature(
+    def test_admin_metrics_users_search_roles_suspend_and_feature(
         self, client, db, create_user, create_space, create_post, create_follow, login_as
     ):
         admin = create_user(name="Admin Principal", email="admin@elos.test", username="admin_main", role_slug="admin")
         other_admin = create_user(name="Admin Dois", email="admin2@elos.test", username="admin_two", role_slug="admin")
-        member = create_user(name="Rafael Dev", email="rafael@elos.test", username="rafael_dev")
+        member = create_user(name="Rafael Costa", email="rafael@elos.test", username="rafael_costa")
 
         pub_space = create_space(owner=member, title="Celebração Pública", visibility="public")
         priv_space = create_space(owner=member, title="Celebração Privada", visibility="private")
@@ -66,7 +65,7 @@ class TestAdminRbacAndOperations:
 
         assert login_as(admin.email).status_code == 200
 
-        # 1. Métricas
+        # 1. Métricas (sem campo legado global_terminal_enabled)
         m_resp = client.get("/admin/api/metrics")
         assert m_resp.status_code == 200
         m = m_resp.get_json()["metrics"]
@@ -74,14 +73,14 @@ class TestAdminRbacAndOperations:
         assert m["total_spaces"] == 2
         assert m["total_posts"] == 1
         assert m["total_follows"] == 1
-        assert m["global_terminal_enabled"] is True
+        assert "global_terminal_enabled" not in m
 
         # 2. Listagem e pesquisa de utilizadores
         u_all = client.get("/admin/users").get_json()
         assert u_all["total"] == 3
         u_q = client.get("/admin/users?q=rafael").get_json()
         assert u_q["total"] == 1
-        assert u_q["users"][0]["username"] == "rafael_dev"
+        assert u_q["users"][0]["username"] == "rafael_costa"
         assert u_q["users"][0]["email"] == "rafael@elos.test"
 
         # 3. Alternar papel writer (conceder e revogar) + 404 inexistente
@@ -114,18 +113,7 @@ class TestAdminRbacAndOperations:
         assert react.status_code == 200
         assert react.get_json()["is_active_account"] is True
 
-        # 5. Interruptor global do terminal afeta /api/spaces/<slug>/terminal
-        t_off = client.post("/admin/toggle-terminal")
-        assert t_off.status_code == 200
-        assert t_off.get_json()["global_terminal_enabled"] is False
-        assert client.post(f"/api/spaces/{pub_space.slug}/terminal", json={"command": "help"}).status_code == 403
-
-        t_on = client.post("/admin/toggle-terminal")
-        assert t_on.status_code == 200
-        assert t_on.get_json()["global_terminal_enabled"] is True
-        assert client.post(f"/api/spaces/{pub_space.slug}/terminal", json={"command": "help"}).status_code == 200
-
-        # 6. Destaque de espaço: permitido em público, rejeitado em privado, 404 inexistente
+        # 5. Destaque de espaço: permitido em público, rejeitado em privado, 404 inexistente
         f_on = client.post(f"/admin/spaces/{pub_space.id}/feature")
         assert f_on.status_code == 200
         assert f_on.get_json()["is_featured"] is True
@@ -139,33 +127,23 @@ class TestAdminRbacAndOperations:
         assert client.post("/admin/spaces/999999/feature").status_code == 404
 
 
-class TestActiveStepApi:
-    def test_active_step_guest_session_and_auth_db_and_validation(
-        self, client, db, create_user, create_space, login_as
+class TestLegacyTerminalAndStepsRemoved:
+    def test_legacy_endpoints_return_404_and_space_sections_work(
+        self, client, create_user, create_space, login_as
     ):
-        owner = create_user(name="Step User", email="step@elos.test", username="step_dev")
-        space = create_space(owner=owner, title="Espaço Passos", visibility="public")
-
-        # Validações inválidas -> 400
-        for bad_step in (0, 5, -1, "abc", True, None):
-            resp = client.post("/api/steps/active", json={"step": bad_step})
-            assert resp.status_code == 400
-
-        # Visitante: persiste na sessão Flask e reflete no HTML da página do espaço
-        g_resp = client.post("/api/steps/active", json={"step": 4})
-        assert g_resp.status_code == 200
-        assert g_resp.get_json()["active_step"] == 4
-
-        html_guest = client.get(f"/celebrations/{space.slug}").get_data(as_text=True)
-        assert 'data-active-step="4"' in html_guest
-
-        # Autenticado: persiste no campo User.active_step no banco de dados
+        owner = create_user(name="Admin Clean", email="clean@elos.test", username="clean_admin", role_slug="admin")
+        space = create_space(owner=owner, title="Espaço Sem Legado", visibility="public")
         assert login_as(owner.email).status_code == 200
-        a_resp = client.post("/api/steps/active", json={"step": 2})
-        assert a_resp.status_code == 200
-        assert a_resp.get_json()["active_step"] == 2
 
-        refreshed = db.session.get(User, owner.id)
-        assert refreshed.active_step == 2
-        html_auth = client.get(f"/celebrations/{space.slug}").get_data(as_text=True)
-        assert 'data-active-step="2"' in html_auth
+        # Endpoints legados de terminal e steps não existem mais
+        assert client.post("/api/steps/active", json={"step": 2}).status_code == 404
+        assert client.post("/api/terminal", json={"command": "help"}).status_code == 404
+        assert client.post(f"/api/spaces/{space.slug}/terminal", json={"command": "help"}).status_code == 404
+        assert client.get(f"/api/spaces/{space.slug}/terminal/commands").status_code == 404
+        assert client.post("/admin/toggle-terminal").status_code == 404
+
+        # Espaço navega por secções semânticas (?section=welcome|message|mural)
+        for sec in ("welcome", "message", "mural"):
+            html = client.get(f"/celebrations/{space.slug}?section={sec}").get_data(as_text=True)
+            assert f'data-active-section="{sec}"' in html
+            assert f'data-space-section="{sec}"' in html

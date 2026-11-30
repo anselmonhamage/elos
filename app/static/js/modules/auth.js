@@ -80,9 +80,7 @@ export function initAuthForms() {
                     } else {
                         const img = document.createElement('img');
                         img.id = 'profile-avatar-preview';
-                        img.className = 'avatar-circle avatar-md';
-                        img.style.width = '58px';
-                        img.style.height = '58px';
+                        img.className = preview.className || 'avatar-circle avatar-lg profile-avatar-overlap';
                         img.alt = 'Pré-visualização do avatar';
                         img.src = evt.target.result;
                         preview.replaceWith(img);

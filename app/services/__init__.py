@@ -12,7 +12,6 @@ from app.services.storage_service import (
     StorageError,
     storage_service,
 )
-from app.services.terminal_service import TerminalService, terminal_service
 from app.services.user_service import UserService, user_service
 from app.services.wish_service import WishService, wish_service
 
@@ -33,8 +32,6 @@ __all__ = [
     "LocalStorageService",
     "StorageError",
     "storage_service",
-    "TerminalService",
-    "terminal_service",
     "UserService",
     "user_service",
     "WishService",

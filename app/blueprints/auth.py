@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-from flask import Blueprint, flash, jsonify, redirect, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
 from app.auth.decorators import api_login_required
@@ -125,6 +125,16 @@ def logout():
     logout_user()
     flash("Sessão encerrada com sucesso.", "info")
     return redirect(url_for("main.index"))
+
+
+@auth_bp.route("/profile/edit", methods=["GET"])
+@auth_bp.route("/settings/profile", methods=["GET"])
+@login_required
+def edit_profile_page():
+    """Página dedicada para edição de Dados do Perfil e Segurança & Conta."""
+    raw_tab = (request.args.get("tab") or "info").strip().lower()
+    active_tab = "security" if raw_tab == "security" else "info"
+    return render_template("edit_profile.html", active_profile_tab=active_tab)
 
 
 @auth_bp.route("/profile/update", methods=["POST"])

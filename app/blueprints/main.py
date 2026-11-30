@@ -181,6 +181,20 @@ def spaces_directory():
     )
 
 
+@main_bp.route("/posts/new", methods=["GET"])
+@login_required
+def new_post_page():
+    """Página dedicada para criação de uma nova publicação na comunidade."""
+    raw_type = (request.args.get("type") or "milestone").strip().lower()
+    initial_post_type = raw_type if raw_type in POST_TYPES else "milestone"
+    initial_space_slug = (request.args.get("space") or "").strip()
+    return render_template(
+        "create_post.html",
+        initial_post_type=initial_post_type,
+        initial_space_slug=initial_space_slug,
+    )
+
+
 @main_bp.route("/bookmarks", methods=["GET"])
 @login_required
 def bookmarks():

@@ -10,7 +10,6 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app import db
 from app.models import (
-    AppSetting,
     CelebrationSpace,
     DevPost,
     Follow,
@@ -41,7 +40,6 @@ class AdminService:
             "total_posts": DevPost.query.count(),
             "total_follows": Follow.query.filter_by(status="accepted").count(),
             "pending_follows": Follow.query.filter_by(status="pending").count(),
-            "global_terminal_enabled": self.get_global_terminal_enabled(),
         }
 
     def list_users(self, search: Optional[str] = None) -> List[Dict[str, Any]]:
@@ -142,38 +140,6 @@ class AdminService:
             db.session.rollback()
             logger.error("Erro ao alternar estado ativo do utilizador %s: %s", target_user_id, exc)
             return False, "Erro ao alterar o estado da conta.", {}
-
-    def get_global_terminal_enabled(self) -> bool:
-        """Retorna se o terminal interativo está globalmente ativado na instância."""
-        setting = AppSetting.query.filter_by(key="global_terminal_enabled").first()
-        if not setting:
-            return True
-        return setting.value.strip().lower() == "true"
-
-    def toggle_global_terminal(self) -> Tuple[bool, str, bool]:
-        """Alterna o interruptor global do terminal interativo da plataforma."""
-        try:
-            setting = AppSetting.query.filter_by(key="global_terminal_enabled").first()
-            if not setting:
-                new_value = False
-                setting = AppSetting(key="global_terminal_enabled", value="false")
-                db.session.add(setting)
-            else:
-                current = setting.value.strip().lower() == "true"
-                new_value = not current
-                setting.value = "true" if new_value else "false"
-
-            db.session.commit()
-            msg = (
-                "Terminal interativo global ativado."
-                if new_value
-                else "Terminal interativo global desativado."
-            )
-            return True, msg, new_value
-        except SQLAlchemyError as exc:
-            db.session.rollback()
-            logger.error("Erro ao alternar terminal global: %s", exc)
-            return False, "Erro ao alterar configuração global do terminal.", self.get_global_terminal_enabled()
 
     def toggle_featured_space(self, space_id: int) -> Tuple[bool, str, bool]:
         """Destaca ou remove o destaque de um espaço público de celebração."""

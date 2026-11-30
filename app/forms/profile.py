@@ -20,11 +20,11 @@ class ProfileForm(FlaskForm):
     headline = StringField("Cargo / Especialidade", validators=[Optional(), Length(max=140)])
     bio = TextAreaField("Sobre você", validators=[Optional(), Length(max=600)])
     tech_stack = StringField(
-        "Stack Tecnológica (separada por vírgula)",
+        "Áreas de Interesse / Competências (separadas por vírgula)",
         validators=[Optional(), Length(max=300)],
     )
     location = StringField("Localização", validators=[Optional(), Length(max=100)])
-    github_url = StringField("GitHub", validators=[Optional(), Length(max=255)])
+    github_url = StringField("Outro Link Profissional", validators=[Optional(), Length(max=255)])
     linkedin_url = StringField("LinkedIn", validators=[Optional(), Length(max=255)])
     website_url = StringField("Portfolio / Website", validators=[Optional(), Length(max=255)])
     birthday_day = IntegerField("Dia do Aniversário", validators=[Optional(), NumberRange(min=1, max=31)])

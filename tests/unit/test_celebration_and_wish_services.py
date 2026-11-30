@@ -1,4 +1,4 @@
-"""Testes unitários de CelebrationService, WishService e TerminalService."""
+"""Testes unitários de CelebrationService e WishService."""
 
 from __future__ import annotations
 
@@ -6,11 +6,10 @@ from pathlib import Path
 
 from werkzeug.datastructures import FileStorage
 
-from app.models import TerminalCommand, Wish
+from app.models import Wish
 from app.services import (
     celebration_service,
     notification_service,
-    terminal_service,
     wish_service,
 )
 
@@ -18,7 +17,7 @@ from app.services import (
 class TestCelebrationService:
     """Valida criação, privacidade, galeria local e listagens de espaços."""
 
-    def test_create_space_seeds_terminal_and_unique_slugs(self, app, create_user) -> None:
+    def test_create_space_generates_unique_slugs_and_validates(self, app, create_user) -> None:
         owner = create_user(name="Sofia", email="sofia@elos.test", username="sofia")
 
         s1, err = celebration_service.create_space(
@@ -35,7 +34,6 @@ class TestCelebrationService:
         assert err is None and s1 is not None
         assert s1.title == "Deploy v2.0"
         assert s1.slug == "deploy-v2-0"
-        assert len(terminal_service.list_commands(s1.id)) >= 4
 
         s2, err = celebration_service.create_space(owner, {"title": "Deploy v2.0"})
         assert err is None and s2 is not None
@@ -344,68 +342,3 @@ class TestWishService:
         ok, _ = wish_service.delete_wish(w1.id, guest)
         assert ok is True
         assert db.session.get(Wish, w1.id) is None
-
-
-class TestTerminalService:
-    """Valida comandos nativos, CRUD personalizado e permissões do terminal."""
-
-    def test_builtin_and_custom_commands_with_permissions(
-        self, app, create_user, create_space
-    ) -> None:
-        owner = create_user(
-            name="Linus Dev",
-            email="linus@elos.test",
-            username="linus",
-            headline="Kernel Architect",
-            tech_stack="C,Python,Linux",
-        )
-        visitor = create_user(name="Visitante", email="vis@elos.test", username="vis")
-        admin = create_user(name="Admin", email="adm@elos.test", username="adm", role_slug="admin")
-
-        space = create_space(owner, title="Aniversário Kernel", slug="kernel-bday")
-        create_space(owner, title="Segredo Privado", slug="kernel-priv", visibility="private")
-
-        # Built-ins
-        assert terminal_service.execute_command(space, "clear")["clear"] is True
-        assert "Linus Dev" in terminal_service.execute_command(space, "whoami")["response"]
-        assert "Python" in terminal_service.execute_command(space, "stack")["response"]
-        assert "Aniversário Kernel" in terminal_service.execute_command(space, "stats")["response"]
-        assert "Parabéns" in terminal_service.execute_command(space, "poetry")["response"]
-        assert terminal_service.execute_command(space, "secret")["confetti"] is True
-        assert terminal_service.execute_command(space, "naoexiste")["success"] is False
-
-        # celebrations oculta espaço privado para visitante mas mostra para dono
-        vis_celeb = terminal_service.execute_command(space, "celebrations", actor=visitor)["response"]
-        assert "kernel-bday" in vis_celeb
-        assert "kernel-priv" not in vis_celeb
-        own_celeb = terminal_service.execute_command(space, "celebrations", actor=owner)["response"]
-        assert "kernel-priv" in own_celeb
-
-        # list mostra dica de gestão apenas para quem tem permissão
-        assert "add <cmd>" not in terminal_service.execute_command(space, "list", actor=visitor)["response"]
-        assert "add <cmd>" in terminal_service.execute_command(space, "list", actor=owner)["response"]
-
-        # Visitante bloqueado em add/edit/delete
-        assert terminal_service.execute_command(space, "add cafe Expresso pronto!", actor=visitor)["success"] is False
-        assert terminal_service.execute_command(space, "edit poetry Hacked", actor=visitor)["success"] is False
-        assert terminal_service.execute_command(space, "delete status", actor=visitor)["success"] is False
-
-        # Comandos reservados bloqueados mesmo para dono
-        for reserved in ("clear", "help", "list", "whoami", "stack", "stats", "celebrations"):
-            assert terminal_service.execute_command(space, f"add {reserved} x", actor=owner)["success"] is False
-            assert terminal_service.execute_command(space, f"edit {reserved} x", actor=owner)["success"] is False
-            assert terminal_service.execute_command(space, f"delete {reserved}", actor=owner)["success"] is False
-
-        # Dono cria, executa, edita e remove comando personalizado
-        assert terminal_service.execute_command(space, "add cafe Café compilado!", actor=owner)["success"] is True
-        assert terminal_service.execute_command(space, "cafe")["response"] == "Café compilado!"
-        assert terminal_service.execute_command(space, "edit cafe Café 2.0!", actor=admin)["success"] is True
-        assert terminal_service.execute_command(space, "cafe")["response"] == "Café 2.0!"
-        assert terminal_service.execute_command(space, "delete cafe", actor=owner)["success"] is True
-        assert TerminalCommand.query.filter_by(space_id=space.id, command="cafe").first() is None
-
-        # edit poetry atualiza space.special_content
-        res = terminal_service.execute_command(space, "edit poetry Novo poema em produção!", actor=owner)
-        assert res["success"] is True
-        assert space.special_content == "Novo poema em produção!"
-        assert terminal_service.execute_command(space, "poetry")["response"] == "Novo poema em produção!"

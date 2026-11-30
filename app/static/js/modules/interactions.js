@@ -83,7 +83,7 @@ export function initInteractions() {
             const block = copyCodeBtn.closest('.code-snippet-block');
             const codeEl = block ? block.querySelector('code') : null;
             if (codeEl) {
-                copyToClipboard(codeEl.textContent || '', 'Código copiado para a área de transferência!');
+                copyToClipboard(codeEl.textContent || '', t('js.copied', 'Copiado para a área de transferência!'));
             }
             return;
         }

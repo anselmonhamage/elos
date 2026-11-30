@@ -51,7 +51,7 @@ def list_notifications():
                 "id": link.id,
                 "follow_id": link.id,
                 "follower_id": link.follower_id,
-                "follower_name": follower.name if follower else "Dev",
+                "follower_name": follower.name if follower else "Membro",
                 "follower_username": follower.username if follower else "",
                 "follower_initials": follower.initials if follower else "EL",
                 "follower_avatar": follower.profile_image if follower else None,

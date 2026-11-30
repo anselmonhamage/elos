@@ -7,7 +7,6 @@ from app.models.celebration import (
     WHO_CAN_WISH_CHOICES,
     AppSetting,
     CelebrationSpace,
-    TerminalCommand,
 )
 from app.models.follow import Follow
 from app.models.notification import Notification
@@ -32,7 +31,6 @@ __all__ = [
     "User",
     "Follow",
     "CelebrationSpace",
-    "TerminalCommand",
     "AppSetting",
     "OCCASION_TYPES",
     "VISIBILITY_CHOICES",

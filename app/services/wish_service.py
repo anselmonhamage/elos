@@ -108,9 +108,9 @@ class WishService:
         raw_role = (
             role
             if (role and str(role).strip())
-            else (user.headline if (user and user.headline) else "Comunidade Dev")
+            else (user.headline if (user and user.headline) else "Comunidade")
         )
-        clean_role = sanitize_plain_text(raw_role, max_length=100) or "Comunidade Dev"
+        clean_role = sanitize_plain_text(raw_role, max_length=100) or "Comunidade"
 
         # Preserva code_snippet bruto (escapado com segurança na renderização)
         raw_code = (

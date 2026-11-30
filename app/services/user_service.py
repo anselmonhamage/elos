@@ -330,7 +330,7 @@ class UserService:
                         "username": member.username,
                         "initials": member.initials,
                         "profile_image": member.profile_image,
-                        "headline": member.headline or "Profissional de Tecnologia",
+                        "headline": member.headline or "Membro da Comunidade",
                         "birthday_day": member.birthday_day,
                         "birthday_month": member.birthday_month,
                         "next_birthday": next_bday.isoformat(),
@@ -342,26 +342,6 @@ class UserService:
 
         upcoming.sort(key=lambda item: (item["days_until"], item["name"].lower()))
         return upcoming
-
-    def update_active_step(self, user: User, step: int) -> bool:
-        """Atualiza o passo ativo (1 a 4) na jornada de celebração do utilizador."""
-        if isinstance(step, bool):
-            return False
-        try:
-            parsed = int(step)
-        except (TypeError, ValueError):
-            return False
-        if not (1 <= parsed <= 4):
-            return False
-
-        try:
-            user.active_step = parsed
-            db.session.commit()
-            return True
-        except SQLAlchemyError as exc:
-            db.session.rollback()
-            logger.error("Erro ao atualizar active_step do utilizador %s: %s", user.id, exc)
-            return False
 
 
 user_service = UserService()

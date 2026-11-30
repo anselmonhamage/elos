@@ -17,6 +17,9 @@
                     : ((saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light'));
                 document.documentElement.setAttribute('data-theme', theme);
                 document.documentElement.style.colorScheme = theme;
+                if (localStorage.getItem('elos_sidebar_collapsed') === 'true') {
+                    document.documentElement.classList.add('sidebar-collapsed');
+                }
             } catch (e) {}
         })();
     </script>
@@ -60,9 +63,6 @@
     {# Global Modals #}
     {% include 'modals/auth_modals.html' %}
     {% if current_user.is_authenticated %}
-        {% include 'modals/profile_modal.html' %}
-        {% include 'modals/create_space_modal.html' %}
-        {% include 'modals/create_post_modal.html' %}
         {% include 'modals/notifications_modal.html' %}
         {% if current_user.is_admin %}
             {% include 'modals/admin_modal.html' %}

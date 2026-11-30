@@ -166,12 +166,8 @@ def test_e2e_multiuser_follow_gated_celebration_and_invite_lifecycle(
     notifs_bruno = client_bruno.get("/api/notifications").get_json()
     assert any(n["notif_type"] == "follow_accepted" for n in notifs_bruno["notifications"])
 
-    # 6. Agora Bruno acede ao espaço de seguidores, usa o terminal e publica felicitação com snippet
+    # 6. Agora Bruno acede ao espaço de seguidores e publica felicitação com destaque
     assert client_bruno.get(f"/celebrations/{fol_slug}").status_code == 200
-
-    term_stack = client_bruno.post(f"/api/spaces/{fol_slug}/terminal", json={"command": "stack"})
-    assert term_stack.status_code == 200
-    assert "Python" in term_stack.get_json()["response"]
 
     res_wish = client_bruno.post(
         f"/spaces/{fol_slug}/wishes",
@@ -360,21 +356,28 @@ def test_e2e_cli_seed_admin_governance_and_csrf_enforcement(tmp_path):
         )
         assert login_ok.status_code == 200
 
-        # Admin consulta métricas e alterna terminal global usando header X-CSRFToken
+        # Admin consulta métricas e alterna destaque do espaço usando header X-CSRFToken
         metrics = client.get("/admin/api/metrics")
         assert metrics.status_code == 200
         assert metrics.get_json()["metrics"]["total_users"] >= 1
         assert metrics.get_json()["metrics"]["total_spaces"] >= 1
+        assert "global_terminal_enabled" not in metrics.get_json()["metrics"]
 
-        toggle_term = client.post("/admin/toggle-terminal", headers={"X-CSRFToken": token})
-        assert toggle_term.status_code == 200
-        assert toggle_term.get_json()["terminal_enabled"] is False
-
-        # Espaço de destaque renderiza com data-terminal-enabled="false"
         featured = CelebrationSpace.query.filter_by(is_featured=True).first()
         assert featured is not None
+        toggle_feat = client.post(
+            f"/admin/spaces/{featured.id}/feature",
+            headers={"X-CSRFToken": token},
+        )
+        assert toggle_feat.status_code == 200
+        assert toggle_feat.get_json()["is_featured"] is False
+
+        # Espaço renderiza com secções semânticas (sem terminal nem steps)
         space_html = client.get(f"/celebrations/{featured.slug}").get_data(as_text=True)
-        assert 'data-terminal-enabled="false"' in space_html
+        assert 'id="celebration-workspace"' in space_html
+        assert 'data-space-section="welcome"' in space_html
+        assert "data-terminal-enabled" not in space_html
+        assert "data-active-step" not in space_html
 
         db.session.remove()
         db.drop_all()

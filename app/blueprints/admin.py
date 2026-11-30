@@ -1,4 +1,4 @@
-"""Blueprint administrativo (RBAC estrito 'admin'): métricas, membros, terminal global e destaques."""
+"""Blueprint administrativo (RBAC estrito 'admin'): métricas, membros e destaques."""
 
 from __future__ import annotations
 
@@ -66,26 +66,6 @@ def toggle_user_active(user_id: int):
         status_code = 404 if "não encontrado" in msg.lower() else 400
         return jsonify({"success": False, "error": msg}), status_code
     return jsonify({"success": True, "message": msg, **meta}), 200
-
-
-@admin_bp.route("/toggle-terminal", methods=["POST"])
-@auth_role("admin")
-def toggle_global_terminal():
-    """Alterna o estado global do terminal interativo em toda a plataforma."""
-    ok, msg, enabled = admin_service.toggle_global_terminal()
-    if not ok:
-        return jsonify({"success": False, "error": msg}), 400
-    return (
-        jsonify(
-            {
-                "success": True,
-                "message": msg,
-                "global_terminal_enabled": enabled,
-                "terminal_enabled": enabled,
-            }
-        ),
-        200,
-    )
 
 
 @admin_bp.route("/spaces/<int:space_id>/feature", methods=["POST"])

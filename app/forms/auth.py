@@ -46,7 +46,7 @@ class RegisterForm(FlaskForm):
         ],
     )
     headline = StringField(
-        "Cargo / Especialidade Tech",
+        "Cargo / Área de Atuação",
         validators=[Optional(), Length(max=140)],
     )
     password = PasswordField(

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
-from flask import Blueprint, abort, jsonify, render_template, request, session
-from flask_login import current_user
+from flask import Blueprint, abort, jsonify, render_template, request
+from flask_login import current_user, login_required
 
 from app import db
 from app.auth.decorators import api_login_required
@@ -17,10 +17,8 @@ from app.forms import (
 )
 from app.models import Wish
 from app.services import (
-    admin_service,
     celebration_service,
     follow_service,
-    terminal_service,
     wish_service,
 )
 
@@ -51,7 +49,7 @@ def _get_client_ip() -> str:
 @spaces_bp.route("/c/<slug>", methods=["GET"])
 @spaces_bp.route("/s/<slug>", methods=["GET"])
 def view_space(slug: str):
-    """Renderiza a experiência de 4 passos do Espaço de Celebração respeitando privacidade."""
+    """Renderiza o Espaço de Celebração respeitando privacidade."""
     space = celebration_service.get_by_slug(slug)
     if not space:
         abort(404)
@@ -79,18 +77,14 @@ def view_space(slug: str):
         viewer,
         invite_token=invite_token,
     )
-    terminal_enabled = admin_service.get_global_terminal_enabled() and bool(space.terminal_enabled)
-    terminal_cmds = terminal_service.list_commands(space.id) if can_edit else []
     wishes = wish_service.list_wishes_for_space(
         space.id,
         current_user_id=viewer.id if viewer else None,
         client_ip=_get_client_ip(),
     )
 
-    raw_step = viewer.active_step if viewer else session.get("active_step", 1)
-    active_step = raw_step if isinstance(raw_step, int) and 1 <= raw_step <= 4 else 1
-    if active_step == 3 and not terminal_enabled:
-        active_step = 1
+    raw_section = (request.args.get("section") or "welcome").strip().lower()
+    active_section = raw_section if raw_section in ("welcome", "message", "mural") else "welcome"
 
     welcome_form = WelcomeSectionForm(
         title=space.welcome_title,
@@ -113,16 +107,24 @@ def view_space(slug: str):
         can_edit=can_edit,
         can_wish=can_wish,
         wish_restriction_reason=wish_restriction_reason,
-        terminal_enabled=terminal_enabled,
-        terminal_cmds=terminal_cmds,
         wishes=wishes,
-        active_step=active_step,
+        active_section=active_section,
         invite_token=invite_token,
         welcome_form=welcome_form,
         special_msg_form=special_msg_form,
         wish_form=wish_form,
         space_settings_form=space_settings_form,
     )
+
+
+@spaces_bp.route("/spaces/new", methods=["GET"])
+@login_required
+def new_space_page():
+    """Página dedicada para criação de um novo Espaço de Celebração."""
+    initial_occasion = (request.args.get("occasion") or "birthday").strip().lower()
+    if initial_occasion not in ("birthday", "promotion", "launch", "milestone", "tribute"):
+        initial_occasion = "birthday"
+    return render_template("create_space.html", initial_occasion=initial_occasion)
 
 
 @spaces_bp.route("/spaces/create", methods=["POST"])
@@ -132,19 +134,10 @@ def create_space():
     if request.is_json:
         payload = request.get_json(silent=True) or {}
         data: Dict[str, Any] = dict(payload)
-        if "terminal_enabled" in data:
-            data["terminal_enabled"] = _as_bool(data["terminal_enabled"], default=True)
     else:
         form = CelebrationSpaceForm()
         if not form.validate_on_submit():
             return jsonify({"success": False, "error": _first_form_error(form)}), 400
-
-        if "terminal_enabled" in request.form:
-            terminal_enabled = _as_bool(request.form.get("terminal_enabled"), default=False)
-        elif "welcome_title" in request.form or "special_title" in request.form:
-            terminal_enabled = False
-        else:
-            terminal_enabled = True
 
         data = {
             "title": form.title.data,
@@ -157,7 +150,6 @@ def create_space():
             "welcome_content": form.welcome_content.data,
             "special_title": form.special_title.data,
             "special_content": form.special_content.data,
-            "terminal_enabled": terminal_enabled,
         }
 
     space, err = celebration_service.create_space(current_user, data)
@@ -191,8 +183,6 @@ def update_space_settings(slug: str):
     if request.is_json:
         payload = request.get_json(silent=True) or {}
         data: Dict[str, Any] = dict(payload)
-        if "terminal_enabled" in data:
-            data["terminal_enabled"] = _as_bool(data["terminal_enabled"], default=True)
         if "is_archived" in data:
             data["is_archived"] = _as_bool(data["is_archived"], default=False)
     else:
@@ -200,10 +190,6 @@ def update_space_settings(slug: str):
         for key in ("title", "subtitle", "occasion_type", "visibility", "who_can_wish", "event_date"):
             if key in request.form:
                 data[key] = request.form.get(key)
-        if "terminal_enabled" in request.form:
-            data["terminal_enabled"] = _as_bool(request.form.get("terminal_enabled"), default=False)
-        elif any(k in request.form for k in ("subtitle", "occasion_type", "visibility", "who_can_wish")):
-            data["terminal_enabled"] = False
         if "is_archived" in request.form:
             data["is_archived"] = _as_bool(request.form.get("is_archived"), default=False)
 

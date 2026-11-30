@@ -1,4 +1,4 @@
-"""Modelo de utilizador com perfil técnico/dev e controlo de privacidade."""
+"""Modelo de utilizador com perfil profissional e controlo de privacidade."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from app.models.base import TimeStampedModel
 
 
 class User(UserMixin, TimeStampedModel):
-    """Conta de membro dev/tech na comunidade Elos."""
+    """Conta de membro na comunidade Elos."""
 
     __tablename__ = "users"
 
@@ -22,7 +22,7 @@ class User(UserMixin, TimeStampedModel):
     email = db.Column(db.String(120), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(512), nullable=False)
 
-    # Perfil profissional de tecnologia
+    # Perfil profissional e interesses
     headline = db.Column(db.String(140), nullable=True)
     bio = db.Column(db.Text, nullable=True)
     tech_stack = db.Column(db.String(300), nullable=True)
@@ -36,7 +36,6 @@ class User(UserMixin, TimeStampedModel):
     # Preferências, avatar local e privacidade
     profile_image = db.Column(db.String(512), nullable=True)
     is_private_account = db.Column(db.Boolean, default=False, nullable=False)
-    active_step = db.Column(db.Integer, default=1, nullable=False)
     is_active_account = db.Column(db.Boolean, default=True, nullable=False)
 
     # Relacionamentos
@@ -102,7 +101,7 @@ class User(UserMixin, TimeStampedModel):
             "username": self.username,
             "name": self.name,
             "initials": self.initials,
-            "headline": self.headline or "Profissional de Tecnologia",
+            "headline": self.headline or "Membro da Comunidade",
             "bio": self.bio or "",
             "tech_stack": self.tech_stack_list,
             "location": self.location or "",

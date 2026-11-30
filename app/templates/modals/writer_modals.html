@@ -131,11 +131,11 @@
                     <div class="form-group">
                         <label for="ss-occasion">Ocasião</label>
                         <select id="ss-occasion" name="occasion_type" class="form-control">
-                            <option value="birthday" {% if space.occasion_type == 'birthday' %}selected{% endif %}>Aniversário Dev</option>
-                            <option value="promotion" {% if space.occasion_type == 'promotion' %}selected{% endif %}>Promoção / Novo Cargo</option>
-                            <option value="launch" {% if space.occasion_type == 'launch' %}selected{% endif %}>Lançamento / Deploy</option>
-                            <option value="milestone" {% if space.occasion_type == 'milestone' %}selected{% endif %}>Conquista / Certificação</option>
-                            <option value="tribute" {% if space.occasion_type == 'tribute' %}selected{% endif %}>Homenagem de Equipa</option>
+                            <option value="birthday" {% if space.occasion_type == 'birthday' %}selected{% endif %}>{{ t('space_form.occ_birthday') }}</option>
+                            <option value="promotion" {% if space.occasion_type == 'promotion' %}selected{% endif %}>{{ t('space_form.occ_promotion') }}</option>
+                            <option value="launch" {% if space.occasion_type == 'launch' %}selected{% endif %}>{{ t('space_form.occ_launch') }}</option>
+                            <option value="milestone" {% if space.occasion_type == 'milestone' %}selected{% endif %}>{{ t('space_form.occ_milestone') }}</option>
+                            <option value="tribute" {% if space.occasion_type == 'tribute' %}selected{% endif %}>{{ t('space_form.occ_tribute') }}</option>
                         </select>
                     </div>
                     <div class="form-group">

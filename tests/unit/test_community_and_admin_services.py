@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.models import AppSetting, DevPost
+from app.models import DevPost
 from app.services import (
     admin_service,
     auth_service,
@@ -198,7 +198,7 @@ class TestAdminService:
         assert metrics["public_spaces"] == 1
         assert metrics["total_posts"] == 1
         assert metrics["total_follows"] == 1
-        assert metrics["global_terminal_enabled"] is True
+        assert "global_terminal_enabled" not in metrics
 
         # Listagem administrativa com pesquisa
         users_all = admin_service.list_users()
@@ -226,19 +226,6 @@ class TestAdminService:
 
         ok, _, data = admin_service.toggle_user_active(member.id, actor_id=admin1.id)
         assert ok is True and data["is_active_account"] is True
-
-        # Terminal global toggle (incluindo fallback quando setting é removido)
-        ok, _, enabled = admin_service.toggle_global_terminal()
-        assert ok is True and enabled is False
-        assert admin_service.get_global_terminal_enabled() is False
-        ok, _, enabled = admin_service.toggle_global_terminal()
-        assert ok is True and enabled is True
-
-        AppSetting.query.filter_by(key="global_terminal_enabled").delete()
-        db.session.commit()
-        assert admin_service.get_global_terminal_enabled() is True
-        ok, _, enabled = admin_service.toggle_global_terminal()
-        assert ok is True and enabled is False
 
         # Toggle featured space: público permitido, privado bloqueado
         ok, _, featured = admin_service.toggle_featured_space(priv_space.id)

@@ -2,15 +2,16 @@
 {% set total_notifs = (unread_notifications_count or 0) + (pending_follow_requests_count or 0) %}
 {% set current_path = request.path if request else '/' %}
 {% set is_space_page = (space is defined and space and wishes is defined) %}
-{% set initial_sec = 1 if (active_step is defined and active_step == 3) else (active_step if active_step is defined else 1) %}
+{% set current_sec = active_section if (active_section is defined and active_section in ('welcome', 'message', 'mural')) else 'welcome' %}
 
 <aside class="app-sidebar" id="app-sidebar" aria-label="{{ t('nav.primary_aria') }}">
     <div class="sidebar-top">
         <a href="/" class="app-logo" aria-label="{{ t('nav.home_aria') }}">
             <img src="{{ url_for('static', filename='images/elos_logo.png') }}" alt="Elos" class="app-logo-img">
         </a>
-        <button type="button" id="sidebar-close-btn" class="sidebar-close-btn" aria-label="{{ t('sidebar.close_menu') }}">
-            {{ icon('x', 16) }}
+        <button type="button" id="sidebar-close-btn" class="sidebar-close-btn" title="{{ t('sidebar.collapse_menu') }}" aria-label="{{ t('sidebar.close_menu') }}">
+            <span class="sidebar-close-icon-desktop">{{ icon('panel-left-close', 16) }}</span>
+            <span class="sidebar-close-icon-mobile">{{ icon('x', 16) }}</span>
         </button>
     </div>
 
@@ -23,20 +24,20 @@
                     <svg class="ui-icon sidebar-create-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
                 </button>
                 <div id="create-menu-dropdown" class="create-dropdown-menu hidden">
-                    <button id="open-create-post-btn" type="button" class="create-dropdown-item">
-                        {{ icon('code', 16) }}
+                    <a id="open-create-post-btn" href="/posts/new" class="create-dropdown-item {% if current_path == '/posts/new' %}active{% endif %}">
+                        {{ icon('edit', 16) }}
                         <span>
                             <span class="create-dropdown-item-title">{{ t('header.create_post_title') }}</span>
                             <span class="create-dropdown-item-desc">{{ t('header.create_post_desc') }}</span>
                         </span>
-                    </button>
-                    <button id="open-create-space-btn" type="button" class="create-dropdown-item">
+                    </a>
+                    <a id="open-create-space-btn" href="/spaces/new" class="create-dropdown-item {% if current_path == '/spaces/new' %}active{% endif %}">
                         {{ icon('gift', 16) }}
                         <span>
                             <span class="create-dropdown-item-title">{{ t('header.create_space_title') }}</span>
                             <span class="create-dropdown-item-desc">{{ t('header.create_space_desc') }}</span>
                         </span>
-                    </button>
+                    </a>
                 </div>
             </div>
         {% endif %}
@@ -86,17 +87,17 @@
                 <div class="sidebar-space-title" title="{{ space.title }}">{{ space.title }}</div>
 
                 <div class="sidebar-nav">
-                    <button type="button" class="sidebar-nav-link space-section-trigger {% if initial_sec == 1 %}active{% endif %}" data-step-target="1">
+                    <button type="button" class="sidebar-nav-link space-section-trigger {% if current_sec == 'welcome' %}active{% endif %}" data-section-target="welcome">
                         {{ icon('sparkles', 15) }}
-                        <span class="sidebar-link-label">{{ t('wizard.step1') }}</span>
+                        <span class="sidebar-link-label">{{ t('space.sec_welcome') }}</span>
                     </button>
-                    <button type="button" class="sidebar-nav-link space-section-trigger {% if initial_sec == 2 %}active{% endif %}" data-step-target="2">
+                    <button type="button" class="sidebar-nav-link space-section-trigger {% if current_sec == 'message' %}active{% endif %}" data-section-target="message">
                         {{ icon('heart', 15) }}
-                        <span class="sidebar-link-label">{{ t('wizard.step2') }}</span>
+                        <span class="sidebar-link-label">{{ t('space.sec_message') }}</span>
                     </button>
-                    <button type="button" class="sidebar-nav-link space-section-trigger {% if initial_sec == 4 %}active{% endif %}" data-step-target="4">
+                    <button type="button" class="sidebar-nav-link space-section-trigger {% if current_sec == 'mural' %}active{% endif %}" data-section-target="mural">
                         {{ icon('message-square', 15) }}
-                        <span class="sidebar-link-label">{{ t('wizard.step4') }}</span>
+                        <span class="sidebar-link-label">{{ t('space.sec_mural') }}</span>
                         <span class="sidebar-count-pill">{{ wishes | length }}</span>
                     </button>
                 </div>
@@ -135,7 +136,7 @@
     <div class="sidebar-footer">
         {% if current_user.is_authenticated %}
             <div class="sidebar-user-row">
-                <button id="open-profile-btn" type="button" class="sidebar-user-pill" title="{{ t('header.edit_profile_title') }}">
+                <a id="open-profile-btn" href="/profile/edit" class="sidebar-user-pill {% if current_path in ('/profile/edit', '/settings/profile') %}active{% endif %}" title="{{ t('header.edit_profile_title') }}">
                     {% if current_user.profile_image %}
                         <img id="header-user-avatar" src="{{ current_user.profile_image }}" alt="{{ current_user.name }}" class="user-avatar-sm">
                     {% else %}
@@ -145,7 +146,7 @@
                         <span id="header-user-name" class="sidebar-user-name">{{ current_user.name }}</span>
                         <span class="sidebar-user-handle font-code">@{{ current_user.username }}</span>
                     </span>
-                </button>
+                </a>
                 <a href="/logout" class="nav-action-btn nav-icon-btn" title="{{ t('header.logout_title') }}" aria-label="{{ t('header.logout') }}">
                     <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                 </a>

@@ -109,12 +109,10 @@ def configure_logging(app: Flask) -> None:
 
 
 def seed_initial_data() -> None:
-    """Semeia papéis RBAC, configurações globais, admin inicial e espaço de celebração de destaque."""
+    """Semeia papéis RBAC, admin inicial e espaço de celebração de destaque."""
     from app.models import (
-        AppSetting,
         CelebrationSpace,
         Role,
-        TerminalCommand,
         User,
         UserRole,
     )
@@ -129,10 +127,6 @@ def seed_initial_data() -> None:
             db.session.add(Role(name=r_data["name"], slug=r_data["slug"]))
     db.session.commit()
 
-    if not AppSetting.query.filter_by(key="global_terminal_enabled").first():
-        db.session.add(AppSetting(key="global_terminal_enabled", value="true"))
-        db.session.commit()
-
     admin_name = os.environ.get("ADMIN_NAME", "Administrador Principal")
     admin_username = os.environ.get("ADMIN_USERNAME", "admin").strip().lower()
     admin_email = os.environ.get("ADMIN_EMAIL", "admin@elos.dev").strip().lower()
@@ -144,10 +138,10 @@ def seed_initial_data() -> None:
             name=admin_name,
             username=admin_username,
             email=admin_email,
-            headline="Maintainer & Engenheiro de Software · Elos",
-            bio="Mantendo a comunidade Elos conectada entre celebrações, código limpo e partilha de conhecimento.",
-            tech_stack="Python,Flask,PostgreSQL,Docker,Linux",
-            location="Comunidade Dev",
+            headline="Coordenação & Cultura · Elos",
+            bio="Mantendo a comunidade Elos conectada entre celebrações, reconhecimento e momentos memoráveis.",
+            tech_stack="Cultura,Reconhecimento,Equipas,Celebrações",
+            location="Comunidade Elos",
         )
         admin_user.set_password(admin_password)
         db.session.add(admin_user)
@@ -160,55 +154,32 @@ def seed_initial_data() -> None:
 
     if admin_user and not CelebrationSpace.query.filter_by(slug="celebracao-comunidade-elos").first():
         default_poetic = (
-            "Muitos enxergam no código apenas sintaxe e comandos. Mas na comunidade tech vemos a capacidade "
-            "de transformar problemas em soluções elegantes e ideias em realidades brilhantes.\n\n"
-            "Se a vida fosse um repositório, o commit principal seria a colaboração, a gentileza e a paixão "
-            "por construir juntos. Cada celebração aqui eterniza marcos, aniversários, deploys e pessoas incríveis.\n\n"
-            "Que cada novo ciclo seja um Deploy Perfeito: sem exceções não tratadas, com latência zero para "
-            "boas memórias e alta disponibilidade para todos os seus sonhos!"
+            "No dia a dia de trabalho, os grandes resultados nascem da colaboração, do apoio mútuo e "
+            "das pessoas que transformam desafios em conquistas compartilhadas.\n\n"
+            "Cada aniversário, promoção, projeto concluído ou despedida merece ser lembrado com carinho. "
+            "Este espaço foi criado para reunir fotos, homenagens e felicitações que fortalecem os nossos elos.\n\n"
+            "Que cada novo ciclo traga saúde, realizações, boas memórias e muitos motivos para celebrar juntos!"
         )
         space = CelebrationSpace(
             owner_id=admin_user.id,
             slug="celebracao-comunidade-elos",
             title="Celebração da Comunidade Elos",
-            subtitle="Espaço oficial de boas-vindas, homenagens públicas e celebrações entre devs.",
+            subtitle="Espaço oficial de boas-vindas, homenagens públicas e celebrações entre colegas.",
             occasion_type="tribute",
             event_date=date.today(),
             visibility="public",
             who_can_wish="authenticated",
-            welcome_title="Bem-vindo ao Elos Dev Community",
+            welcome_title="Bem-vindo à Comunidade Elos",
             welcome_content=(
-                "Um espaço criado para devs e profissionais de tecnologia celebrarem marcos, "
-                "compartilharem conhecimento técnico e enviarem felicitações memoráveis para a sua rede."
+                "Um espaço acolhedor para colegas de trabalho, equipas e comunidades celebrarem "
+                "aniversários, conquistas e momentos marcantes com mensagens inesquecíveis."
             ),
             image_filename="mockup_aniversario.png",
-            special_title="As Palavras Mais Lindas em Produção",
+            special_title="Celebrando Quem Faz a Diferença",
             special_content=default_poetic,
-            terminal_enabled=True,
             is_featured=True,
         )
         db.session.add(space)
-        db.session.commit()
-
-        default_cmds = {
-            "help": (
-                "Comandos disponíveis:\n"
-                "  - poetry       : Lê a mensagem especial desta celebração\n"
-                "  - whoami       : Exibe o perfil do anfitrião\n"
-                "  - stack        : Lista a stack tecnológica do anfitrião\n"
-                "  - stats        : Estatísticas deste espaço de celebração\n"
-                "  - git log      : Exibe o histórico de commits da jornada\n"
-                "  - status       : Verifica a saúde do sistema\n"
-                "  - secret       : Ativa o modo de celebração com confetes\n"
-                "  - list         : Lista todos os comandos cadastrados\n"
-                "  - clear        : Limpa a tela do terminal"
-            ),
-            "git log": "HEAD -> main: [COMMIT] Celebrando conquistas, deploys estáveis e amizades na comunidade tech.",
-            "status": "HTTP 200 OK - Elos: Ativo | Comunidade: Conectada | Uptime: 100%",
-            "secret": "Modo de comemoração ativado! Deploy de boas energias concluído!",
-        }
-        for cmd_name, cmd_resp in default_cmds.items():
-            db.session.add(TerminalCommand(space_id=space.id, command=cmd_name, response=cmd_resp))
         db.session.commit()
 
 
@@ -310,9 +281,6 @@ def create_app(config_object: str = "config", test_config: Optional[Dict[str, An
                 is_private_account=current_user.is_private_account,
             )
 
-        term_setting = models.AppSetting.query.filter_by(key="global_terminal_enabled").first()
-        global_terminal_enabled = (term_setting.value == "true") if term_setting else True
-
         return {
             "t": lambda key, **kwargs: translate(key, lang=active_lang, **kwargs),
             "current_lang": active_lang,
@@ -326,7 +294,6 @@ def create_app(config_object: str = "config", test_config: Optional[Dict[str, An
             "create_post_form": DevPostForm(),
             "unread_notifications_count": unread_count,
             "pending_follow_requests_count": pending_follow_requests,
-            "global_terminal_enabled": global_terminal_enabled,
         }
 
     @app.cli.command("init-db")

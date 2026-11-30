@@ -7,6 +7,7 @@
  * - Comentários (GET/POST /api/posts/<id>/comments, DELETE)
  */
 
+import { t } from './i18n.js';
 import { closeModal } from './modals.js';
 import { apiFetch, escapeHtml, safeUrl, showToast } from './utils.js';
 
@@ -25,7 +26,7 @@ function renderCommentHtml(comment, postId, currentUserId) {
             <div class="comment-header">
                 <a href="/@${encodeURIComponent(comment.author_username || '')}" class="comment-author">
                     ${avatarHtml}
-                    <span>${escapeHtml(comment.author_name || 'Dev')}</span>
+                    <span>${escapeHtml(comment.author_name || t('js.default_member', 'Membro'))}</span>
                     <span class="handle-link">@${escapeHtml(comment.author_username || '')}</span>
                 </a>
                 <div style="display:flex;align-items:center;gap:8px;">
@@ -104,10 +105,16 @@ export function initCommunity() {
                 }
 
                 if (data.success) {
-                    showToast(data.message || 'Partilha publicada com sucesso!', 'success');
+                    showToast(data.message || 'Publicação criada com sucesso!', 'success');
                     createPostForm.reset();
                     closeModal(document.getElementById('create-post-modal'));
-                    setTimeout(() => window.location.reload(), 500);
+                    setTimeout(() => {
+                        if (window.location.pathname === '/posts/new') {
+                            window.location.href = '/';
+                        } else {
+                            window.location.reload();
+                        }
+                    }, 500);
                 } else {
                     showToast(data.error || 'Erro ao publicar partilha.', 'error');
                 }

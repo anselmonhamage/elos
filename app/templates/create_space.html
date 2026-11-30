@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% from 'components/icons.html' import icon with context %}
+
+{% block title %}{{ t('modal.create_space_title') }} — Elos{% endblock %}
+
+{% block content %}
+{% set selected_occasion = initial_occasion or 'birthday' %}
+<div class="page-container form-page-container">
+    <section class="profile-hero-card form-hero-card">
+        <div class="profile-cover-banner" aria-hidden="true">
+            <span class="profile-cover-code">{{ t('space_form.badge') }}</span>
+        </div>
+
+        <div class="profile-hero-inner">
+            <div class="profile-hero-top">
+                <div class="profile-identity">
+                    <span class="avatar-circle avatar-lg profile-avatar-overlap form-hero-icon-badge" aria-hidden="true">
+                        {{ icon('gift', 28) }}
+                    </span>
+                    <div class="profile-identity-details">
+                        <div class="profile-name-row">
+                            <h1 class="profile-name">{{ t('modal.create_space_title') }}</h1>
+                        </div>
+                        <p class="profile-bio">{{ t('modal.create_space_subtitle') }}</p>
+                    </div>
+                </div>
+
+                <div class="profile-hero-actions">
+                    <a href="/spaces" class="btn btn-outline btn-sm">
+                        {{ icon('arrow-left', 13) }}
+                        <span>{{ t('form.back_spaces') }}</span>
+                    </a>
+                    <a href="/posts/new" class="btn btn-outline-pink btn-sm">
+                        {{ icon('edit', 13) }}
+                        <span>{{ t('hero.btn_new_post') }}</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <form id="create-space-form" class="form-page-stack" action="/spaces/create" method="post">
+        {{ create_space_form.hidden_tag() }}
+
+        <section class="elos-card form-section-card">
+            <h2 class="form-section-heading">
+                {{ icon('sparkles', 16) }}
+                <span>{{ t('space_form.section_basic') }}</span>
+            </h2>
+            <div class="form-container">
+                <div class="form-group">
+                    <label for="cs-title">{{ t('space_form.title_label') }}</label>
+                    <input type="text" id="cs-title" name="title" class="form-control" minlength="3" maxlength="180" placeholder="{{ t('space_form.title_ph') }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="cs-subtitle">{{ t('space_form.subtitle_label') }}</label>
+                    <input type="text" id="cs-subtitle" name="subtitle" class="form-control" maxlength="280" placeholder="{{ t('space_form.subtitle_ph') }}">
+                </div>
+
+                <div class="form-row-grid">
+                    <div class="form-group">
+                        <label for="cs-occasion">{{ t('space_form.occasion_label') }}</label>
+                        <select id="cs-occasion" name="occasion_type" class="form-control">
+                            <option value="birthday" {% if selected_occasion == 'birthday' %}selected{% endif %}>{{ t('space_form.occ_birthday') }}</option>
+                            <option value="promotion" {% if selected_occasion == 'promotion' %}selected{% endif %}>{{ t('space_form.occ_promotion') }}</option>
+                            <option value="launch" {% if selected_occasion == 'launch' %}selected{% endif %}>{{ t('space_form.occ_launch') }}</option>
+                            <option value="milestone" {% if selected_occasion == 'milestone' %}selected{% endif %}>{{ t('space_form.occ_milestone') }}</option>
+                            <option value="tribute" {% if selected_occasion == 'tribute' %}selected{% endif %}>{{ t('space_form.occ_tribute') }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cs-event-date">{{ t('space_form.event_date_label') }}</label>
+                        <input type="date" id="cs-event-date" name="event_date" class="form-control">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="elos-card form-section-card">
+            <h2 class="form-section-heading">
+                {{ icon('shield', 16) }}
+                <span>{{ t('space_form.section_privacy') }}</span>
+            </h2>
+            <div class="form-container">
+                <div class="form-row-grid">
+                    <div class="form-group">
+                        <label for="cs-visibility">{{ t('space_form.visibility_label') }}</label>
+                        <select id="cs-visibility" name="visibility" class="form-control">
+                            <option value="public">{{ t('space_form.vis_public') }}</option>
+                            <option value="followers">{{ t('space_form.vis_followers') }}</option>
+                            <option value="private">{{ t('space_form.vis_private') }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cs-who-can-wish">{{ t('space_form.who_can_wish_label') }}</label>
+                        <select id="cs-who-can-wish" name="who_can_wish" class="form-control">
+                            <option value="authenticated">{{ t('space_form.wish_authenticated') }}</option>
+                            <option value="followers">{{ t('space_form.wish_followers') }}</option>
+                            <option value="writers_only">{{ t('space_form.wish_writers') }}</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="elos-card form-section-card">
+            <h2 class="form-section-heading">
+                {{ icon('heart', 16) }}
+                <span>{{ t('space_form.section_messages') }}</span>
+            </h2>
+            <div class="form-container">
+                <div class="form-group">
+                    <label for="cs-welcome-title">{{ t('space_form.welcome_title_label') }}</label>
+                    <input type="text" id="cs-welcome-title" name="welcome_title" class="form-control" maxlength="200" placeholder="{{ t('space_form.welcome_title_ph') }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="cs-welcome-content">{{ t('space_form.welcome_content_label') }}</label>
+                    <textarea id="cs-welcome-content" name="welcome_content" class="form-control" rows="3" maxlength="2000" placeholder="{{ t('space_form.welcome_content_ph') }}"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="cs-special-title">{{ t('space_form.special_title_label') }}</label>
+                    <input type="text" id="cs-special-title" name="special_title" class="form-control" maxlength="200" placeholder="{{ t('space_form.special_title_ph') }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="cs-special-content">{{ t('space_form.special_content_label') }}</label>
+                    <textarea id="cs-special-content" name="special_content" class="form-control" rows="4" maxlength="5000" placeholder="{{ t('space_form.special_content_ph') }}"></textarea>
+                </div>
+
+                <div class="form-page-actions">
+                    <a href="/spaces" class="btn btn-outline">{{ t('form.back_spaces') }}</a>
+                    <button type="submit" class="btn btn-primary">{{ t('modal.create_space_btn') }}</button>
+                </div>
+            </div>
+        </section>
+    </form>
+</div>
+{% endblock %}

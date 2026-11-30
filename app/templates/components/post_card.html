@@ -11,7 +11,7 @@
     'milestone': 'trophy',
     'snippet': 'code',
     'discussion': 'message-square',
-    'release': 'rocket'
+    'release': 'megaphone'
 } %}
 {% set post_reactions = [
     ('heart', t('post.react_heart')),
@@ -73,7 +73,7 @@
                         <span style="background:#ffbd2e;"></span>
                         <span style="background:#27c93f;"></span>
                     </span>
-                    <span>{{ post.code_language or 'code' }}</span>
+                    <span>{{ post.code_language or t('post.type_snippet') }}</span>
                 </span>
                 <button type="button" class="btn-copy-code">
                     {{ icon('copy', 13) }}

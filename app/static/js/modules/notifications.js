@@ -46,7 +46,7 @@ export function initNotifications() {
                     pendingList.innerHTML = pendingRequests
                         .map((req) => {
                             const reqId = Number(req.id || req.follow_id);
-                            const name = req.follower_name || req.name || 'Dev';
+                            const name = req.follower_name || req.name || t('js.default_member', 'Membro');
                             const username = req.follower_username || req.username || '';
                             const initials = req.follower_initials || req.initials || 'EL';
                             const avatar = req.follower_avatar || req.profile_image;

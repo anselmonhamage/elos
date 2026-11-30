@@ -1,18 +1,18 @@
-{% from 'components/icons.html' import icon %}
+{% from 'components/icons.html' import icon with context %}
 {% set wish_reactions = [
-    ('heart', 'Carinho'),
-    ('party', 'Festa'),
-    ('rocket', 'Foguete'),
-    ('fire', 'Incrível'),
-    ('code', 'Dev')
+    ('heart', 'heart', t('post.react_heart')),
+    ('party', 'party', 'Festa'),
+    ('rocket', 'rocket', t('post.react_rocket')),
+    ('fire', 'fire', t('post.react_fire')),
+    ('code', 'award', t('wish.react_highlight'))
 ] %}
-<section class="section-block step-card {% if (active_step or 1) == 4 %}active{% endif %}" data-step="4">
+<section id="section-mural" class="section-block space-section-panel {% if (active_section or 'welcome') == 'mural' %}active{% endif %}" data-space-section="mural">
     <article class="mockup-card">
         <h2 class="card-title icon-header">
             {{ icon('message-square', 22, 'header-icon') }}
-            <span>{{ t('wizard.mural_title') }}</span>
+            <span>{{ t('space.mural_title') }}</span>
         </h2>
-        <p class="card-desc">{{ t('wizard.mural_desc') }}</p>
+        <p class="card-desc">{{ t('space.mural_desc') }}</p>
 
         {% if can_wish %}
             <div class="writer-screen-box">
@@ -25,32 +25,32 @@
                     {% endif %}
                     <div class="form-row-grid">
                         <div class="form-group">
-                            <label for="wish-author">{{ t('wizard.wish_name') }}</label>
-                            <input type="text" id="wish-author" name="author" class="form-control" maxlength="100" value="{{ current_user.name if current_user.is_authenticated else '' }}" placeholder="{{ t('wizard.wish_name_ph') }}" required>
+                            <label for="wish-author">{{ t('space.wish_name') }}</label>
+                            <input type="text" id="wish-author" name="author" class="form-control" maxlength="100" value="{{ current_user.name if current_user.is_authenticated else '' }}" placeholder="{{ t('space.wish_name_ph') }}" required>
                         </div>
                         <div class="form-group">
-                            <label for="wish-role">{{ t('wizard.wish_role') }}</label>
-                            <input type="text" id="wish-role" name="role" class="form-control" maxlength="100" value="{{ current_user.headline or '' if current_user.is_authenticated else '' }}" placeholder="{{ t('wizard.wish_role_ph') }}">
+                            <label for="wish-role">{{ t('space.wish_role') }}</label>
+                            <input type="text" id="wish-role" name="role" class="form-control" maxlength="100" value="{{ current_user.headline or '' if current_user.is_authenticated else '' }}" placeholder="{{ t('space.wish_role_ph') }}">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="wish-message">{{ t('wizard.wish_message') }}</label>
-                        <textarea id="wish-message" name="message" class="form-control" rows="3" maxlength="2000" placeholder="{{ t('wizard.wish_message_ph') }}" required></textarea>
+                        <label for="wish-message">{{ t('space.wish_message') }}</label>
+                        <textarea id="wish-message" name="message" class="form-control" rows="3" maxlength="2000" placeholder="{{ t('space.wish_message_ph') }}" required></textarea>
                     </div>
                     <div>
                         <button type="button" id="toggle-wish-snippet-btn" class="btn btn-xs btn-outline">
                             {{ icon('code', 13) }}
-                            <span>{{ t('wizard.wish_add_snippet') }}</span>
+                            <span>{{ t('space.wish_add_snippet') }}</span>
                         </button>
                     </div>
                     <div id="wish-snippet-group" class="form-group hidden">
-                        <label for="wish-code-snippet">{{ t('wizard.wish_snippet_label') }}</label>
-                        <textarea id="wish-code-snippet" name="code_snippet" class="form-control form-control-code" rows="3" maxlength="1000" placeholder="console.log('Parabens pelo marco!');"></textarea>
+                        <label for="wish-code-snippet">{{ t('space.wish_snippet_label') }}</label>
+                        <textarea id="wish-code-snippet" name="code_snippet" class="form-control form-control-code" rows="3" maxlength="1000" placeholder="{{ t('space.wish_snippet_ph') }}"></textarea>
                     </div>
                     <div>
                         <button type="submit" class="btn btn-primary">
                             <svg class="btn-icon ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                            <span>{{ t('wizard.wish_submit') }}</span>
+                            <span>{{ t('space.wish_submit') }}</span>
                         </button>
                     </div>
                 </form>
@@ -59,7 +59,7 @@
             <div class="info-alert-banner">
                 <div class="info-alert-left">
                     {{ icon('info', 18, 'alert-icon') }}
-                    <span>{{ wish_restriction_reason or t('wizard.wish_login_fallback') }}</span>
+                    <span>{{ wish_restriction_reason or t('space.wish_login_fallback') }}</span>
                 </div>
                 {% if not current_user.is_authenticated %}
                     <button type="button" class="btn btn-primary btn-sm" data-open-modal="login-modal">{{ t('header.login') }}</button>
@@ -94,25 +94,25 @@
                                         {% if wish.is_pinned %}
                                             <span class="wish-pin-badge">
                                                 {{ icon('pin', 11) }}
-                                                <span>Fixado</span>
+                                                <span>{{ t('post.pinned') }}</span>
                                             </span>
                                         {% endif %}
                                     </div>
-                                    <div class="wish-role">{{ wish.role or 'Comunidade Dev' }} &middot; <span class="wish-time">{{ wish.timestamp }}</span></div>
+                                    <div class="wish-role">{{ wish.role or t('js.default_role') }} &middot; <span class="wish-time">{{ wish.timestamp }}</span></div>
                                 </div>
                             </div>
 
                             <div class="table-actions-group">
                                 {% if can_edit %}
-                                    <button type="button" class="btn btn-xs btn-outline btn-pin-wish" data-wish-id="{{ wish.id }}" title="{{ 'Desafixar' if wish.is_pinned else 'Fixar no topo' }}">
+                                    <button type="button" class="btn btn-xs btn-outline btn-pin-wish" data-wish-id="{{ wish.id }}" title="{{ t('space.wish_unpin') if wish.is_pinned else t('space.wish_pin') }}">
                                         {{ icon('pin-off' if wish.is_pinned else 'pin', 12) }}
-                                        <span>{{ 'Desafixar' if wish.is_pinned else 'Fixar' }}</span>
+                                        <span>{{ t('space.wish_unpin') if wish.is_pinned else t('space.wish_pin') }}</span>
                                     </button>
                                 {% endif %}
                                 {% if can_edit or (current_user.is_authenticated and wish.user_id == current_user.id) %}
-                                    <button type="button" class="btn btn-xs btn-danger-outline btn-delete-wish" data-wish-id="{{ wish.id }}" title="Remover felicitação">
+                                    <button type="button" class="btn btn-xs btn-danger-outline btn-delete-wish" data-wish-id="{{ wish.id }}" title="{{ t('space.wish_delete') }}">
                                         {{ icon('trash', 12) }}
-                                        <span>Apagar</span>
+                                        <span>{{ t('space.wish_delete') }}</span>
                                     </button>
                                 {% endif %}
                             </div>
@@ -123,10 +123,10 @@
                         {% if wish.code_snippet %}
                             <div class="code-snippet-block">
                                 <div class="code-snippet-header">
-                                    <span class="code-lang-pill">snippet</span>
+                                    <span class="code-lang-pill">{{ t('wish.react_highlight') }}</span>
                                     <button type="button" class="btn-copy-code">
                                         {{ icon('copy', 12) }}
-                                        <span>Copiar Código</span>
+                                        <span>{{ t('post.copy_code') }}</span>
                                     </button>
                                 </div>
                                 <pre class="code-snippet-pre"><code>{{ wish.code_snippet }}</code></pre>
@@ -135,7 +135,7 @@
 
                         <div class="wish-footer-bar">
                             <div class="reactions-bar" data-wish-reactions="{{ wish.id }}">
-                                {% for r_key, r_label in wish_reactions %}
+                                {% for r_key, r_icon, r_label in wish_reactions %}
                                     {% set r_count = (wish.reaction_counts or {}).get(r_key, 0) %}
                                     <button
                                         type="button"
@@ -145,7 +145,7 @@
                                         title="{{ r_label }}"
                                         aria-label="{{ r_label }}"
                                     >
-                                        {{ icon(r_key, 15, 'reaction-svg', filled=(r_key == 'heart' and wish.my_reaction == 'heart')) }}
+                                        {{ icon(r_icon, 15, 'reaction-svg', filled=(r_key == 'heart' and wish.my_reaction == 'heart')) }}
                                         <span class="reaction-count">{{ r_count }}</span>
                                     </button>
                                 {% endfor %}
@@ -153,7 +153,7 @@
 
                             <button type="button" class="post-util-btn btn-toggle-wish-replies" data-wish-id="{{ wish.id }}">
                                 <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-                                <span>Respostas (<span id="wish-replies-count-{{ wish.id }}">{{ wish.replies_count or 0 }}</span>)</span>
+                                <span>{{ t('space.wish_replies') }} (<span id="wish-replies-count-{{ wish.id }}">{{ wish.replies_count or 0 }}</span>)</span>
                             </button>
                         </div>
 
@@ -174,8 +174,8 @@
                             </div>
                             {% if current_user.is_authenticated %}
                                 <form class="wish-reply-form comment-form-row" data-wish-id="{{ wish.id }}">
-                                    <input type="text" name="content" class="form-control" placeholder="{{ t('wizard.wish_reply_ph') }}" maxlength="1000" required>
-                                    <button type="submit" class="btn btn-primary btn-sm">{{ t('wizard.wish_reply_send') }}</button>
+                                    <input type="text" name="content" class="form-control" placeholder="{{ t('space.wish_reply_ph') }}" maxlength="1000" required>
+                                    <button type="submit" class="btn btn-primary btn-sm">{{ t('space.wish_reply_send') }}</button>
                                 </form>
                             {% endif %}
                         </div>
@@ -194,8 +194,8 @@
                 <div class="empty-state-icon">
                     {{ icon('message-square', 24) }}
                 </div>
-                <h3>{{ t('wizard.mural_empty_title') }}</h3>
-                <p class="card-desc" style="margin-bottom:0;">{{ t('wizard.mural_empty_desc') }}</p>
+                <h3>{{ t('space.mural_empty_title') }}</h3>
+                <p class="card-desc" style="margin-bottom:0;">{{ t('space.mural_empty_desc') }}</p>
             </div>
         </div>
     </article>
