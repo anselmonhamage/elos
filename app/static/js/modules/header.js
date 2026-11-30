@@ -66,7 +66,7 @@ export function initHeader() {
         });
 
         document.addEventListener('click', (e) => {
-            if (!createDropdown.contains(e.target) && e.target !== createToggle) {
+            if (!createDropdown.contains(e.target) && !createToggle.contains(e.target)) {
                 createDropdown.classList.add('hidden');
                 createToggle.setAttribute('aria-expanded', 'false');
             }

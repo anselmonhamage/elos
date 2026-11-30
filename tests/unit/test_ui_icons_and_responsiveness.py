@@ -64,6 +64,9 @@ def test_css_contains_responsive_and_touch_rules() -> None:
         '[data-theme="dark"]',
         ".app-shell",
         ".app-sidebar",
+        ".sidebar-scroll-body",
+        "scrollbar-width: thin;",
+        "env(safe-area-inset-bottom",
         ".app-header.app-topbar",
         ".space-compact-header",
         ".space-section-tabs",
@@ -81,6 +84,7 @@ def test_css_contains_responsive_and_touch_rules() -> None:
         "@media (hover: none), (pointer: coarse)",
         "@media (max-width: 1180px)",
         "@media (max-width: 960px)",
+        "@media (max-height: 500px)",
         "@media (max-width: 768px)",
         "@media (max-width: 640px)",
         "@media (max-width: 540px)",
@@ -210,8 +214,19 @@ def test_celebration_sidebar_and_terminal_removed(
     )
     space = create_space(owner=admin, title="Celebracao Sem Terminal", is_featured=True)
 
-    def _assert_layout_contracts(html: str, is_space_route: bool) -> None:
+    def _assert_layout_contracts(html: str, is_space_route: bool, authenticated: bool) -> None:
         assert '<aside class="app-sidebar"' in html
+        assert 'class="sidebar-scroll-body"' in html
+        assert 'class="sidebar-fx-row"' not in html
+        assert 'id="confetti-btn"' in html
+        assert 'id="audio-toggle-btn"' in html
+        assert 'id="sound-btn-text"' in html
+
+        scroll_start = html.index('class="sidebar-scroll-body"')
+        footer_start = html.index('class="sidebar-footer"')
+        assert scroll_start < html.index('id="confetti-btn"') < footer_start
+        assert scroll_start < html.index('id="audio-toggle-btn"') < footer_start
+
         for removed_marker in (
             "steps-wizard-nav",
             "step-terminal-section",
@@ -231,17 +246,35 @@ def test_celebration_sidebar_and_terminal_removed(
             assert 'data-step-target="4"' in html
             assert 'data-step-target="3"' not in html
 
+        if authenticated:
+            assert 'id="create-menu-toggle"' in html
+            assert 'id="open-profile-btn"' in html
+            assert scroll_start < html.index('id="create-menu-toggle"') < footer_start
+        else:
+            assert 'id="open-login-btn"' in html
+            assert 'id="open-register-btn"' in html
+
     # Visitante
-    _assert_layout_contracts(client.get("/").get_data(as_text=True), is_space_route=False)
+    _assert_layout_contracts(
+        client.get("/").get_data(as_text=True),
+        is_space_route=False,
+        authenticated=False,
+    )
     _assert_layout_contracts(
         client.get(f"/celebrations/{space.slug}").get_data(as_text=True),
         is_space_route=True,
+        authenticated=False,
     )
 
     # Admin autenticado (renderiza sidebar completo, modais de edicao, admin modal, etc.)
     login_as("admin.sidebar@elos.test")
-    _assert_layout_contracts(client.get("/").get_data(as_text=True), is_space_route=False)
+    _assert_layout_contracts(
+        client.get("/").get_data(as_text=True),
+        is_space_route=False,
+        authenticated=True,
+    )
     _assert_layout_contracts(
         client.get(f"/celebrations/{space.slug}").get_data(as_text=True),
         is_space_route=True,
+        authenticated=True,
     )

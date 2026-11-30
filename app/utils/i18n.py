@@ -63,6 +63,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "sidebar.menu_section": "Menu",
         "sidebar.current_space": "Espaço Atual",
         "sidebar.close_menu": "Fechar menu",
+        "sidebar.quick_tools": "Interações",
         # Roles, ocasiões e visibilidade
         "role.admin": "Admin",
         "role.writer": "Escritor",
@@ -434,6 +435,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "sidebar.menu_section": "Menu",
         "sidebar.current_space": "Current Space",
         "sidebar.close_menu": "Close menu",
+        "sidebar.quick_tools": "Quick Actions",
         "role.admin": "Admin",
         "role.writer": "Writer",
         "role.user": "Member",
@@ -784,6 +786,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "sidebar.menu_section": "Menú",
         "sidebar.current_space": "Espacio Actual",
         "sidebar.close_menu": "Cerrar menú",
+        "sidebar.quick_tools": "Interacciones",
         "role.admin": "Admin",
         "role.writer": "Escritor",
         "role.user": "Miembro",
