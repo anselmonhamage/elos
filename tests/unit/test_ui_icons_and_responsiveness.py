@@ -13,6 +13,7 @@ STATIC_JS_DIR = PROJECT_ROOT / "app" / "static" / "js"
 STYLESHEET_PATH = PROJECT_ROOT / "app" / "static" / "css" / "styles.css"
 
 EMOJI_AND_SYMBOL_RE = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F✓✔✕]")
+SELF_HOSTED_UI_RE = re.compile(r"self[- ]?hosted", re.IGNORECASE)
 
 
 def test_frontend_sources_have_zero_unicode_emojis() -> None:
@@ -36,8 +37,21 @@ def test_frontend_sources_have_zero_unicode_emojis() -> None:
     assert not violations, f"Encontrados emojis/símbolos inválidos: {violations}"
 
 
+def test_templates_omit_self_hosted_copy() -> None:
+    """Templates da interface não devem exibir referências de hospedagem 'self-hosted'."""
+    violations: list[str] = []
+    for path in sorted(TEMPLATES_DIR.rglob("*.html")):
+        content = path.read_text(encoding="utf-8")
+        for line_no, line in enumerate(content.splitlines(), start=1):
+            if SELF_HOSTED_UI_RE.search(line):
+                rel = path.relative_to(PROJECT_ROOT)
+                violations.append(f"{rel}:{line_no} -> {line.strip()}")
+
+    assert not violations, f"Texto 'self-hosted' ainda presente na UI: {violations}"
+
+
 def test_css_contains_responsive_and_touch_rules() -> None:
-    """Stylesheet deve garantir zero overflow horizontal, touch controls e bottom-sheet mobile."""
+    """Stylesheet deve garantir menu mobile no topo, zero overflow, touch controls e bottom-sheet."""
     css = STYLESHEET_PATH.read_text(encoding="utf-8")
 
     expected_contracts = [
@@ -48,6 +62,11 @@ def test_css_contains_responsive_and_touch_rules() -> None:
         ".profile-tabs-bar",
         ".tab-count-pill",
         ".directory-search-form",
+        "flex: 0 0 100%;",
+        "grid-template-columns: minmax(0, 1fr);",
+        ".step-nav-footer",
+        ".quick-composer-card",
+        ".space-context-right",
         "@media (hover: none), (pointer: coarse)",
         "@media (max-width: 1120px)",
         "@media (max-width: 960px)",
@@ -67,7 +86,7 @@ def test_rendered_pages_use_svg_icons_without_emojis(
     create_post,
     login_as,
 ) -> None:
-    """As rotas principais renderizam ícones SVG `.ui-icon` equilibrados e zero emojis."""
+    """As rotas principais renderizam ícones SVG `.ui-icon`, zero emojis e zero texto self-hosted."""
     owner = create_user(
         name="Ana Dev",
         email="ana.ui@elos.test",
@@ -76,7 +95,13 @@ def test_rendered_pages_use_svg_icons_without_emojis(
         birthday_day=12,
     )
     featured_space = create_space(owner=owner, title="Lançamento Elos UI", is_featured=True)
-    create_post(author=owner, title="Design System SVG", post_type="til")
+    create_post(
+        author=owner,
+        title="Design System SVG",
+        body="Componentes vetoriais limpos e layout responsivo para mobile.",
+        post_type="milestone",
+        tags="css,svg,mobile",
+    )
 
     locked_owner = create_user(name="Beto Privado", email="beto.ui@elos.test", username="betoui")
     locked_space = create_space(
@@ -103,5 +128,6 @@ def test_rendered_pages_use_svg_icons_without_emojis(
         html = response.get_data(as_text=True)
 
         assert not EMOJI_AND_SYMBOL_RE.search(html), f"Emoji detectado em {route}"
+        assert not SELF_HOSTED_UI_RE.search(html), f"Texto self-hosted detectado em {route}"
         assert 'class="ui-icon' in html, f"Nenhum ícone SVG .ui-icon em {route}"
         assert html.count("<svg") == html.count("</svg>"), f"Tags SVG desbalanceadas em {route}"

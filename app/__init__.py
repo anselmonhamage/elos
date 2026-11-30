@@ -178,7 +178,7 @@ def seed_initial_data() -> None:
             who_can_wish="authenticated",
             welcome_title="Bem-vindo ao Elos Dev Community",
             welcome_content=(
-                "Um espaço self-hosted criado para devs e profissionais de tecnologia celebrarem marcos, "
+                "Um espaço criado para devs e profissionais de tecnologia celebrarem marcos, "
                 "compartilharem conhecimento técnico e enviarem felicitações memoráveis para a sua rede."
             ),
             image_filename="mockup_aniversario.png",
@@ -204,7 +204,7 @@ def seed_initial_data() -> None:
                 "  - clear        : Limpa a tela do terminal"
             ),
             "git log": "HEAD -> main: [COMMIT] Celebrando conquistas, deploys estáveis e amizades na comunidade tech.",
-            "status": "HTTP 200 OK - Self-Hosted: Ativo | Comunidade: Conectada | Uptime: 100%",
+            "status": "HTTP 200 OK - Elos: Ativo | Comunidade: Conectada | Uptime: 100%",
             "secret": "Modo de comemoração ativado! Deploy de boas energias concluído!",
         }
         for cmd_name, cmd_resp in default_cmds.items():

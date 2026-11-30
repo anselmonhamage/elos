@@ -24,6 +24,17 @@ export function initHeader() {
             syncToggleIcons(isOpen);
         });
 
+        navExpandable.addEventListener('click', (e) => {
+            if (!navExpandable.classList.contains('open')) return;
+            const autoCloseTrigger = e.target.closest(
+                'a, #open-login-btn, #open-register-btn, #open-profile-btn, #open-notifications-btn, #open-admin-btn, #open-create-post-btn, #open-create-space-btn, [data-open-modal]'
+            );
+            if (autoCloseTrigger) {
+                navExpandable.classList.remove('open');
+                syncToggleIcons(false);
+            }
+        });
+
         document.addEventListener('click', (e) => {
             if (navExpandable.classList.contains('open') && !toggleBtn.contains(e.target) && !navExpandable.contains(e.target)) {
                 navExpandable.classList.remove('open');

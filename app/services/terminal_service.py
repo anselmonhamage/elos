@@ -37,7 +37,7 @@ class TerminalService:
             "  - clear        : Limpa a tela do terminal"
         ),
         "git log": "HEAD -> main: [COMMIT] Celebrando conquistas, deploys estáveis e amizades na comunidade tech.",
-        "status": "HTTP 200 OK - Self-Hosted: Ativo | Comunidade: Conectada | Uptime: 100%",
+        "status": "HTTP 200 OK - Elos: Ativo | Comunidade: Conectada | Uptime: 100%",
         "secret": "Modo de comemoração ativado! Deploy de boas energias concluído!",
     }
 
