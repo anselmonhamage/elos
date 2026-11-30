@@ -1,62 +1,60 @@
-{% from 'components/icons.html' import icon %}
+{% from 'components/icons.html' import icon with context %}
 <footer class="app-footer">
     <div class="footer-container">
         <div class="footer-grid">
             <div class="footer-col footer-brand-col">
-                <a href="/" aria-label="Elos">
+                <a href="/" class="footer-logo-link" aria-label="Elos">
                     <img src="{{ url_for('static', filename='images/elos_logo.png') }}" alt="Elos Logo" class="footer-logo-img">
                 </a>
-                <p class="footer-brand-desc">
-                    Plataforma criada para desenvolvedores e profissionais de tecnologia celebrarem marcos, trocarem conhecimento técnico e cultivarem conexões genuínas.
-                </p>
+                <p class="footer-brand-desc">{{ t('footer.desc') }}</p>
                 <div class="footer-social-icons">
                     <span class="social-badge">
-                        {{ icon('gift', 14) }}
-                        <span>Celebrações Dev</span>
+                        {{ icon('gift', 13) }}
+                        <span>{{ t('footer.badge_celebrations') }}</span>
                     </span>
                     <span class="social-badge">
-                        {{ icon('code', 14) }}
-                        <span>Comunidade Tech</span>
+                        {{ icon('code', 13) }}
+                        <span>{{ t('footer.badge_community') }}</span>
                     </span>
                 </div>
             </div>
 
             <div class="footer-col">
-                <h4 class="footer-col-title">Navegação</h4>
+                <h4 class="footer-col-title">{{ t('footer.col_nav') }}</h4>
                 <ul class="footer-nav-list">
-                    <li><a href="/" class="footer-nav-link">Feed da Comunidade</a></li>
-                    <li><a href="/explore" class="footer-nav-link">Explorar Público</a></li>
-                    <li><a href="/spaces" class="footer-nav-link">Espaços de Celebração</a></li>
+                    <li><a href="/" class="footer-nav-link">{{ t('footer.nav_feed') }}</a></li>
+                    <li><a href="/explore" class="footer-nav-link">{{ t('footer.nav_explore') }}</a></li>
+                    <li><a href="/spaces" class="footer-nav-link">{{ t('footer.nav_spaces') }}</a></li>
                     {% if current_user.is_authenticated %}
-                        <li><a href="/bookmarks" class="footer-nav-link">Publicações Guardadas</a></li>
-                        <li><a href="/@{{ current_user.username }}" class="footer-nav-link">Meu Perfil Dev</a></li>
+                        <li><a href="/bookmarks" class="footer-nav-link">{{ t('footer.nav_bookmarks') }}</a></li>
+                        <li><a href="/@{{ current_user.username }}" class="footer-nav-link">{{ t('footer.nav_profile') }}</a></li>
                     {% endif %}
                 </ul>
             </div>
 
             <div class="footer-col">
-                <h4 class="footer-col-title">Suporte & Legal</h4>
+                <h4 class="footer-col-title">{{ t('footer.col_support') }}</h4>
                 <ul class="footer-nav-list">
-                    <li><button id="open-support-btn" type="button" class="footer-nav-link">Fale Conosco / Suporte</button></li>
-                    <li><button id="open-faq-btn" type="button" class="footer-nav-link">Perguntas Frequentes (FAQ)</button></li>
-                    <li><button id="open-terms-btn" type="button" class="footer-nav-link">Termos de Uso</button></li>
-                    <li><button id="open-privacy-btn" type="button" class="footer-nav-link">Política de Privacidade</button></li>
+                    <li><button id="open-support-btn" type="button" class="footer-nav-link">{{ t('footer.support') }}</button></li>
+                    <li><button id="open-faq-btn" type="button" class="footer-nav-link">{{ t('footer.faq') }}</button></li>
+                    <li><button id="open-terms-btn" type="button" class="footer-nav-link">{{ t('footer.terms') }}</button></li>
+                    <li><button id="open-privacy-btn" type="button" class="footer-nav-link">{{ t('footer.privacy') }}</button></li>
                 </ul>
             </div>
 
             <div class="footer-col">
-                <h4 class="footer-col-title">Comunidade</h4>
+                <h4 class="footer-col-title">{{ t('footer.col_community') }}</h4>
                 <div class="footer-contact-item">
-                    <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
                     <span>comunidade@elos.dev</span>
                 </div>
                 <div class="footer-contact-item">
-                    {{ icon('shield', 15) }}
-                    <span>Privacidade por Seguidores &amp; Convite</span>
+                    {{ icon('shield', 14) }}
+                    <span>{{ t('footer.privacy_badge') }}</span>
                 </div>
                 <div class="footer-contact-item">
-                    {{ icon('globe', 15) }}
-                    <span>Comunidade Dev &bull; Conexões Reais</span>
+                    {{ icon('globe', 14) }}
+                    <span>{{ t('footer.community_badge') }}</span>
                 </div>
             </div>
         </div>
@@ -64,8 +62,8 @@
         <hr class="footer-divider">
 
         <div class="footer-bottom">
-            <p>Elos &copy; 2026 &mdash; Comunidade Dev &amp; Celebrações.</p>
-            <p class="font-code" style="font-size: 0.78rem; color: var(--pink-primary);">git commit -m "celebrating devs together"</p>
+            <p>{{ t('footer.copyright') }}</p>
+            <p class="font-code" style="font-size: 0.75rem; color: var(--pink-primary);">git commit -m "celebrating devs together"</p>
         </div>
     </div>
 </footer>

@@ -6,6 +6,7 @@
  * - Copiar blocos de código (.btn-copy-code) e links de celebração (.btn-share-space)
  */
 
+import { t } from './i18n.js';
 import { soundFx, triggerConfetti } from './sound.js';
 import { copyToClipboard, showToast } from './utils.js';
 
@@ -46,7 +47,9 @@ export function initInteractions() {
         audioToggleBtn.addEventListener('click', () => {
             soundFx.enabled = !soundFx.enabled;
             if (soundText) {
-                soundText.textContent = soundFx.enabled ? 'Som: LIGADO' : 'Som: DESLIGADO';
+                soundText.textContent = soundFx.enabled
+                    ? t('js.sound_on', 'Som: LIGADO')
+                    : t('js.sound_off', 'Som: MUDO');
             }
             if (soundIconOn) soundIconOn.classList.toggle('hidden', !soundFx.enabled);
             if (soundIconOff) soundIconOff.classList.toggle('hidden', soundFx.enabled);
@@ -69,7 +72,7 @@ export function initInteractions() {
     if (hugBtn) {
         hugBtn.addEventListener('click', () => {
             triggerConfetti();
-            showToast('Abraço virtual enviado com carinho!', 'success');
+            showToast(t('js.hug_sent', 'Abraço virtual enviado com carinho!'), 'success');
         });
     }
 

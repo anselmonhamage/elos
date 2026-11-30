@@ -2,6 +2,11 @@
  * Gerenciador unificado de Modais do Elos (abertura, fecho, Escape, abas internas e lazy-load).
  */
 
+function syncBodyModalLock() {
+    const anyOpen = document.querySelector('.modal-overlay.open') !== null;
+    document.body.classList.toggle('modal-open', anyOpen);
+}
+
 export function openModalById(modalId) {
     const modal = document.getElementById(modalId);
     if (!modal) return;
@@ -12,6 +17,7 @@ export function openModalById(modalId) {
 
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
+    syncBodyModalLock();
 
     // Dispara evento customizado para lazy-loading (ex: admin metrics/users, notifications)
     modal.dispatchEvent(new CustomEvent('elos:modal-open', { bubbles: true, detail: { modalId } }));
@@ -21,6 +27,7 @@ export function closeModal(modal) {
     if (!modal) return;
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
+    syncBodyModalLock();
 }
 
 export function closeAllModals() {

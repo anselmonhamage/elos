@@ -1,9 +1,9 @@
-{% from 'components/icons.html' import icon %}
+{% from 'components/icons.html' import icon with context %}
 <div id="create-post-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card modal-card-lg">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
-        <h2 class="modal-title">Nova Partilha Dev</h2>
-        <p class="modal-subtitle">Compartilhe kudos, conquistas, snippets de código, discussões técnicas ou novos releases.</p>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="{{ t('modal.close') }}">{{ icon('x', 15) }}</button>
+        <h2 class="modal-title">{{ t('modal.create_post_title') }}</h2>
+        <p class="modal-subtitle">{{ t('modal.create_post_subtitle') }}</p>
 
         <div class="modal-body-scroll">
             <form id="create-post-form" class="form-container" action="/api/posts" method="post">
@@ -82,7 +82,7 @@
                     <input type="text" id="cp-space-slug" name="celebration_space_slug" class="form-control font-code" maxlength="100" placeholder="ex: celebracao-comunidade-elos">
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-block">Publicar na Comunidade</button>
+                <button type="submit" class="btn btn-primary btn-block">{{ t('modal.create_post_btn') }}</button>
             </form>
         </div>
     </div>

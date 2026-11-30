@@ -1,15 +1,16 @@
 {% extends "base.html" %}
+{% from 'components/icons.html' import icon with context %}
 
-{% block title %}Publicações Guardadas — Elos{% endblock %}
+{% block title %}{{ t('meta.bookmarks_title') }}{% endblock %}
 
 {% block content %}
-<div class="page-container" style="max-width: 860px;">
+<div class="page-container" style="max-width: 820px;">
     <section class="directory-hero">
         <div>
-            <h1>Publicações Guardadas</h1>
-            <p>Seus snippets favoritos, discussões técnicas e kudos salvos para consultar quando quiser.</p>
+            <h1>{{ t('bookmarks.title') }}</h1>
+            <p>{{ t('bookmarks.subtitle') }}</p>
         </div>
-        <a href="/explore" class="btn btn-outline-pink btn-sm">Explorar Comunidade</a>
+        <a href="/explore" class="btn btn-outline-pink btn-sm">{{ t('bookmarks.explore_cta') }}</a>
     </section>
 
     {% if posts %}
@@ -21,22 +22,28 @@
     {% else %}
         <div class="empty-state-card">
             <div class="empty-state-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                {{ icon('bookmark', 24) }}
             </div>
-            <h3>Nenhuma publicação guardada ainda</h3>
-            <p class="card-desc" style="margin-bottom:4px;">Clique em <strong>Guardar</strong> em qualquer partilha do feed para salvá-la aqui.</p>
-            <a href="/explore" class="btn btn-primary btn-sm">Explorar Partilhas</a>
+            <h3>{{ t('bookmarks.empty_title') }}</h3>
+            <p class="card-desc" style="margin-bottom:4px;">{{ t('bookmarks.empty_desc') }}</p>
+            <a href="/explore" class="btn btn-primary btn-sm">{{ t('bookmarks.explore_posts') }}</a>
         </div>
     {% endif %}
 
     {% if pagination and pagination.pages > 1 %}
-        <nav class="pagination-bar" aria-label="Paginação de Guardados">
+        <nav class="pagination-bar" aria-label="Pagination">
             {% if pagination.has_prev %}
-                <a href="/bookmarks?page={{ pagination.page - 1 }}" class="btn btn-outline btn-sm">&larr; Anterior</a>
+                <a href="/bookmarks?page={{ pagination.page - 1 }}" class="btn btn-outline btn-sm">
+                    {{ icon('arrow-left', 13) }}
+                    <span>{{ t('pagination.prev') }}</span>
+                </a>
             {% endif %}
-            <span class="pagination-info">Página {{ pagination.page }} de {{ pagination.pages }}</span>
+            <span class="pagination-info">{{ t('pagination.info', page=pagination.page, pages=pagination.pages) }}</span>
             {% if pagination.has_next %}
-                <a href="/bookmarks?page={{ pagination.page + 1 }}" class="btn btn-outline btn-sm">Próxima &rarr;</a>
+                <a href="/bookmarks?page={{ pagination.page + 1 }}" class="btn btn-outline btn-sm">
+                    <span>{{ t('pagination.next') }}</span>
+                    {{ icon('arrow-right', 13) }}
+                </a>
             {% endif %}
         </nav>
     {% endif %}

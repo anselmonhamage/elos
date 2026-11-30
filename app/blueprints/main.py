@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import logging
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlparse
 
-from flask import Blueprint, jsonify, render_template, request
+from flask import Blueprint, jsonify, make_response, redirect, render_template, request, session
 from flask_login import current_user, login_required
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -13,6 +14,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app import db
 from app.models import OCCASION_TYPES, POST_TYPES
 from app.services import celebration_service, community_service, user_service
+from app.utils.i18n import LANG_COOKIE_NAME, normalize_language
 
 logger = logging.getLogger(__name__)
 
@@ -196,6 +198,42 @@ def bookmarks():
         posts=result["items"],
         pagination=result,
     )
+
+
+@main_bp.route("/api/preferences/locale", methods=["POST"])
+def set_locale_api():
+    """Atualiza o idioma ativo (PT, EN ou ES) na sessão e no cookie."""
+    payload = request.get_json(silent=True) or {}
+    resolved = normalize_language(payload.get("lang") or request.form.get("lang"))
+    if not resolved:
+        return jsonify({"success": False, "error": "Idioma inválido."}), 400
+
+    session["lang"] = resolved
+    response = make_response(jsonify({"success": True, "lang": resolved}), 200)
+    response.set_cookie(LANG_COOKIE_NAME, resolved, max_age=31536000, samesite="Lax")
+    return response
+
+
+@main_bp.route("/set-language/<lang_code>", methods=["GET"])
+def set_language_redirect(lang_code: str):
+    """Altera o idioma via link direto e redireciona com segurança para a página de origem."""
+    resolved = normalize_language(lang_code)
+    if resolved:
+        session["lang"] = resolved
+
+    next_url = (request.args.get("next") or "").strip()
+    if not next_url and request.referrer:
+        parsed_ref = urlparse(request.referrer)
+        if parsed_ref.netloc in ("", request.host):
+            next_url = parsed_ref.path + (f"?{parsed_ref.query}" if parsed_ref.query else "")
+
+    if not next_url or not next_url.startswith("/") or next_url.startswith("//"):
+        next_url = "/"
+
+    response = make_response(redirect(next_url))
+    if resolved:
+        response.set_cookie(LANG_COOKIE_NAME, resolved, max_age=31536000, samesite="Lax")
+    return response
 
 
 @main_bp.route("/health", methods=["GET"])

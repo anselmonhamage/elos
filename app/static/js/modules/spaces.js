@@ -4,6 +4,7 @@
  */
 
 import { updateMuralCarouselCounter, updateWelcomeCarouselCounter } from './carousels.js';
+import { t } from './i18n.js';
 import { renderIcon } from './icons.js';
 import { closeModal } from './modals.js';
 import { triggerConfetti } from './sound.js';
@@ -26,15 +27,15 @@ function renderWishCardHtml(wish, canEdit, currentUserId) {
         ? `<a href="/@${encodeURIComponent(wish.author_username)}" class="handle-link">@${escapeHtml(wish.author_username)}</a>`
         : '';
 
-    const pinBadgeHtml = wish.is_pinned ? `<span class="wish-pin-badge">${renderIcon('pin', 12)} Fixado</span>` : '';
+    const pinBadgeHtml = wish.is_pinned ? `<span class="wish-pin-badge">${renderIcon('pin', 12)} ${escapeHtml(t('js.wish_pinned', 'Fixado'))}</span>` : '';
 
     const pinBtnHtml = canEdit
-        ? `<button type="button" class="btn btn-xs btn-outline btn-pin-wish" data-wish-id="${Number(wish.id)}">${renderIcon(wish.is_pinned ? 'pin-off' : 'pin', 12)} ${wish.is_pinned ? 'Desafixar' : 'Fixar'}</button>`
+        ? `<button type="button" class="btn btn-xs btn-outline btn-pin-wish" data-wish-id="${Number(wish.id)}">${renderIcon(wish.is_pinned ? 'pin-off' : 'pin', 12)} ${escapeHtml(wish.is_pinned ? t('js.wish_unpin', 'Desafixar') : t('js.wish_pin', 'Fixar'))}</button>`
         : '';
 
     const canDelete = canEdit || (currentUserId && Number(wish.user_id) === Number(currentUserId));
     const deleteBtnHtml = canDelete
-        ? `<button type="button" class="btn btn-xs btn-danger-outline btn-delete-wish" data-wish-id="${Number(wish.id)}">${renderIcon('trash', 12)} Apagar</button>`
+        ? `<button type="button" class="btn btn-xs btn-danger-outline btn-delete-wish" data-wish-id="${Number(wish.id)}">${renderIcon('trash', 12)} ${escapeHtml(t('js.wish_delete', 'Apagar'))}</button>`
         : '';
 
     const codeHtml = wish.code_snippet
@@ -42,7 +43,7 @@ function renderWishCardHtml(wish, canEdit, currentUserId) {
             <div class="code-snippet-block">
                 <div class="code-snippet-header">
                     <span class="code-lang-pill">snippet</span>
-                    <button type="button" class="btn-copy-code">${renderIcon('copy', 12)} Copiar Código</button>
+                    <button type="button" class="btn-copy-code">${renderIcon('copy', 12)} ${escapeHtml(t('js.copy_code', 'Copiar Código'))}</button>
                 </div>
                 <pre class="code-snippet-pre"><code>${escapeHtml(wish.code_snippet)}</code></pre>
             </div>`

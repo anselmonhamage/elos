@@ -1,13 +1,13 @@
-{% from 'components/icons.html' import icon %}
+{% from 'components/icons.html' import icon with context %}
 <div id="profile-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card modal-card-lg">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
-        <h2 class="modal-title">Meu Perfil Dev &amp; Privacidade</h2>
-        <p class="modal-subtitle">Personalize sua identidade na comunidade, sua stack técnica e o controle de seguidores.</p>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="{{ t('modal.close') }}">{{ icon('x', 15) }}</button>
+        <h2 class="modal-title">{{ t('modal.profile_title') }}</h2>
+        <p class="modal-subtitle">{{ t('modal.profile_subtitle') }}</p>
 
         <div class="modal-tabs" role="tablist">
-            <button type="button" class="modal-tab-btn active" data-modal-tab="profile-tab-info">Dados do Perfil</button>
-            <button type="button" class="modal-tab-btn" data-modal-tab="profile-tab-security">Segurança &amp; Conta</button>
+            <button type="button" class="modal-tab-btn active" data-modal-tab="profile-tab-info">{{ t('modal.profile_tab_info') }}</button>
+            <button type="button" class="modal-tab-btn" data-modal-tab="profile-tab-security">{{ t('modal.profile_tab_security') }}</button>
         </div>
 
         <div class="modal-body-scroll">
@@ -15,7 +15,7 @@
             <div id="profile-tab-info" class="modal-tab-pane">
                 <form id="profile-form" class="form-container" action="/profile/update" method="post" enctype="multipart/form-data">
                     {{ profile_form.hidden_tag() }}
-                    <div style="display:flex;align-items:center;gap:16px;padding:12px;background:#f8fafc;border-radius:14px;border:1px solid var(--border-light);">
+                    <div class="modal-avatar-box">
                         {% if current_user.profile_image %}
                             <img id="profile-avatar-preview" src="{{ current_user.profile_image }}" alt="{{ current_user.name }}" class="avatar-circle avatar-md" style="width:58px;height:58px;">
                         {% else %}
@@ -93,14 +93,14 @@
                         <input type="url" id="prof-website" name="website_url" class="form-control" value="{{ current_user.website_url or '' }}" maxlength="255" placeholder="https://seusite.dev">
                     </div>
 
-                    <div class="form-group checkbox-group" style="padding:12px;background:#fff5f8;border:1px solid var(--border-pink);border-radius:12px;">
+                    <div class="form-group checkbox-group modal-privacy-box">
                         <input type="checkbox" id="prof-private-account" name="is_private_account" value="y" {% if current_user.is_private_account %}checked{% endif %}>
                         <label for="prof-private-account">
-                            <strong>Conta Privada</strong> — Exigir sua aprovação manual para novos seguidores acessarem suas celebrações e publicações exclusivas.
+                            <strong>{{ t('profile.private_account') }}</strong> — Exigir sua aprovação manual para novos seguidores acessarem suas celebrações e publicações exclusivas.
                         </label>
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-block">Salvar Alterações do Perfil</button>
+                    <button type="submit" class="btn btn-primary btn-block">{{ t('modal.profile_save') }}</button>
                 </form>
             </div>
 

@@ -1,23 +1,23 @@
-{% from 'components/icons.html' import icon %}
+{% from 'components/icons.html' import icon with context %}
 <div id="notifications-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card modal-card-lg">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:36px;margin-bottom:6px;">
-            <h2 class="modal-title" style="margin-bottom:0;padding-right:0;">Notificações &amp; Pedidos</h2>
-            <button type="button" id="mark-all-notifs-read-btn" class="btn btn-xs btn-outline">Marcar todas como lidas</button>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="{{ t('modal.close') }}">{{ icon('x', 15) }}</button>
+        <div class="modal-header-split">
+            <h2 class="modal-title" style="margin-bottom:0;padding-right:0;">{{ t('modal.notifications_title') }}</h2>
+            <button type="button" id="mark-all-notifs-read-btn" class="btn btn-xs btn-outline">{{ t('modal.mark_all_read') }}</button>
         </div>
-        <p class="modal-subtitle">Acompanhe novos seguidores, solicitações pendentes, felicitações e comentários.</p>
+        <p class="modal-subtitle">{{ t('modal.notifications_subtitle') }}</p>
 
         <div class="modal-body-scroll">
             <div id="pending-requests-section" class="hidden">
-                <h3 class="notif-section-title">Pedidos de Seguimento Pendentes</h3>
+                <h3 class="notif-section-title">{{ t('modal.pending_requests') }}</h3>
                 <div id="pending-requests-list" class="sidebar-list" style="margin-bottom:14px;"></div>
             </div>
 
             <div>
-                <h3 class="notif-section-title">Atividade Recente</h3>
+                <h3 class="notif-section-title">{{ t('modal.recent_activity') }}</h3>
                 <div id="notifications-list" class="sidebar-list">
-                    <p class="form-help">Carregando notificações...</p>
+                    <p class="form-help">{{ t('modal.loading_notifs') }}</p>
                 </div>
             </div>
         </div>

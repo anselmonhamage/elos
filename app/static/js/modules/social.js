@@ -5,6 +5,7 @@
  * - Aceitar / Recusar pedidos de seguimento (/api/social/requests/<id>/accept|reject)
  */
 
+import { t } from './i18n.js';
 import { renderIcon } from './icons.js';
 import { openModalById } from './modals.js';
 import { apiFetch, escapeHtml, safeUrl, showToast } from './utils.js';
@@ -22,13 +23,13 @@ function applyFollowButtonState(btn, status) {
 
     if (normalized === 'following') {
         btn.classList.add('btn-following');
-        btn.innerHTML = `${renderIcon('user-check', 14)}<span>Seguindo</span>`;
+        btn.innerHTML = `${renderIcon('user-check', 14)}<span>${escapeHtml(t('js.following', 'Seguindo'))}</span>`;
     } else if (normalized === 'pending') {
         btn.classList.add('btn-pending');
-        btn.innerHTML = `${renderIcon('clock', 14)}<span>Solicitado</span>`;
+        btn.innerHTML = `${renderIcon('clock', 14)}<span>${escapeHtml(t('js.requested', 'Solicitado'))}</span>`;
     } else {
         btn.classList.add('btn-follow');
-        btn.innerHTML = `${renderIcon('user-plus', 14)}<span>Seguir</span>`;
+        btn.innerHTML = `${renderIcon('user-plus', 14)}<span>${escapeHtml(t('js.follow', 'Seguir'))}</span>`;
     }
 }
 
@@ -160,9 +161,13 @@ export function initSocial() {
                     if (isAuth && u.username && u.username !== currentUsername && u.relationship_status !== 'self') {
                         const st = normalizeStatus(u.relationship_status || 'none');
                         const cls = st === 'following' ? 'btn-following' : st === 'pending' ? 'btn-pending' : 'btn-follow';
-                        const lbl = st === 'following' ? 'Seguindo' : st === 'pending' ? 'Solicitado' : 'Seguir';
+                        const lbl = st === 'following'
+                            ? t('js.following', 'Seguindo')
+                            : st === 'pending'
+                                ? t('js.requested', 'Solicitado')
+                                : t('js.follow', 'Seguir');
                         const iconName = st === 'following' ? 'user-check' : st === 'pending' ? 'clock' : 'user-plus';
-                        actionHtml = `<button type="button" class="btn-follow-toggle ${cls}" data-username="${escapeHtml(u.username)}" data-status="${st}">${renderIcon(iconName, 13)}<span>${lbl}</span></button>`;
+                        actionHtml = `<button type="button" class="btn-follow-toggle ${cls}" data-username="${escapeHtml(u.username)}" data-status="${st}">${renderIcon(iconName, 13)}<span>${escapeHtml(lbl)}</span></button>`;
                     }
 
                     return `

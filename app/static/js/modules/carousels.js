@@ -16,7 +16,7 @@ function bindAutoHideActivity(container, timeoutMs = 2500) {
         }, timeoutMs);
     };
 
-    ['scroll', 'touchstart', 'touchmove', 'mousemove', 'click'].forEach((evt) => {
+    ['pointerenter', 'touchstart', 'click'].forEach((evt) => {
         container.addEventListener(evt, activate, { passive: true });
     });
 }

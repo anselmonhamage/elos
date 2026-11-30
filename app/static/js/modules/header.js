@@ -2,6 +2,7 @@
  * Header responsivo, menu "+ Criar" e Pesquisa Global com autocomplete (debounce 250ms).
  */
 
+import { t } from './i18n.js';
 import { renderIcon } from './icons.js';
 import { apiFetch, escapeHtml, safeUrl } from './utils.js';
 
@@ -82,7 +83,7 @@ export function initHeader() {
             const posts = data.posts || [];
 
             if (!users.length && !spaces.length && !posts.length) {
-                searchResults.innerHTML = `<div class="search-empty">Nenhum resultado para "${escapeHtml(query)}".</div>`;
+                searchResults.innerHTML = `<div class="search-empty">${escapeHtml(t('js.search_empty', 'Nenhum resultado encontrado.'))}</div>`;
                 searchResults.classList.remove('hidden');
                 return;
             }
@@ -90,7 +91,7 @@ export function initHeader() {
             let html = '';
 
             if (users.length) {
-                html += `<div class="search-section-label">Devs</div>`;
+                html += `<div class="search-section-label">${escapeHtml(t('js.search_devs', 'Devs'))}</div>`;
                 users.slice(0, 4).forEach((u) => {
                     const avatarHtml = u.profile_image
                         ? `<img src="${escapeHtml(safeUrl(u.profile_image))}" alt="${escapeHtml(u.name)}" class="avatar-circle" style="width:28px;height:28px;">`
@@ -107,21 +108,21 @@ export function initHeader() {
             }
 
             if (spaces.length) {
-                html += `<div class="search-section-label">Celebrações</div>`;
+                html += `<div class="search-section-label">${escapeHtml(t('js.search_spaces', 'Celebrações'))}</div>`;
                 spaces.slice(0, 4).forEach((sp) => {
                     html += `
                         <a href="/celebrations/${encodeURIComponent(sp.slug)}" class="search-result-item">
                             <span class="avatar-circle search-result-icon">${renderIcon('gift', 14)}</span>
                             <div>
                                 <div class="search-result-title">${escapeHtml(sp.title)}</div>
-                                <div class="search-result-sub">@${escapeHtml(sp.owner_username || '')} · ${Number(sp.wishes_count || 0)} recados</div>
+                                <div class="search-result-sub">@${escapeHtml(sp.owner_username || '')} · ${Number(sp.wishes_count || 0)}</div>
                             </div>
                         </a>`;
                 });
             }
 
             if (posts.length) {
-                html += `<div class="search-section-label">Publicações Dev</div>`;
+                html += `<div class="search-section-label">${escapeHtml(t('js.search_posts', 'Publicações Dev'))}</div>`;
                 posts.slice(0, 4).forEach((p) => {
                     const targetUrl = `/explore?q=${encodeURIComponent(p.title || query)}`;
                     html += `

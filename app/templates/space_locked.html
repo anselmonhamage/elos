@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% from 'components/icons.html' import icon, occasion_badge_content %}
+{% from 'components/icons.html' import icon, occasion_badge_content with context %}
 
-{% block title %}Acesso Restrito — {{ space.title }} | Elos{% endblock %}
+{% block title %}{{ t('meta.locked_prefix') }} — {{ space.title }} | Elos{% endblock %}
 
 {% block content %}
 {% set owner_obj = space.owner if space.owner is defined else None %}
 {% set owner_username = owner_obj.username if owner_obj else (space.owner_username or '') %}
-{% set owner_name = owner_obj.name if owner_obj else (space.owner_name or 'Anfitrião') %}
+{% set owner_name = owner_obj.name if owner_obj else (space.owner_name or 'Host') %}
 {% set owner_avatar = owner_obj.profile_image if owner_obj else space.owner_avatar %}
 {% set owner_initials = owner_obj.initials if owner_obj else (space.owner_initials or 'EL') %}
 
 <div class="main-container">
     <section class="locked-gate-card">
         <div class="locked-icon-circle">
-            {{ icon('lock', 32) }}
+            {{ icon('lock', 28) }}
         </div>
 
         <div class="badges-row" style="justify-content:center;">
@@ -23,26 +23,22 @@
             {% if space.visibility == 'private' %}
                 <span class="pill-badge pill-vis-private">
                     {{ icon('lock', 11) }}
-                    <span>Privado por Convite</span>
+                    <span>{{ t('visibility.private_invite') }}</span>
                 </span>
             {% else %}
                 <span class="pill-badge pill-vis-followers">
                     {{ icon('users', 11) }}
-                    <span>Apenas Seguidores</span>
+                    <span>{{ t('visibility.followers_full') }}</span>
                 </span>
             {% endif %}
         </div>
 
-        <h1 style="font-size:1.55rem;font-weight:800;line-height:1.25;">{{ space.title }}</h1>
+        <h1 style="font-size:1.35rem;font-weight:800;line-height:1.25;">{{ space.title }}</h1>
 
         {% if space.visibility == 'private' %}
-            <p class="card-desc" style="margin-bottom:4px;">
-                Este espaço de celebração é <strong>privado</strong>. Apenas o anfitrião e pessoas que receberem o link secreto de convite podem visualizá-lo e participar.
-            </p>
+            <p class="card-desc" style="margin-bottom:4px;">{{ t('locked.private_desc') }}</p>
         {% else %}
-            <p class="card-desc" style="margin-bottom:4px;">
-                Este espaço de celebração é exclusivo para <strong>seguidores aceitos</strong> de <span class="handle-link">@{{ owner_username }}</span>. Siga este perfil para desbloquear o acesso assim que for aprovado!
-            </p>
+            <p class="card-desc" style="margin-bottom:4px;">{{ t('locked.followers_desc', username=owner_username) }}</p>
         {% endif %}
 
         {% if owner_username %}
@@ -53,13 +49,13 @@
                     <span class="avatar-circle">{{ owner_initials }}</span>
                 {% endif %}
                 <div style="text-align:left;">
-                    <div style="font-weight:700;font-size:0.9rem;">{{ owner_name }}</div>
+                    <div style="font-weight:700;font-size:0.86rem;">{{ owner_name }}</div>
                     <div class="handle-link">@{{ owner_username }}</div>
                 </div>
             </a>
         {% endif %}
 
-        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px;">
             {% if space.visibility == 'followers' %}
                 {% if current_user.is_authenticated and owner_username %}
                     {% set rel = relationship_status or 'none' %}
@@ -71,24 +67,24 @@
                         data-reload-on-follow="true"
                     >
                         {% if rel == 'following' %}
-                            {{ icon('user-check', 14) }}
-                            <span>Seguindo @{{ owner_username }}</span>
+                            {{ icon('user-check', 13) }}
+                            <span>{{ t('locked.following_user', username=owner_username) }}</span>
                         {% elif rel == 'pending' %}
-                            {{ icon('clock', 14) }}
-                            <span>Solicitação Pendente</span>
+                            {{ icon('clock', 13) }}
+                            <span>{{ t('locked.pending_request') }}</span>
                         {% else %}
-                            {{ icon('user-plus', 14) }}
-                            <span>Seguir @{{ owner_username }}</span>
+                            {{ icon('user-plus', 13) }}
+                            <span>{{ t('locked.follow_user', username=owner_username) }}</span>
                         {% endif %}
                     </button>
                 {% elif not current_user.is_authenticated %}
-                    <button type="button" class="btn btn-primary" data-open-modal="login-modal">Entrar para Seguir</button>
-                    <button type="button" class="btn btn-outline-pink" data-open-modal="register-modal">Criar Conta</button>
+                    <button type="button" class="btn btn-primary" data-open-modal="login-modal">{{ t('social.login_to_follow') }}</button>
+                    <button type="button" class="btn btn-outline-pink" data-open-modal="register-modal">{{ t('locked.create_account') }}</button>
                 {% endif %}
             {% elif not current_user.is_authenticated %}
-                <button type="button" class="btn btn-primary" data-open-modal="login-modal">Entrar na Minha Conta</button>
+                <button type="button" class="btn btn-primary" data-open-modal="login-modal">{{ t('locked.login_account') }}</button>
             {% endif %}
-            <a href="/spaces" class="btn btn-outline">Voltar às Celebrações</a>
+            <a href="/spaces" class="btn btn-outline">{{ t('locked.back_spaces') }}</a>
         </div>
     </section>
 </div>

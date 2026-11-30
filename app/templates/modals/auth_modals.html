@@ -1,31 +1,31 @@
-{% from 'components/icons.html' import icon %}
+{% from 'components/icons.html' import icon with context %}
 {# Modal: Login #}
 <div id="login-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
-        <h2 class="modal-title">Entrar no Elos</h2>
-        <p class="modal-subtitle">Acesse seu perfil dev, suas celebrações e sua rede de conexões.</p>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="{{ t('modal.close') }}">{{ icon('x', 15) }}</button>
+        <h2 class="modal-title">{{ t('auth.login_title') }}</h2>
+        <p class="modal-subtitle">{{ t('auth.login_subtitle') }}</p>
 
         <form id="login-form" class="form-container" action="/login" method="post">
             {{ login_form.hidden_tag() }}
             <div class="form-group">
-                <label for="login-email">E-mail ou @username</label>
-                <input type="text" id="login-email" name="email" class="form-control" placeholder="voce@elos.dev ou @seuhandle" autocomplete="username" required>
+                <label for="login-email">{{ t('auth.email_or_user') }}</label>
+                <input type="text" id="login-email" name="email" class="form-control" placeholder="voce@elos.dev" autocomplete="username" required>
             </div>
             <div class="form-group">
-                <label for="login-password">Senha</label>
+                <label for="login-password">{{ t('auth.password') }}</label>
                 <input type="password" id="login-password" name="password" class="form-control" placeholder="••••••••" autocomplete="current-password" required>
             </div>
             <div class="form-group checkbox-group">
                 <input type="checkbox" id="login-remember" name="remember_me" value="y" checked>
-                <label for="login-remember">Manter minha sessão conectada</label>
+                <label for="login-remember">{{ t('auth.remember') }}</label>
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+            <button type="submit" class="btn btn-primary btn-block">{{ t('auth.login_btn') }}</button>
         </form>
 
         <div class="modal-switch-footer">
-            Ainda não tem conta?
-            <button type="button" id="switch-to-register" class="modal-switch-link">Cadastre-se gratuitamente</button>
+            {{ t('auth.no_account') }}
+            <button type="button" id="switch-to-register" class="modal-switch-link">{{ t('auth.register_link') }}</button>
         </div>
     </div>
 </div>
@@ -33,49 +33,49 @@
 {# Modal: Register #}
 <div id="register-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
-        <h2 class="modal-title">Criar Conta Dev</h2>
-        <p class="modal-subtitle">Junte-se à comunidade Elos para celebrar marcos e partilhar conhecimento.</p>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="{{ t('modal.close') }}">{{ icon('x', 15) }}</button>
+        <h2 class="modal-title">{{ t('auth.register_title') }}</h2>
+        <p class="modal-subtitle">{{ t('auth.register_subtitle') }}</p>
 
         <div class="modal-body-scroll">
             <form id="register-form" class="form-container" action="/register" method="post">
                 {{ register_form.hidden_tag() }}
                 <div class="form-row-grid">
                     <div class="form-group">
-                        <label for="reg-name">Nome Completo</label>
+                        <label for="reg-name">{{ t('auth.full_name') }}</label>
                         <input type="text" id="reg-name" name="name" class="form-control" placeholder="Ana Silva" minlength="2" maxlength="100" required>
                     </div>
                     <div class="form-group">
-                        <label for="reg-username">Username (@handle)</label>
+                        <label for="reg-username">{{ t('auth.username') }}</label>
                         <input type="text" id="reg-username" name="username" class="form-control font-code" placeholder="anasilva_dev" maxlength="32">
-                        <span class="form-help">Opcional: gerado automaticamente se vazio.</span>
+                        <span class="form-help">{{ t('auth.username_help') }}</span>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label for="reg-email">E-mail</label>
+                    <label for="reg-email">{{ t('auth.email') }}</label>
                     <input type="email" id="reg-email" name="email" class="form-control" placeholder="ana@dev.com" autocomplete="email" required>
                 </div>
                 <div class="form-group">
-                    <label for="reg-headline">Cargo / Especialidade Tech</label>
-                    <input type="text" id="reg-headline" name="headline" class="form-control" placeholder="Ex: Full-Stack Engineer · Python & TypeScript" maxlength="140">
+                    <label for="reg-headline">{{ t('auth.headline') }}</label>
+                    <input type="text" id="reg-headline" name="headline" class="form-control" placeholder="Full-Stack Engineer · Python & TypeScript" maxlength="140">
                 </div>
                 <div class="form-row-grid">
                     <div class="form-group">
-                        <label for="reg-password">Senha</label>
+                        <label for="reg-password">{{ t('auth.password') }}</label>
                         <input type="password" id="reg-password" name="password" class="form-control" minlength="6" maxlength="128" autocomplete="new-password" required>
                     </div>
                     <div class="form-group">
-                        <label for="reg-confirm-password">Confirmar Senha</label>
+                        <label for="reg-confirm-password">{{ t('auth.confirm_password') }}</label>
                         <input type="password" id="reg-confirm-password" name="confirm_password" class="form-control" minlength="6" maxlength="128" autocomplete="new-password" required>
                     </div>
                 </div>
-                <button type="submit" class="btn btn-primary btn-block">Criar Minha Conta</button>
+                <button type="submit" class="btn btn-primary btn-block">{{ t('auth.register_btn') }}</button>
             </form>
         </div>
 
         <div class="modal-switch-footer">
-            Já possui uma conta?
-            <button type="button" id="switch-to-login" class="modal-switch-link">Entrar agora</button>
+            {{ t('auth.have_account') }}
+            <button type="button" id="switch-to-login" class="modal-switch-link">{{ t('auth.login_link') }}</button>
         </div>
     </div>
 </div>

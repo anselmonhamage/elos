@@ -1,9 +1,9 @@
-{% from 'components/icons.html' import icon %}
+{% from 'components/icons.html' import icon with context %}
 <div id="create-space-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card modal-card-lg">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
-        <h2 class="modal-title">Criar Espaço de Celebração</h2>
-        <p class="modal-subtitle">Monte uma experiência interativa de 4 passos com galeria, carta especial, terminal dev e mural de recados.</p>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="{{ t('modal.close') }}">{{ icon('x', 15) }}</button>
+        <h2 class="modal-title">{{ t('modal.create_space_title') }}</h2>
+        <p class="modal-subtitle">{{ t('modal.create_space_subtitle') }}</p>
 
         <div class="modal-body-scroll">
             <form id="create-space-form" class="form-container" action="/spaces/create" method="post">
@@ -79,7 +79,7 @@
                     <label for="cs-terminal-enabled">Ativar Passo 3 — Terminal Interativo Dev</label>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-block">Criar &amp; Abrir Celebração</button>
+                <button type="submit" class="btn btn-primary btn-block">{{ t('modal.create_space_btn') }}</button>
             </form>
         </div>
     </div>

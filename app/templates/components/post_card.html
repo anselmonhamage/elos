@@ -1,10 +1,10 @@
-{% from 'components/icons.html' import icon %}
+{% from 'components/icons.html' import icon with context %}
 {% set post_type_labels = {
-    'kudos': 'Kudos',
-    'milestone': 'Conquista',
-    'snippet': 'Snippet',
-    'discussion': 'Discussão',
-    'release': 'Release'
+    'kudos': t('post.type_kudos'),
+    'milestone': t('post.type_milestone'),
+    'snippet': t('post.type_snippet'),
+    'discussion': t('post.type_discussion'),
+    'release': t('post.type_release')
 } %}
 {% set post_type_icons = {
     'kudos': 'heart',
@@ -14,11 +14,11 @@
     'release': 'rocket'
 } %}
 {% set post_reactions = [
-    ('heart', 'Curtir'),
-    ('rocket', 'Foguete'),
-    ('fire', 'Incrível'),
-    ('bulb', 'Ideia'),
-    ('clap', 'Parabéns')
+    ('heart', t('post.react_heart')),
+    ('rocket', t('post.react_rocket')),
+    ('fire', t('post.react_fire')),
+    ('bulb', t('post.react_bulb')),
+    ('clap', t('post.react_clap'))
 ] %}
 <article class="post-card" data-post-id="{{ post.id }}">
     <div class="post-card-header">
@@ -36,7 +36,7 @@
                     <a href="/@{{ post.author_username }}" class="handle-link">@{{ post.author_username }}</a>
                 </div>
                 <div class="post-author-sub">
-                    {{ post.author_headline or 'Profissional de Tecnologia' }} &middot; {{ post.created_at }}
+                    {{ post.author_headline or t('post.default_headline') }} &middot; {{ post.created_at }}
                 </div>
             </div>
         </div>
@@ -45,7 +45,7 @@
             {% if post.is_pinned %}
                 <span class="pill-badge pill-occasion-tribute">
                     {{ icon('pin', 12) }}
-                    <span>Fixado</span>
+                    <span>{{ t('post.pinned') }}</span>
                 </span>
             {% endif %}
             <span class="pill-badge pill-post-{{ post.post_type }}">
@@ -53,9 +53,9 @@
                 <span>{{ post_type_labels.get(post.post_type, post.post_type) }}</span>
             </span>
             {% if post.visibility == 'followers' %}
-                <span class="pill-badge pill-vis-followers" title="Visível apenas para seguidores aceitos">
+                <span class="pill-badge pill-vis-followers">
                     {{ icon('users', 11) }}
-                    <span>Apenas Seguidores</span>
+                    <span>{{ t('visibility.followers_full') }}</span>
                 </span>
             {% endif %}
         </div>
@@ -77,7 +77,7 @@
                 </span>
                 <button type="button" class="btn-copy-code">
                     {{ icon('copy', 13) }}
-                    <span>Copiar Código</span>
+                    <span>{{ t('post.copy_code') }}</span>
                 </button>
             </div>
             <pre class="code-snippet-pre"><code>{{ post.code_snippet }}</code></pre>
@@ -87,11 +87,11 @@
     {% if post.celebration_space_slug %}
         <a href="/celebrations/{{ post.celebration_space_slug }}" class="post-linked-space">
             <span class="post-linked-space-info">
-                {{ icon('gift', 18) }}
-                <span>Celebração vinculada: {{ post.celebration_space_title or post.celebration_space_slug }}</span>
+                {{ icon('gift', 16) }}
+                <span>{{ t('post.linked_space') }} {{ post.celebration_space_title or post.celebration_space_slug }}</span>
             </span>
             <span class="section-link">
-                <span>Abrir</span>
+                <span>{{ t('post.open') }}</span>
                 {{ icon('arrow-right', 13) }}
             </span>
         </a>
@@ -124,8 +124,8 @@
         </div>
 
         <div class="post-utility-actions">
-            <button type="button" class="post-util-btn btn-toggle-comments" data-post-id="{{ post.id }}" aria-expanded="false" aria-label="Comentários">
-                {{ icon('message-square', 14) }}
+            <button type="button" class="post-util-btn btn-toggle-comments" data-post-id="{{ post.id }}" aria-expanded="false" aria-label="{{ t('post.comments') }}">
+                {{ icon('message-square', 13) }}
                 <span class="post-comments-count" id="post-comments-count-{{ post.id }}">{{ post.comments_count or 0 }}</span>
             </button>
 
@@ -133,15 +133,15 @@
                 type="button"
                 class="post-util-btn btn-bookmark-post {% if post.is_bookmarked %}bookmarked{% endif %}"
                 data-post-id="{{ post.id }}"
-                title="{{ 'Remover dos guardados' if post.is_bookmarked else 'Guardar publicação' }}"
+                title="{{ t('post.unsave_title') if post.is_bookmarked else t('post.save_title') }}"
             >
-                {{ icon('bookmark', 14, filled=post.is_bookmarked) }}
-                <span>{{ 'Guardado' if post.is_bookmarked else 'Guardar' }}</span>
+                {{ icon('bookmark', 13, filled=post.is_bookmarked) }}
+                <span>{{ t('post.saved') if post.is_bookmarked else t('post.save') }}</span>
             </button>
 
             {% if current_user.is_authenticated and (current_user.id == post.user_id or current_user.is_admin) %}
-                <button type="button" class="post-util-btn danger btn-delete-post" data-post-id="{{ post.id }}" title="Apagar publicação" aria-label="Apagar publicação">
-                    {{ icon('trash', 14) }}
+                <button type="button" class="post-util-btn danger btn-delete-post" data-post-id="{{ post.id }}" title="{{ t('post.delete_title') }}" aria-label="{{ t('post.delete_title') }}">
+                    {{ icon('trash', 13) }}
                 </button>
             {% endif %}
         </div>
@@ -177,11 +177,11 @@
 
         {% if current_user.is_authenticated %}
             <form class="post-comment-form comment-form-row" data-post-id="{{ post.id }}">
-                <input type="text" name="content" class="form-control" placeholder="Escreva um comentário técnico ou felicitação..." maxlength="1500" required>
-                <button type="submit" class="btn btn-primary btn-sm">Comentar</button>
+                <input type="text" name="content" class="form-control" placeholder="{{ t('post.comment_placeholder') }}" maxlength="1500" required>
+                <button type="submit" class="btn btn-primary btn-sm">{{ t('post.comment_send') }}</button>
             </form>
         {% else %}
-            <p class="form-help">Faça login para participar nos comentários desta partilha.</p>
+            <p class="form-help">{{ t('post.login_to_comment') }}</p>
         {% endif %}
     </div>
 </article>

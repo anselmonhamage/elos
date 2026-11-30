@@ -9,10 +9,10 @@
 <section class="section-block step-card {% if (active_step or 1) == 4 %}active{% endif %}" data-step="4">
     <article class="mockup-card">
         <h2 class="card-title icon-header">
-            {{ icon('message-square', 24, 'header-icon') }}
-            <span>Mural de Felicitações</span>
+            {{ icon('message-square', 22, 'header-icon') }}
+            <span>{{ t('wizard.mural_title') }}</span>
         </h2>
-        <p class="card-desc">Deixe um recado memorável, código carinhoso ou reação para eternizar esta celebração.</p>
+        <p class="card-desc">{{ t('wizard.mural_desc') }}</p>
 
         {% if can_wish %}
             <div class="writer-screen-box">
@@ -25,32 +25,32 @@
                     {% endif %}
                     <div class="form-row-grid">
                         <div class="form-group">
-                            <label for="wish-author">Seu Nome</label>
-                            <input type="text" id="wish-author" name="author" class="form-control" maxlength="100" value="{{ current_user.name if current_user.is_authenticated else '' }}" placeholder="Seu nome" required>
+                            <label for="wish-author">{{ t('wizard.wish_name') }}</label>
+                            <input type="text" id="wish-author" name="author" class="form-control" maxlength="100" value="{{ current_user.name if current_user.is_authenticated else '' }}" placeholder="{{ t('wizard.wish_name_ph') }}" required>
                         </div>
                         <div class="form-group">
-                            <label for="wish-role">Cargo / Relação</label>
-                            <input type="text" id="wish-role" name="role" class="form-control" maxlength="100" value="{{ current_user.headline or '' if current_user.is_authenticated else '' }}" placeholder="Ex: Backend Dev, Tech Lead, Amigo">
+                            <label for="wish-role">{{ t('wizard.wish_role') }}</label>
+                            <input type="text" id="wish-role" name="role" class="form-control" maxlength="100" value="{{ current_user.headline or '' if current_user.is_authenticated else '' }}" placeholder="{{ t('wizard.wish_role_ph') }}">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label for="wish-message">Sua Felicitação</label>
-                        <textarea id="wish-message" name="message" class="form-control" rows="3" maxlength="2000" placeholder="Escreva seus parabéns, kudos ou homenagem especial..." required></textarea>
+                        <label for="wish-message">{{ t('wizard.wish_message') }}</label>
+                        <textarea id="wish-message" name="message" class="form-control" rows="3" maxlength="2000" placeholder="{{ t('wizard.wish_message_ph') }}" required></textarea>
                     </div>
                     <div>
                         <button type="button" id="toggle-wish-snippet-btn" class="btn btn-xs btn-outline">
                             {{ icon('code', 13) }}
-                            <span>Adicionar Snippet Dev Opcional</span>
+                            <span>{{ t('wizard.wish_add_snippet') }}</span>
                         </button>
                     </div>
                     <div id="wish-snippet-group" class="form-group hidden">
-                        <label for="wish-code-snippet">Snippet Dev (Opcional)</label>
+                        <label for="wish-code-snippet">{{ t('wizard.wish_snippet_label') }}</label>
                         <textarea id="wish-code-snippet" name="code_snippet" class="form-control form-control-code" rows="3" maxlength="1000" placeholder="console.log('Parabens pelo marco!');"></textarea>
                     </div>
                     <div>
                         <button type="submit" class="btn btn-primary">
-                            <svg class="btn-icon ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                            <span>Publicar no Mural</span>
+                            <svg class="btn-icon ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                            <span>{{ t('wizard.wish_submit') }}</span>
                         </button>
                     </div>
                 </form>
@@ -58,11 +58,11 @@
         {% else %}
             <div class="info-alert-banner">
                 <div class="info-alert-left">
-                    {{ icon('info', 20, 'alert-icon') }}
-                    <span>{{ wish_restriction_reason or 'Faça login para deixar sua felicitação neste mural.' }}</span>
+                    {{ icon('info', 18, 'alert-icon') }}
+                    <span>{{ wish_restriction_reason or t('wizard.wish_login_fallback') }}</span>
                 </div>
                 {% if not current_user.is_authenticated %}
-                    <button type="button" class="btn btn-primary btn-sm" data-open-modal="login-modal">Entrar</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-open-modal="login-modal">{{ t('header.login') }}</button>
                 {% endif %}
             </div>
         {% endif %}
@@ -174,8 +174,8 @@
                             </div>
                             {% if current_user.is_authenticated %}
                                 <form class="wish-reply-form comment-form-row" data-wish-id="{{ wish.id }}">
-                                    <input type="text" name="content" class="form-control" placeholder="Responder ou agradecer esta felicitação..." maxlength="1000" required>
-                                    <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
+                                    <input type="text" name="content" class="form-control" placeholder="{{ t('wizard.wish_reply_ph') }}" maxlength="1000" required>
+                                    <button type="submit" class="btn btn-primary btn-sm">{{ t('wizard.wish_reply_send') }}</button>
                                 </form>
                             {% endif %}
                         </div>
@@ -183,26 +183,26 @@
                 {% endfor %}
             </div>
 
-            <button type="button" class="insta-arrow-btn prev-arrow {% if wishes|length <= 1 %}hidden{% endif %}" id="mural-prev-arrow" title="Felicitação Anterior" aria-label="Felicitação Anterior">
-                <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <button type="button" class="insta-arrow-btn prev-arrow {% if wishes|length <= 1 %}hidden{% endif %}" id="mural-prev-arrow" aria-label="{{ t('pagination.prev') }}">
+                <svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             </button>
-            <button type="button" class="insta-arrow-btn next-arrow {% if wishes|length <= 1 %}hidden{% endif %}" id="mural-next-arrow" title="Próxima Felicitação" aria-label="Próxima Felicitação">
-                <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            <button type="button" class="insta-arrow-btn next-arrow {% if wishes|length <= 1 %}hidden{% endif %}" id="mural-next-arrow" aria-label="{{ t('pagination.next') }}">
+                <svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
 
             <div id="mural-empty-state" class="empty-state-card {% if wishes|length > 0 %}hidden{% endif %}" style="margin-top: 12px;">
                 <div class="empty-state-icon">
-                    {{ icon('message-square', 26) }}
+                    {{ icon('message-square', 24) }}
                 </div>
-                <h3>Ainda não há felicitações por aqui</h3>
-                <p class="card-desc" style="margin-bottom:0;">Seja a primeira pessoa a deixar uma mensagem especial neste mural!</p>
+                <h3>{{ t('wizard.mural_empty_title') }}</h3>
+                <p class="card-desc" style="margin-bottom:0;">{{ t('wizard.mural_empty_desc') }}</p>
             </div>
         </div>
 
         <div class="step-nav-footer">
             <button type="button" class="btn btn-outline btn-prev-step">
-                <svg class="btn-icon ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-                <span>Voltar</span>
+                <svg class="btn-icon ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                <span>{{ t('wizard.back') }}</span>
             </button>
         </div>
     </article>

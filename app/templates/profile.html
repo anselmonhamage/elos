@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from 'components/icons.html' import icon, occasion_badge_content, visibility_badge_content %}
+{% from 'components/icons.html' import icon, occasion_badge_content, visibility_badge_content with context %}
 
 {% block title %}{{ profile_user.name }} (@{{ profile_user.username }}) — Elos{% endblock %}
 
@@ -28,22 +28,22 @@
                         <div class="profile-name-row">
                             <h1 class="profile-name">{{ profile_user.name }}</h1>
                             {% if profile_user.is_admin %}
-                                <span class="role-pill role-admin">Admin</span>
+                                <span class="role-pill role-admin">{{ t('role.admin') }}</span>
                             {% elif profile_user.is_writer %}
-                                <span class="role-pill role-writer">Escritor</span>
+                                <span class="role-pill role-writer">{{ t('role.writer') }}</span>
                             {% else %}
-                                <span class="role-pill role-user">Membro</span>
+                                <span class="role-pill role-user">{{ t('role.user') }}</span>
                             {% endif %}
                             {% if profile_user.is_private_account %}
                                 <span class="pill-badge pill-vis-followers">
                                     {{ icon('lock', 11) }}
-                                    <span>Conta Privada</span>
+                                    <span>{{ t('profile.private_account') }}</span>
                                 </span>
                             {% endif %}
                         </div>
 
                         <div class="profile-handle">@{{ profile_user.username }}</div>
-                        <p class="profile-headline">{{ profile_user.headline or 'Profissional de Tecnologia' }}</p>
+                        <p class="profile-headline">{{ profile_user.headline or t('post.default_headline') }}</p>
 
                         {% if profile_user.bio %}
                             <p class="profile-bio">{{ profile_user.bio }}</p>
@@ -52,20 +52,20 @@
                         <div class="profile-meta-row">
                             {% if profile_user.location %}
                                 <span class="profile-meta-item">
-                                    <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                    <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
                                     <span>{{ profile_user.location }}</span>
                                 </span>
                             {% endif %}
                             {% if profile_user.birthday_day and profile_user.birthday_month %}
                                 <span class="profile-meta-item">
-                                    {{ icon('cake', 14) }}
-                                    <span>Aniversário: {{ '%02d' | format(profile_user.birthday_day) }} {{ month_names.get(profile_user.birthday_month, profile_user.birthday_month) }}</span>
+                                    {{ icon('cake', 13) }}
+                                    <span>{{ t('profile.birthday') }} {{ '%02d' | format(profile_user.birthday_day) }} {{ month_names.get(profile_user.birthday_month, profile_user.birthday_month) }}</span>
                                 </span>
                             {% endif %}
                             {% if profile_user.created_at %}
                                 <span class="profile-meta-item">
-                                    {{ icon('calendar', 14) }}
-                                    <span>Na comunidade desde {{ profile_user.created_at.strftime('%m/%Y') }}</span>
+                                    {{ icon('calendar', 13) }}
+                                    <span>{{ t('profile.member_since') }} {{ profile_user.created_at.strftime('%m/%Y') }}</span>
                                 </span>
                             {% endif %}
                         </div>
@@ -82,19 +82,19 @@
                             <div class="profile-links-row">
                                 {% if profile_user.github_url %}
                                     <a href="{{ profile_user.github_url }}" target="_blank" rel="noopener noreferrer" class="social-link-chip">
-                                        <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+                                        <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
                                         <span>GitHub</span>
                                     </a>
                                 {% endif %}
                                 {% if profile_user.linkedin_url %}
                                     <a href="{{ profile_user.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="social-link-chip">
-                                        <svg class="ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+                                        <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
                                         <span>LinkedIn</span>
                                     </a>
                                 {% endif %}
                                 {% if profile_user.website_url %}
                                     <a href="{{ profile_user.website_url }}" target="_blank" rel="noopener noreferrer" class="social-link-chip">
-                                        {{ icon('globe', 14) }}
+                                        {{ icon('globe', 13) }}
                                         <span>Website</span>
                                     </a>
                                 {% endif %}
@@ -105,14 +105,14 @@
 
                 <div class="profile-hero-actions">
                     {% if is_own_profile %}
-                        <button type="button" class="btn btn-outline btn-sm" data-open-modal="profile-modal">Editar Perfil</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-open-modal="profile-modal">{{ t('profile.edit') }}</button>
                         <button type="button" class="btn btn-primary btn-sm" data-open-modal="create-space-modal">
-                            {{ icon('plus', 14) }}
-                            <span>Nova Celebração</span>
+                            {{ icon('plus', 13) }}
+                            <span>{{ t('hero.btn_new_space') }}</span>
                         </button>
                         <button type="button" class="btn btn-outline-pink btn-sm" data-open-modal="create-post-modal">
-                            {{ icon('code', 14) }}
-                            <span>Nova Partilha</span>
+                            {{ icon('code', 13) }}
+                            <span>{{ t('feed.new_post') }}</span>
                         </button>
                     {% elif current_user.is_authenticated %}
                         {% set rel = relationship_status or 'none' %}
@@ -124,20 +124,20 @@
                             data-followers-counter="profile-followers-count"
                         >
                             {% if rel == 'following' %}
-                                {{ icon('user-check', 14) }}
-                                <span>Seguindo</span>
+                                {{ icon('user-check', 13) }}
+                                <span>{{ t('social.following') }}</span>
                             {% elif rel == 'pending' %}
-                                {{ icon('clock', 14) }}
-                                <span>Solicitado</span>
+                                {{ icon('clock', 13) }}
+                                <span>{{ t('social.requested') }}</span>
                             {% else %}
-                                {{ icon('user-plus', 14) }}
-                                <span>Seguir</span>
+                                {{ icon('user-plus', 13) }}
+                                <span>{{ t('social.follow') }}</span>
                             {% endif %}
                         </button>
                     {% else %}
                         <button type="button" class="btn btn-primary btn-sm" data-open-modal="login-modal">
-                            {{ icon('user-plus', 14) }}
-                            <span>Entrar para Seguir</span>
+                            {{ icon('user-plus', 13) }}
+                            <span>{{ t('social.login_to_follow') }}</span>
                         </button>
                     {% endif %}
                 </div>
@@ -146,27 +146,27 @@
             <div class="profile-stats-bar">
                 <button type="button" class="profile-stat-btn btn-open-social-list" data-username="{{ profile_user.username }}" data-list-type="followers">
                     <strong id="profile-followers-count">{{ counts.followers or 0 }}</strong>
-                    <span>Seguidores</span>
+                    <span>{{ t('social.followers') }}</span>
                 </button>
                 <button type="button" class="profile-stat-btn btn-open-social-list" data-username="{{ profile_user.username }}" data-list-type="following">
                     <strong>{{ counts.following or 0 }}</strong>
-                    <span>Seguindo</span>
+                    <span>{{ t('social.following') }}</span>
                 </button>
                 <span class="profile-stat-btn" style="cursor:default;">
                     <strong>{{ counts.spaces or 0 }}</strong>
-                    <span>Celebrações</span>
+                    <span>{{ t('nav.celebrations') }}</span>
                 </span>
                 <span class="profile-stat-btn" style="cursor:default;">
                     <strong>{{ counts.posts or 0 }}</strong>
-                    <span>Publicações</span>
+                    <span>{{ t('profile.posts') }}</span>
                 </span>
             </div>
 
             {% if is_own_profile and (counts.pending_requests or 0) > 0 %}
                 <div>
                     <button type="button" class="btn btn-primary btn-xs btn-pill" data-open-modal="notifications-modal">
-                        {{ icon('users', 13) }}
-                        <span>{{ counts.pending_requests }} pedido(s) de seguimento pendente(s)</span>
+                        {{ icon('users', 12) }}
+                        <span>{{ t('profile.pending_requests', count=counts.pending_requests) }}</span>
                     </button>
                 </div>
             {% endif %}
@@ -174,24 +174,24 @@
     </section>
 
     {% if not can_view_private_content %}
-        <div class="empty-state-card" style="margin-bottom:24px;">
+        <div class="empty-state-card" style="margin-bottom:20px;">
             <div class="empty-state-icon">
-                {{ icon('lock', 26) }}
+                {{ icon('lock', 24) }}
             </div>
-            <h3>Esta conta é privada</h3>
-            <p class="card-desc" style="margin-bottom:0;">Siga <span class="handle-link">@{{ profile_user.username }}</span> e aguarde aprovação para visualizar suas celebrações e publicações exclusivas para seguidores.</p>
+            <h3>{{ t('profile.private_title') }}</h3>
+            <p class="card-desc" style="margin-bottom:0;">{{ t('profile.private_desc', username=profile_user.username) }}</p>
         </div>
     {% endif %}
 
     <div class="profile-tabs-bar" role="tablist">
         <button type="button" class="profile-tab-btn active" data-profile-tab="spaces" role="tab" aria-selected="true">
-            {{ icon('gift', 16) }}
-            <span>Celebrações</span>
+            {{ icon('gift', 15) }}
+            <span>{{ t('nav.celebrations') }}</span>
             <span class="tab-count-pill">{{ spaces | length }}</span>
         </button>
         <button type="button" class="profile-tab-btn" data-profile-tab="posts" role="tab" aria-selected="false">
-            {{ icon('code', 16) }}
-            <span>Publicações Dev</span>
+            {{ icon('code', 15) }}
+            <span>{{ t('profile.dev_posts') }}</span>
             <span class="tab-count-pill">{{ posts | length }}</span>
         </button>
     </div>
@@ -213,7 +213,7 @@
                                 {% endif %}
                             {% else %}
                                 <div class="space-card-cover-placeholder">
-                                    {{ icon('gift', 30) }}
+                                    {{ icon('gift', 28) }}
                                     <span>elos://celebration</span>
                                 </div>
                             {% endif %}
@@ -226,9 +226,9 @@
                             <a href="/celebrations/{{ sp.slug }}" class="space-card-title">{{ sp.title }}</a>
                             <p class="space-card-subtitle">{{ sp.subtitle or sp.welcome_content }}</p>
                             <div class="space-card-footer">
-                                <span style="font-size:0.78rem;color:var(--text-secondary);">{{ sp.wishes_count or 0 }} recados</span>
+                                <span style="font-size:0.75rem;color:var(--text-secondary);">{{ sp.wishes_count or 0 }} {{ t('hero.spotlight_wishes') }}</span>
                                 <a href="/celebrations/{{ sp.slug }}" class="btn btn-outline-pink btn-xs btn-pill">
-                                    <span>Abrir</span>
+                                    <span>{{ t('post.open') }}</span>
                                     {{ icon('arrow-right', 12) }}
                                 </a>
                             </div>
@@ -238,9 +238,9 @@
             </div>
         {% else %}
             <div class="empty-state-card">
-                <h3>Nenhuma celebração visível</h3>
+                <h3>{{ t('profile.empty_spaces_title') }}</h3>
                 <p class="card-desc" style="margin-bottom:0;">
-                    {% if is_own_profile %}Crie o seu primeiro espaço de celebração para compartilhar com sua rede!{% else %}Este perfil ainda não possui celebrações visíveis para você.{% endif %}
+                    {% if is_own_profile %}{{ t('profile.empty_spaces_own') }}{% else %}{{ t('profile.empty_spaces_other') }}{% endif %}
                 </p>
             </div>
         {% endif %}
@@ -255,9 +255,9 @@
             </div>
         {% else %}
             <div class="empty-state-card">
-                <h3>Nenhuma publicação dev visível</h3>
+                <h3>{{ t('profile.empty_posts_title') }}</h3>
                 <p class="card-desc" style="margin-bottom:0;">
-                    {% if is_own_profile %}Compartilhe um snippet, kudos ou conquista com a comunidade!{% else %}Nenhuma publicação disponível no momento.{% endif %}
+                    {% if is_own_profile %}{{ t('profile.empty_posts_own') }}{% else %}{{ t('profile.empty_posts_other') }}{% endif %}
                 </p>
             </div>
         {% endif %}
@@ -267,10 +267,10 @@
 {# Modal de Seguidores / Seguindo #}
 <div id="social-list-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
-        <h2 id="social-list-modal-title" class="modal-title">Conexões</h2>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="{{ t('modal.close') }}">{{ icon('x', 15) }}</button>
+        <h2 id="social-list-modal-title" class="modal-title">{{ t('social.connections') }}</h2>
         <div id="social-list-modal-body" class="modal-body-scroll">
-            <p class="form-help">Carregando...</p>
+            <p class="form-help">{{ t('social.loading') }}</p>
         </div>
     </div>
 </div>

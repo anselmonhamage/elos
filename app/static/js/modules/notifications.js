@@ -5,6 +5,7 @@
  * - POST /api/social/requests/<id>/accept | /reject
  */
 
+import { t } from './i18n.js';
 import { renderIcon } from './icons.js';
 import { respondFollowRequest } from './social.js';
 import { apiFetch, escapeHtml, safeUrl, showToast } from './utils.js';
@@ -99,7 +100,7 @@ export function initNotifications() {
                             </a>
                             ${
                                 !n.is_read
-                                    ? `<button type="button" class="btn btn-xs btn-ghost btn-mark-one-read" data-notif-id="${Number(n.id)}" title="Marcar como lida" aria-label="Marcar como lida">${renderIcon('check', 13)}</button>`
+                                    ? `<button type="button" class="btn btn-xs btn-ghost btn-mark-one-read" data-notif-id="${Number(n.id)}" title="${escapeHtml(t('js.mark_read', 'Marcar como lida'))}" aria-label="${escapeHtml(t('js.mark_read', 'Marcar como lida'))}">${renderIcon('check', 13)}</button>`
                                     : ''
                             }
                         </div>`;

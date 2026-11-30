@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% from 'components/icons.html' import icon, occasion_badge_content, visibility_badge_content %}
+{% from 'components/icons.html' import icon, occasion_badge_content, visibility_badge_content with context %}
 
-{% block title %}Elos — {{ 'Explorar Comunidade Dev' if active_tab == 'explore' else 'Feed & Celebrações Dev' }}{% endblock %}
+{% block title %}{{ t('meta.home_explore_title') if active_tab == 'explore' else t('meta.home_feed_title') }}{% endblock %}
 
 {% block content %}
 {% set base_feed_url = '/explore' if active_tab == 'explore' else '/' %}
@@ -10,39 +10,37 @@
     {# Top Hero Strip (for guests or featuring a celebration spotlight) #}
     {% if (not current_user.is_authenticated) or featured_space %}
         <section class="hub-hero-banner">
-            <div>
+            <div class="hub-hero-copy">
                 <span class="hub-hero-kicker">
-                    {{ icon('code', 13) }}
-                    <span>comunidade dev &middot; celebrações</span>
+                    {{ icon('code', 12) }}
+                    <span>{{ t('hero.kicker') }}</span>
                 </span>
                 <h1 class="hub-hero-title">
-                    Celebre marcos, compartilhe código e <span>crie elos</span> na comunidade tech.
+                    {{ t('hero.title_prefix') }} <span>{{ t('hero.title_highlight') }}</span> {{ t('hero.title_suffix') }}
                 </h1>
-                <p class="hub-hero-subtitle">
-                    Crie espaços interativos de celebração com galeria, mensagem especial, terminal dev e mural de felicitações &mdash; com privacidade por seguidores ou link de convite.
-                </p>
+                <p class="hub-hero-subtitle">{{ t('hero.subtitle') }}</p>
                 <div class="hub-hero-actions">
                     {% if current_user.is_authenticated %}
                         <button type="button" class="btn btn-primary" data-open-modal="create-space-modal">
-                            {{ icon('plus', 16) }}
-                            <span>Nova Celebração</span>
+                            {{ icon('plus', 15) }}
+                            <span>{{ t('hero.btn_new_space') }}</span>
                         </button>
                         <button type="button" class="btn btn-outline-pink" data-open-modal="create-post-modal">
-                            {{ icon('code', 15) }}
-                            <span>Nova Partilha Dev</span>
+                            {{ icon('code', 14) }}
+                            <span>{{ t('hero.btn_new_post') }}</span>
                         </button>
                     {% else %}
                         <button type="button" class="btn btn-primary" data-open-modal="register-modal">
-                            {{ icon('user-plus', 16) }}
-                            <span>Criar Conta Dev</span>
+                            {{ icon('user-plus', 15) }}
+                            <span>{{ t('hero.btn_create_account') }}</span>
                         </button>
                         <button type="button" class="btn btn-outline-pink" data-open-modal="login-modal">
-                            <span>Entrar</span>
+                            <span>{{ t('hero.btn_login') }}</span>
                         </button>
                     {% endif %}
-                    <a href="/spaces" class="btn btn-outline">
-                        {{ icon('gift', 15) }}
-                        <span>Explorar Celebrações</span>
+                    <a href="/spaces" class="btn btn-outline hero-explore-btn">
+                        {{ icon('gift', 14) }}
+                        <span>{{ t('hero.btn_explore_spaces') }}</span>
                     </a>
                 </div>
             </div>
@@ -52,7 +50,7 @@
                 {% set fs_wishes_count = featured_space.wishes_count if featured_space is mapping else (featured_space.wishes.count() if featured_space.wishes is defined else 0) %}
                 <div class="hero-spotlight-card">
                     <div class="hero-spotlight-top">
-                        <span class="hero-spotlight-tag">DESTAQUE DA COMUNIDADE</span>
+                        <span class="hero-spotlight-tag">{{ t('hero.spotlight_tag') }}</span>
                         <span class="pill-badge pill-occasion-{{ featured_space.occasion_type or 'tribute' }}">
                             {{ occasion_badge_content(featured_space.occasion_type) }}
                         </span>
@@ -62,13 +60,13 @@
                     <div class="hero-spotlight-meta">
                         <span>
                             {% if fs_owner_username %}
-                                por <a href="/@{{ fs_owner_username }}" style="color:#ff758c;font-family:var(--font-code);font-weight:600;">@{{ fs_owner_username }}</a>
+                                {{ t('hero.spotlight_by') }} <a href="/@{{ fs_owner_username }}" style="color:#ff758c;font-family:var(--font-code);font-weight:600;">@{{ fs_owner_username }}</a>
                             {% endif %}
-                            &middot; {{ fs_wishes_count }} recados
+                            &middot; {{ fs_wishes_count }} {{ t('hero.spotlight_wishes') }}
                         </span>
                         <a href="/celebrations/{{ featured_space.slug }}" class="btn btn-primary btn-xs btn-pill">
-                            <span>Abrir Celebração</span>
-                            {{ icon('arrow-right', 13) }}
+                            <span>{{ t('hero.spotlight_open') }}</span>
+                            {{ icon('arrow-right', 12) }}
                         </a>
                     </div>
                 </div>
@@ -88,26 +86,26 @@
                         <span class="avatar-circle avatar-md">{{ current_user.initials }}</span>
                     {% endif %}
                     <button type="button" class="quick-composer-trigger" data-open-modal="create-post-modal">
-                        O que você construiu, celebrou ou descobriu hoje, {{ current_user.name.split()[0] }}?
+                        {{ t('composer.prompt', name=current_user.name.split()[0]) }}
                     </button>
-                    <button type="button" class="btn btn-outline-pink btn-sm btn-pill quick-composer-space-btn" data-open-modal="create-space-modal" title="Criar novo espaço de celebração">
-                        {{ icon('gift', 15) }}
-                        <span>Celebração</span>
+                    <button type="button" class="btn btn-outline-pink btn-sm btn-pill quick-composer-space-btn" data-open-modal="create-space-modal" title="{{ t('composer.space_title') }}">
+                        {{ icon('gift', 14) }}
+                        <span>{{ t('composer.space_btn') }}</span>
                     </button>
                 </div>
             {% endif %}
 
             {# Celebration Spaces Highlight Strip #}
             {% if visible_spaces %}
-                <section aria-label="Espaços de Celebração em Destaque">
+                <section aria-label="{{ t('hub.spaces_heading') }}">
                     <div class="section-header-row">
                         <h2 class="section-heading">
-                            {{ icon('gift', 18) }}
-                            <span>Espaços de Celebração</span>
+                            {{ icon('gift', 16) }}
+                            <span>{{ t('hub.spaces_heading') }}</span>
                         </h2>
                         <a href="/spaces" class="section-link">
-                            <span>Ver todos</span>
-                            {{ icon('arrow-right', 14) }}
+                            <span>{{ t('hub.see_all') }}</span>
+                            {{ icon('arrow-right', 13) }}
                         </a>
                     </div>
                     <div class="spaces-strip">
@@ -123,11 +121,11 @@
                                 </div>
                                 <h3 class="space-mini-title">{{ sp.title }}</h3>
                                 {% if sp.subtitle %}
-                                    <p style="font-size:0.8rem;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">{{ sp.subtitle }}</p>
+                                    <p class="space-mini-desc">{{ sp.subtitle }}</p>
                                 {% endif %}
                                 <div class="space-mini-footer">
                                     <span class="handle-link">@{{ sp.owner_username }}</span>
-                                    <span>{{ sp.wishes_count or 0 }} felicitações</span>
+                                    <span>{{ sp.wishes_count or 0 }} {{ t('hub.wishes_label') }}</span>
                                 </div>
                             </a>
                         {% endfor %}
@@ -136,31 +134,31 @@
             {% endif %}
 
             {# Feed Filter Bar #}
-            <section class="feed-filter-card" aria-label="Filtros do Feed">
+            <section class="feed-filter-card" aria-label="Feed">
                 <div class="feed-tabs-row">
                     <div class="feed-tabs">
                         {% if current_user.is_authenticated %}
-                            <a href="/" class="feed-tab {% if active_tab == 'following' %}active{% endif %}">Para Você / Seguindo</a>
+                            <a href="/" class="feed-tab {% if active_tab == 'following' %}active{% endif %}">{{ t('feed.tab_following') }}</a>
                         {% endif %}
-                        <a href="/explore" class="feed-tab {% if active_tab == 'explore' %}active{% endif %}">Explorar Público</a>
+                        <a href="/explore" class="feed-tab {% if active_tab == 'explore' %}active{% endif %}">{{ t('feed.tab_explore') }}</a>
                     </div>
 
                     {% if current_user.is_authenticated %}
                         <button type="button" class="btn btn-primary btn-xs btn-pill" data-open-modal="create-post-modal">
                             {{ icon('plus', 13) }}
-                            <span>Nova Partilha</span>
+                            <span>{{ t('feed.new_post') }}</span>
                         </button>
                     {% endif %}
                 </div>
 
                 <div class="filter-chips-row">
                     {% set type_filters = [
-                        ('', '', 'Todos'),
-                        ('kudos', 'heart', 'Kudos'),
-                        ('milestone', 'trophy', 'Conquistas'),
-                        ('snippet', 'code', 'Snippets'),
-                        ('discussion', 'message-square', 'Discussões'),
-                        ('release', 'rocket', 'Releases')
+                        ('', '', t('feed.filter_all')),
+                        ('kudos', 'heart', t('feed.filter_kudos')),
+                        ('milestone', 'trophy', t('feed.filter_milestone')),
+                        ('snippet', 'code', t('feed.filter_snippet')),
+                        ('discussion', 'message-square', t('feed.filter_discussion')),
+                        ('release', 'rocket', t('feed.filter_release'))
                     ] %}
                     {% for t_key, t_icon, t_label in type_filters %}
                         {% set qs_parts = [] %}
@@ -177,12 +175,12 @@
                 {% if active_tag or search_query %}
                     <div class="active-filter-banner">
                         <span>
-                            Filtrando por:
+                            {{ t('feed.filtering_by') }}
                             {% if active_tag %}<strong class="font-code">#{{ active_tag }}</strong>{% endif %}
                             {% if search_query %}<strong>"{{ search_query }}"</strong>{% endif %}
                         </span>
                         <a href="{{ base_feed_url }}" class="btn btn-xs btn-outline">
-                            <span>Limpar filtro</span>
+                            <span>{{ t('feed.clear_filter') }}</span>
                             {{ icon('x', 12) }}
                         </a>
                     </div>
@@ -190,7 +188,7 @@
             </section>
 
             {# Dev Posts Feed #}
-            <section id="posts-feed-list" class="posts-feed-list" aria-label="Publicações da Comunidade Dev">
+            <section id="posts-feed-list" class="posts-feed-list" aria-label="{{ t('profile.dev_posts') }}">
                 {% if posts %}
                     {% for post in posts %}
                         {% include 'components/post_card.html' %}
@@ -198,25 +196,25 @@
                 {% else %}
                     <div class="empty-state-card">
                         <div class="empty-state-icon">
-                            {{ icon('code', 26) }}
+                            {{ icon('code', 22) }}
                         </div>
-                        <h3>Nenhuma partilha encontrada aqui</h3>
+                        <h3>{{ t('feed.empty_title') }}</h3>
                         <p class="card-desc" style="margin-bottom:4px;">
                             {% if active_tab == 'following' %}
-                                Comece seguindo outros devs na barra lateral ou publique sua primeira conquista!
+                                {{ t('feed.empty_following') }}
                             {% else %}
-                                Seja a primeira pessoa a publicar um kudos, conquista ou snippet técnico.
+                                {{ t('feed.empty_explore') }}
                             {% endif %}
                         </p>
-                        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
                             {% if current_user.is_authenticated %}
                                 <button type="button" class="btn btn-primary btn-sm" data-open-modal="create-post-modal">
                                     {{ icon('plus', 14) }}
-                                    <span>Criar Partilha</span>
+                                    <span>{{ t('feed.create_post_btn') }}</span>
                                 </button>
                             {% endif %}
                             {% if active_tab == 'following' %}
-                                <a href="/explore" class="btn btn-outline btn-sm">Ver Explorar Público</a>
+                                <a href="/explore" class="btn btn-outline btn-sm">{{ t('feed.view_explore') }}</a>
                             {% endif %}
                         </div>
                     </div>
@@ -225,18 +223,18 @@
 
             {# Pagination #}
             {% if posts_pagination and posts_pagination.pages > 1 %}
-                <nav class="pagination-bar" aria-label="Paginação do Feed">
+                <nav class="pagination-bar" aria-label="Pagination">
                     {% if posts_pagination.has_prev %}
                         <a href="{{ base_feed_url }}?page={{ posts_pagination.page - 1 }}{% if active_post_type %}&type={{ active_post_type }}{% endif %}{% if active_tag %}&tag={{ active_tag | urlencode }}{% endif %}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}" class="btn btn-outline btn-sm">
-                            {{ icon('arrow-left', 14) }}
-                            <span>Anterior</span>
+                            {{ icon('arrow-left', 13) }}
+                            <span>{{ t('pagination.prev') }}</span>
                         </a>
                     {% endif %}
-                    <span class="pagination-info">Página {{ posts_pagination.page }} de {{ posts_pagination.pages }}</span>
+                    <span class="pagination-info">{{ t('pagination.info', page=posts_pagination.page, pages=posts_pagination.pages) }}</span>
                     {% if posts_pagination.has_next %}
                         <a href="{{ base_feed_url }}?page={{ posts_pagination.page + 1 }}{% if active_post_type %}&type={{ active_post_type }}{% endif %}{% if active_tag %}&tag={{ active_tag | urlencode }}{% endif %}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}" class="btn btn-outline btn-sm">
-                            <span>Próxima</span>
-                            {{ icon('arrow-right', 14) }}
+                            <span>{{ t('pagination.next') }}</span>
+                            {{ icon('arrow-right', 13) }}
                         </a>
                     {% endif %}
                 </nav>
@@ -244,12 +242,12 @@
         </div>
 
         {# Sticky Right Sidebar #}
-        <aside class="hub-sidebar" aria-label="Destaques da Rede">
+        <aside class="hub-sidebar" aria-label="{{ t('sidebar.devs_title') }}">
             {% if current_user.is_authenticated %}
                 <section class="sidebar-widget">
                     <h3 class="sidebar-widget-title">
-                        {{ icon('cake', 17) }}
-                        <span>Aniversariantes &amp; Marcos</span>
+                        {{ icon('cake', 15) }}
+                        <span>{{ t('sidebar.birthdays_title') }}</span>
                     </h3>
                     {% if upcoming_birthdays %}
                         <div class="sidebar-list">
@@ -268,27 +266,27 @@
                                     </a>
                                     <span class="birthday-badge">
                                         {% if dev.days_until == 0 %}
-                                            {{ icon('sparkles', 12) }}
-                                            <span>Hoje!</span>
+                                            {{ icon('sparkles', 11) }}
+                                            <span>{{ t('sidebar.today') }}</span>
                                         {% elif dev.days_until == 1 %}
-                                            <span>Amanhã</span>
+                                            <span>{{ t('sidebar.tomorrow') }}</span>
                                         {% else %}
-                                            <span>Em {{ dev.days_until }}d</span>
+                                            <span>{{ t('sidebar.in_days', days=dev.days_until) }}</span>
                                         {% endif %}
                                     </span>
                                 </div>
                             {% endfor %}
                         </div>
                     {% else %}
-                        <p class="form-help">Siga devs da comunidade ou adicione sua data de aniversário no seu perfil para celebrar juntos!</p>
+                        <p class="form-help">{{ t('sidebar.birthdays_empty') }}</p>
                     {% endif %}
                 </section>
             {% endif %}
 
             <section class="sidebar-widget">
                 <h3 class="sidebar-widget-title">
-                    <svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--pink-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
-                    <span>Tags em Alta</span>
+                    <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--pink-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+                    <span>{{ t('sidebar.trending_title') }}</span>
                 </h3>
                 {% if trending_tags %}
                     <div class="trending-tags-cloud">
@@ -300,14 +298,14 @@
                         {% endfor %}
                     </div>
                 {% else %}
-                    <p class="form-help">Use tags como <code class="font-code">python</code>, <code class="font-code">docker</code> ou <code class="font-code">carreira</code> nas suas partilhas.</p>
+                    <p class="form-help">{{ t('sidebar.trending_empty') }}</p>
                 {% endif %}
             </section>
 
             <section class="sidebar-widget">
                 <h3 class="sidebar-widget-title">
-                    {{ icon('user-plus', 17) }}
-                    <span>Devs para Seguir</span>
+                    {{ icon('user-plus', 15) }}
+                    <span>{{ t('sidebar.devs_title') }}</span>
                 </h3>
                 {% if suggested_devs %}
                     <div class="sidebar-list">
@@ -327,7 +325,7 @@
                                         {% if dev.tech_stack %}
                                             <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;">
                                                 {% for tech in dev.tech_stack[:2] %}
-                                                    <span class="tech-tag" style="padding:1px 6px;font-size:0.66rem;">{{ tech }}</span>
+                                                    <span class="tech-tag" style="padding:1px 6px;font-size:0.65rem;">{{ tech }}</span>
                                                 {% endfor %}
                                             </div>
                                         {% endif %}
@@ -342,27 +340,27 @@
                                         data-status="{{ rel }}"
                                     >
                                         {% if rel == 'following' %}
-                                            {{ icon('user-check', 13) }}
-                                            <span>Seguindo</span>
+                                            {{ icon('user-check', 12) }}
+                                            <span>{{ t('social.following') }}</span>
                                         {% elif rel == 'pending' %}
-                                            {{ icon('clock', 13) }}
-                                            <span>Solicitado</span>
+                                            {{ icon('clock', 12) }}
+                                            <span>{{ t('social.requested') }}</span>
                                         {% else %}
-                                            {{ icon('user-plus', 13) }}
-                                            <span>Seguir</span>
+                                            {{ icon('user-plus', 12) }}
+                                            <span>{{ t('social.follow') }}</span>
                                         {% endif %}
                                     </button>
                                 {% else %}
                                     <button type="button" class="btn-follow" data-open-modal="login-modal">
-                                        {{ icon('user-plus', 13) }}
-                                        <span>Seguir</span>
+                                        {{ icon('user-plus', 12) }}
+                                        <span>{{ t('social.follow') }}</span>
                                     </button>
                                 {% endif %}
                             </div>
                         {% endfor %}
                     </div>
                 {% else %}
-                    <p class="form-help">Você já está conectado com todos os devs sugeridos!</p>
+                    <p class="form-help">{{ t('sidebar.devs_empty') }}</p>
                 {% endif %}
             </section>
         </aside>

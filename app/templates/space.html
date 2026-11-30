@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% from 'components/icons.html' import icon, occasion_badge_content, visibility_badge_content %}
+{% from 'components/icons.html' import icon, occasion_badge_content, visibility_badge_content with context %}
 
-{% block title %}{{ space.title }} — Elos Celebração{% endblock %}
+{% block title %}{{ space.title }} — {{ t('meta.space_suffix') }}{% endblock %}
 
 {% block content %}
 {% set share_path = '/celebrations/' ~ space.slug ~ ('?invite=' ~ space.invite_token if (can_edit and space.visibility == 'private' and space.invite_token) else '') %}
@@ -10,15 +10,15 @@
     <div class="space-context-bar">
         <div class="space-context-left">
             <a href="/spaces" class="btn btn-xs btn-outline">
-                {{ icon('arrow-left', 13) }}
-                <span>Celebrações</span>
+                {{ icon('arrow-left', 12) }}
+                <span>{{ t('space.back_to_spaces') }}</span>
             </a>
             {% if space.owner %}
-                <a href="/@{{ space.owner.username }}" style="display:inline-flex;align-items:center;gap:8px;">
+                <a href="/@{{ space.owner.username }}" style="display:inline-flex;align-items:center;gap:6px;">
                     {% if space.owner.profile_image %}
-                        <img src="{{ space.owner.profile_image }}" alt="{{ space.owner.name }}" class="avatar-circle" style="width:28px;height:28px;">
+                        <img src="{{ space.owner.profile_image }}" alt="{{ space.owner.name }}" class="avatar-circle" style="width:26px;height:26px;">
                     {% else %}
-                        <span class="avatar-circle" style="width:28px;height:28px;font-size:0.72rem;">{{ space.owner.initials }}</span>
+                        <span class="avatar-circle" style="width:26px;height:26px;font-size:0.7rem;">{{ space.owner.initials }}</span>
                     {% endif %}
                     <span class="handle-link">@{{ space.owner.username }}</span>
                 </a>
@@ -39,13 +39,13 @@
 
         <div class="space-context-right">
             <button type="button" class="btn btn-xs btn-outline-pink btn-share-space" data-share-path="{{ share_path }}">
-                <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                <span>Compartilhar Link</span>
+                <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <span>{{ t('space.share_link') }}</span>
             </button>
             {% if can_edit %}
                 <button id="open-space-settings-btn" type="button" class="btn btn-xs btn-primary">
-                    <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                    <span>Configurar Espaço</span>
+                    <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>{{ t('space.settings') }}</span>
                 </button>
             {% endif %}
         </div>

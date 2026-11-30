@@ -56,6 +56,14 @@ def test_css_contains_responsive_and_touch_rules() -> None:
 
     expected_contracts = [
         "overflow-x: clip;",
+        "scroll-behavior: auto;",
+        "overscroll-behavior-x: contain;",
+        "touch-action: pan-x pan-y;",
+        "body.modal-open",
+        '[data-theme="dark"]',
+        ".header-utility-controls",
+        ".lang-dropdown-menu",
+        ".hero-explore-btn",
         ".ui-icon",
         ".profile-cover-banner",
         ".profile-avatar-overlap",
@@ -77,6 +85,57 @@ def test_css_contains_responsive_and_touch_rules() -> None:
     ]
     for marker in expected_contracts:
         assert marker in css, f"Regra responsiva ausente no CSS: {marker}"
+    assert "scroll-behavior: smooth;" not in css, (
+        "scroll-behavior: smooth global/CSS não deve travar o scroll nativo"
+    )
+
+
+def test_i18n_catalog_parity_and_locale_switching(client: FlaskClient) -> None:
+    """Catálogo i18n tem paridade completa entre PT/EN/ES e troca de idioma funciona via API/rota."""
+    from app.utils.i18n import SUPPORTED_LANGUAGES, TRANSLATIONS, normalize_language
+
+    base_keys = set(TRANSLATIONS["pt"].keys())
+    for lang in SUPPORTED_LANGUAGES:
+        assert set(TRANSLATIONS[lang].keys()) == base_keys, f"Chaves faltando em {lang}"
+
+    assert normalize_language("pt-BR") == "pt"
+    assert normalize_language("en_US") == "en"
+    assert normalize_language("es-ES") == "es"
+    assert normalize_language("fr") is None
+
+    # Default PT
+    r_pt = client.get("/")
+    assert r_pt.status_code == 200
+    html_pt = r_pt.get_data(as_text=True)
+    assert 'lang="pt-BR"' in html_pt
+    assert "Explorar Celebrações" in html_pt
+    assert 'id="theme-toggle-btn"' in html_pt
+    assert 'id="lang-switcher-btn"' in html_pt
+    assert 'id="elos-i18n-data"' in html_pt
+
+    # API rejeita idioma inválido
+    r_bad = client.post("/api/preferences/locale", json={"lang": "xx"})
+    assert r_bad.status_code == 400
+
+    # API troca para inglês e persiste na sessão/cookie
+    r_en_api = client.post("/api/preferences/locale", json={"lang": "en"})
+    assert r_en_api.status_code == 200
+    assert r_en_api.get_json()["lang"] == "en"
+
+    r_en = client.get("/")
+    html_en = r_en.get_data(as_text=True)
+    assert 'lang="en"' in html_en
+    assert "Explore Celebrations" in html_en
+
+    # Rota GET troca para espanhol e bloqueia open redirect
+    r_es_redir = client.get("/set-language/es?next=//evil.example.com")
+    assert r_es_redir.status_code == 302
+    assert r_es_redir.headers["Location"].endswith("/")
+
+    r_es = client.get("/")
+    html_es = r_es.get_data(as_text=True)
+    assert 'lang="es"' in html_es
+    assert "Explorar Celebraciones" in html_es
 
 
 def test_rendered_pages_use_svg_icons_without_emojis(

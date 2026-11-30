@@ -261,9 +261,29 @@ def create_app(config_object: str = "config", test_config: Optional[Dict[str, An
         except (TypeError, ValueError):
             return None
 
+    @app.before_request
+    def sync_request_language() -> None:
+        from flask import session as flask_session
+
+        from app.utils.i18n import normalize_language
+
+        explicit_lang = normalize_language(request.args.get("lang"))
+        if explicit_lang:
+            flask_session["lang"] = explicit_lang
+
     @app.context_processor
     def inject_global_template_context() -> Dict[str, Any]:
         from app.forms import CelebrationSpaceForm, DevPostForm, LoginForm, ProfileForm, RegisterForm
+        from app.utils.i18n import (
+            LANGUAGE_META,
+            SUPPORTED_LANGUAGES,
+            get_js_translations,
+            resolve_language,
+            translate,
+        )
+
+        active_lang = resolve_language()
+        lang_meta = LANGUAGE_META.get(active_lang, LANGUAGE_META["pt"])
 
         unread_count = 0
         pending_follow_requests = 0
@@ -294,6 +314,11 @@ def create_app(config_object: str = "config", test_config: Optional[Dict[str, An
         global_terminal_enabled = (term_setting.value == "true") if term_setting else True
 
         return {
+            "t": lambda key, **kwargs: translate(key, lang=active_lang, **kwargs),
+            "current_lang": active_lang,
+            "current_html_lang": lang_meta["html_lang"],
+            "supported_languages": [LANGUAGE_META[code] for code in SUPPORTED_LANGUAGES],
+            "js_i18n_translations": get_js_translations(active_lang),
             "login_form": LoginForm(),
             "register_form": RegisterForm(),
             "profile_form": profile_form or ProfileForm(),
