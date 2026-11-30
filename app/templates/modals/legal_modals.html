@@ -1,7 +1,8 @@
+{% from 'components/icons.html' import icon %}
 {# Modal: Termos de Uso #}
 <div id="terms-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card modal-card-lg">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
         <h2 class="modal-title">Termos de Uso — Elos</h2>
         <div class="modal-body-scroll legal-copy">
             <h4>1. Propósito da Plataforma</h4>
@@ -21,7 +22,7 @@
 {# Modal: Política de Privacidade #}
 <div id="privacy-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card modal-card-lg">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
         <h2 class="modal-title">Política de Privacidade</h2>
         <div class="modal-body-scroll legal-copy">
             <h4>1. Arquitetura 100% Self-Hosted</h4>
@@ -41,7 +42,7 @@
 {# Modal: Suporte #}
 <div id="support-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
         <h2 class="modal-title">Fale Conosco / Suporte</h2>
         <div class="modal-body-scroll legal-copy">
             <p>Precisa de ajuda com a sua conta, espaços de celebração ou administração da instância Elos?</p>
@@ -57,7 +58,7 @@
 {# Modal: FAQ #}
 <div id="faq-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card modal-card-lg">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
         <h2 class="modal-title">Perguntas Frequentes (FAQ)</h2>
         <div class="modal-body-scroll legal-copy">
             <h4>Como funciona a privacidade de um Espaço de Celebração?</h4>

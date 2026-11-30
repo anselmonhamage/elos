@@ -4,16 +4,17 @@
  */
 
 import { updateMuralCarouselCounter, updateWelcomeCarouselCounter } from './carousels.js';
+import { renderIcon } from './icons.js';
 import { closeModal } from './modals.js';
 import { triggerConfetti } from './sound.js';
 import { apiFetch, copyToClipboard, escapeHtml, resolveMediaUrl, safeUrl, showToast } from './utils.js';
 
 const WISH_REACTION_META = [
-    ['heart', '❤️', 'Carinho'],
-    ['party', '🎉', 'Festa'],
-    ['rocket', '🚀', 'Foguete'],
-    ['fire', '🔥', 'Brabo'],
-    ['code', '💻', 'Dev']
+    ['heart', 'heart', 'Carinho'],
+    ['party', 'party', 'Festa'],
+    ['rocket', 'rocket', 'Foguete'],
+    ['fire', 'fire', 'Brabo'],
+    ['code', 'code', 'Dev']
 ];
 
 function renderWishCardHtml(wish, canEdit, currentUserId) {
@@ -25,15 +26,15 @@ function renderWishCardHtml(wish, canEdit, currentUserId) {
         ? `<a href="/@${encodeURIComponent(wish.author_username)}" class="handle-link">@${escapeHtml(wish.author_username)}</a>`
         : '';
 
-    const pinBadgeHtml = wish.is_pinned ? `<span class="wish-pin-badge">📌 Fixado</span>` : '';
+    const pinBadgeHtml = wish.is_pinned ? `<span class="wish-pin-badge">${renderIcon('pin', 12)} Fixado</span>` : '';
 
     const pinBtnHtml = canEdit
-        ? `<button type="button" class="btn btn-xs btn-outline btn-pin-wish" data-wish-id="${Number(wish.id)}">${wish.is_pinned ? 'Desafixar' : '📌 Fixar'}</button>`
+        ? `<button type="button" class="btn btn-xs btn-outline btn-pin-wish" data-wish-id="${Number(wish.id)}">${renderIcon(wish.is_pinned ? 'pin-off' : 'pin', 12)} ${wish.is_pinned ? 'Desafixar' : 'Fixar'}</button>`
         : '';
 
     const canDelete = canEdit || (currentUserId && Number(wish.user_id) === Number(currentUserId));
     const deleteBtnHtml = canDelete
-        ? `<button type="button" class="btn btn-xs btn-danger-outline btn-delete-wish" data-wish-id="${Number(wish.id)}">Apagar</button>`
+        ? `<button type="button" class="btn btn-xs btn-danger-outline btn-delete-wish" data-wish-id="${Number(wish.id)}">${renderIcon('trash', 12)} Apagar</button>`
         : '';
 
     const codeHtml = wish.code_snippet
@@ -41,19 +42,19 @@ function renderWishCardHtml(wish, canEdit, currentUserId) {
             <div class="code-snippet-block">
                 <div class="code-snippet-header">
                     <span class="code-lang-pill">snippet</span>
-                    <button type="button" class="btn-copy-code">Copiar Código</button>
+                    <button type="button" class="btn-copy-code">${renderIcon('copy', 12)} Copiar Código</button>
                 </div>
                 <pre class="code-snippet-pre"><code>${escapeHtml(wish.code_snippet)}</code></pre>
             </div>`
         : '';
 
     const counts = wish.reaction_counts || {};
-    const reactionsHtml = WISH_REACTION_META.map(([key, emoji, label]) => {
+    const reactionsHtml = WISH_REACTION_META.map(([key, iconName, label]) => {
         const activeClass = wish.my_reaction === key ? 'active' : '';
         const count = Number(counts[key] || 0);
         return `
             <button type="button" class="reaction-pill btn-wish-react ${activeClass}" data-wish-id="${Number(wish.id)}" data-reaction="${key}" title="${label}">
-                <span>${emoji}</span>
+                ${renderIcon(iconName, 14)}
                 <span class="reaction-count">${count}</span>
             </button>`;
     }).join('');

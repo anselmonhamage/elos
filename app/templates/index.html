@@ -1,20 +1,9 @@
 {% extends "base.html" %}
+{% from 'components/icons.html' import icon, occasion_badge_content, visibility_badge_content %}
 
 {% block title %}Elos — {{ 'Explorar Comunidade Dev' if active_tab == 'explore' else 'Feed & Celebrações Dev' }}{% endblock %}
 
 {% block content %}
-{% set occasion_labels = {
-    'birthday': '🎂 Aniversário Dev',
-    'promotion': '🚀 Promoção',
-    'launch': '✨ Lançamento',
-    'milestone': '🏆 Conquista',
-    'tribute': '💖 Homenagem'
-} %}
-{% set visibility_labels = {
-    'public': 'Público',
-    'followers': 'Seguidores',
-    'private': 'Privado'
-} %}
 {% set base_feed_url = '/explore' if active_tab == 'explore' else '/' %}
 
 <div class="page-container">
@@ -23,7 +12,7 @@
         <section class="hub-hero-banner">
             <div>
                 <span class="hub-hero-kicker">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    {{ icon('code', 13) }}
                     <span>self-hosted &middot; dev community</span>
                 </span>
                 <h1 class="hub-hero-title">
@@ -35,21 +24,26 @@
                 <div class="hub-hero-actions">
                     {% if current_user.is_authenticated %}
                         <button type="button" class="btn btn-primary" data-open-modal="create-space-modal">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            {{ icon('plus', 16) }}
                             <span>Nova Celebração</span>
                         </button>
                         <button type="button" class="btn btn-outline-pink" data-open-modal="create-post-modal">
-                            <span>+ Nova Partilha Dev</span>
+                            {{ icon('code', 15) }}
+                            <span>Nova Partilha Dev</span>
                         </button>
                     {% else %}
                         <button type="button" class="btn btn-primary" data-open-modal="register-modal">
+                            {{ icon('user-plus', 16) }}
                             <span>Criar Conta Dev</span>
                         </button>
                         <button type="button" class="btn btn-outline-pink" data-open-modal="login-modal">
                             <span>Entrar</span>
                         </button>
                     {% endif %}
-                    <a href="/spaces" class="btn btn-outline">Explorar Celebrações</a>
+                    <a href="/spaces" class="btn btn-outline">
+                        {{ icon('gift', 15) }}
+                        <span>Explorar Celebrações</span>
+                    </a>
                 </div>
             </div>
 
@@ -60,7 +54,7 @@
                     <div class="hero-spotlight-top">
                         <span class="hero-spotlight-tag">DESTAQUE DA COMUNIDADE</span>
                         <span class="pill-badge pill-occasion-{{ featured_space.occasion_type or 'tribute' }}">
-                            {{ occasion_labels.get(featured_space.occasion_type, 'Celebração') }}
+                            {{ occasion_badge_content(featured_space.occasion_type) }}
                         </span>
                     </div>
                     <h2 class="hero-spotlight-title">{{ featured_space.title }}</h2>
@@ -72,7 +66,10 @@
                             {% endif %}
                             &middot; {{ fs_wishes_count }} recados
                         </span>
-                        <a href="/celebrations/{{ featured_space.slug }}" class="btn btn-primary btn-xs btn-pill">Abrir Celebração &rarr;</a>
+                        <a href="/celebrations/{{ featured_space.slug }}" class="btn btn-primary btn-xs btn-pill">
+                            <span>Abrir Celebração</span>
+                            {{ icon('arrow-right', 13) }}
+                        </a>
                     </div>
                 </div>
             {% endif %}
@@ -93,8 +90,9 @@
                     <button type="button" class="quick-composer-trigger" data-open-modal="create-post-modal">
                         O que você construiu, celebrou ou descobriu hoje, {{ current_user.name.split()[0] }}?
                     </button>
-                    <button type="button" class="btn btn-outline-pink btn-sm btn-pill" data-open-modal="create-space-modal" title="Criar novo espaço de celebração">
-                        🎉 Celebração
+                    <button type="button" class="btn btn-outline-pink btn-sm btn-pill quick-composer-space-btn" data-open-modal="create-space-modal" title="Criar novo espaço de celebração">
+                        {{ icon('gift', 15) }}
+                        <span>Celebração</span>
                     </button>
                 </div>
             {% endif %}
@@ -104,20 +102,23 @@
                 <section aria-label="Espaços de Celebração em Destaque">
                     <div class="section-header-row">
                         <h2 class="section-heading">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--pink-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                            {{ icon('gift', 18) }}
                             <span>Espaços de Celebração</span>
                         </h2>
-                        <a href="/spaces" class="section-link">Ver todos &rarr;</a>
+                        <a href="/spaces" class="section-link">
+                            <span>Ver todos</span>
+                            {{ icon('arrow-right', 14) }}
+                        </a>
                     </div>
                     <div class="spaces-strip">
                         {% for sp in visible_spaces %}
                             <a href="/celebrations/{{ sp.slug }}" class="space-mini-card">
                                 <div class="badges-row">
                                     <span class="pill-badge pill-occasion-{{ sp.occasion_type or 'tribute' }}">
-                                        {{ occasion_labels.get(sp.occasion_type, 'Celebração') }}
+                                        {{ occasion_badge_content(sp.occasion_type) }}
                                     </span>
                                     <span class="pill-badge pill-vis-{{ sp.visibility or 'public' }}">
-                                        {{ visibility_labels.get(sp.visibility, 'Público') }}
+                                        {{ visibility_badge_content(sp.visibility) }}
                                     </span>
                                 </div>
                                 <h3 class="space-mini-title">{{ sp.title }}</h3>
@@ -145,26 +146,30 @@
                     </div>
 
                     {% if current_user.is_authenticated %}
-                        <button type="button" class="btn btn-primary btn-xs btn-pill" data-open-modal="create-post-modal">+ Nova Partilha</button>
+                        <button type="button" class="btn btn-primary btn-xs btn-pill" data-open-modal="create-post-modal">
+                            {{ icon('plus', 13) }}
+                            <span>Nova Partilha</span>
+                        </button>
                     {% endif %}
                 </div>
 
                 <div class="filter-chips-row">
                     {% set type_filters = [
-                        ('', 'Todos'),
-                        ('kudos', '💖 Kudos'),
-                        ('milestone', '🏆 Conquistas'),
-                        ('snippet', '💻 Snippets'),
-                        ('discussion', '💬 Discussões'),
-                        ('release', '🚀 Releases')
+                        ('', '', 'Todos'),
+                        ('kudos', 'heart', 'Kudos'),
+                        ('milestone', 'trophy', 'Conquistas'),
+                        ('snippet', 'code', 'Snippets'),
+                        ('discussion', 'message-square', 'Discussões'),
+                        ('release', 'rocket', 'Releases')
                     ] %}
-                    {% for t_key, t_label in type_filters %}
+                    {% for t_key, t_icon, t_label in type_filters %}
                         {% set qs_parts = [] %}
                         {% if t_key %}{% set _ = qs_parts.append('type=' ~ t_key) %}{% endif %}
                         {% if active_tag %}{% set _ = qs_parts.append('tag=' ~ (active_tag | urlencode)) %}{% endif %}
                         {% if search_query %}{% set _ = qs_parts.append('q=' ~ (search_query | urlencode)) %}{% endif %}
                         <a href="{{ base_feed_url }}{% if qs_parts %}?{{ qs_parts | join('&') }}{% endif %}" class="filter-chip {% if (active_post_type or '') == t_key %}active{% endif %}">
-                            {{ t_label }}
+                            {% if t_icon %}{{ icon(t_icon, 13) }}{% endif %}
+                            <span>{{ t_label }}</span>
                         </a>
                     {% endfor %}
                 </div>
@@ -176,7 +181,10 @@
                             {% if active_tag %}<strong class="font-code">#{{ active_tag }}</strong>{% endif %}
                             {% if search_query %}<strong>"{{ search_query }}"</strong>{% endif %}
                         </span>
-                        <a href="{{ base_feed_url }}" class="btn btn-xs btn-outline">Limpar filtro &times;</a>
+                        <a href="{{ base_feed_url }}" class="btn btn-xs btn-outline">
+                            <span>Limpar filtro</span>
+                            {{ icon('x', 12) }}
+                        </a>
                     </div>
                 {% endif %}
             </section>
@@ -190,7 +198,7 @@
                 {% else %}
                     <div class="empty-state-card">
                         <div class="empty-state-icon">
-                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                            {{ icon('code', 26) }}
                         </div>
                         <h3>Nenhuma partilha encontrada aqui</h3>
                         <p class="card-desc" style="margin-bottom:4px;">
@@ -202,7 +210,10 @@
                         </p>
                         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
                             {% if current_user.is_authenticated %}
-                                <button type="button" class="btn btn-primary btn-sm" data-open-modal="create-post-modal">+ Criar Partilha</button>
+                                <button type="button" class="btn btn-primary btn-sm" data-open-modal="create-post-modal">
+                                    {{ icon('plus', 14) }}
+                                    <span>Criar Partilha</span>
+                                </button>
                             {% endif %}
                             {% if active_tab == 'following' %}
                                 <a href="/explore" class="btn btn-outline btn-sm">Ver Explorar Público</a>
@@ -216,11 +227,17 @@
             {% if posts_pagination and posts_pagination.pages > 1 %}
                 <nav class="pagination-bar" aria-label="Paginação do Feed">
                     {% if posts_pagination.has_prev %}
-                        <a href="{{ base_feed_url }}?page={{ posts_pagination.page - 1 }}{% if active_post_type %}&type={{ active_post_type }}{% endif %}{% if active_tag %}&tag={{ active_tag | urlencode }}{% endif %}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}" class="btn btn-outline btn-sm">&larr; Anterior</a>
+                        <a href="{{ base_feed_url }}?page={{ posts_pagination.page - 1 }}{% if active_post_type %}&type={{ active_post_type }}{% endif %}{% if active_tag %}&tag={{ active_tag | urlencode }}{% endif %}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}" class="btn btn-outline btn-sm">
+                            {{ icon('arrow-left', 14) }}
+                            <span>Anterior</span>
+                        </a>
                     {% endif %}
                     <span class="pagination-info">Página {{ posts_pagination.page }} de {{ posts_pagination.pages }}</span>
                     {% if posts_pagination.has_next %}
-                        <a href="{{ base_feed_url }}?page={{ posts_pagination.page + 1 }}{% if active_post_type %}&type={{ active_post_type }}{% endif %}{% if active_tag %}&tag={{ active_tag | urlencode }}{% endif %}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}" class="btn btn-outline btn-sm">Próxima &rarr;</a>
+                        <a href="{{ base_feed_url }}?page={{ posts_pagination.page + 1 }}{% if active_post_type %}&type={{ active_post_type }}{% endif %}{% if active_tag %}&tag={{ active_tag | urlencode }}{% endif %}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}" class="btn btn-outline btn-sm">
+                            <span>Próxima</span>
+                            {{ icon('arrow-right', 14) }}
+                        </a>
                     {% endif %}
                 </nav>
             {% endif %}
@@ -231,7 +248,7 @@
             {% if current_user.is_authenticated %}
                 <section class="sidebar-widget">
                     <h3 class="sidebar-widget-title">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--pink-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg>
+                        {{ icon('cake', 17) }}
                         <span>Aniversariantes &amp; Marcos</span>
                     </h3>
                     {% if upcoming_birthdays %}
@@ -250,7 +267,14 @@
                                         </div>
                                     </a>
                                     <span class="birthday-badge">
-                                        {% if dev.days_until == 0 %}Hoje! 🎉{% elif dev.days_until == 1 %}Amanhã{% else %}Em {{ dev.days_until }}d{% endif %}
+                                        {% if dev.days_until == 0 %}
+                                            {{ icon('sparkles', 12) }}
+                                            <span>Hoje!</span>
+                                        {% elif dev.days_until == 1 %}
+                                            <span>Amanhã</span>
+                                        {% else %}
+                                            <span>Em {{ dev.days_until }}d</span>
+                                        {% endif %}
                                     </span>
                                 </div>
                             {% endfor %}
@@ -263,7 +287,7 @@
 
             <section class="sidebar-widget">
                 <h3 class="sidebar-widget-title">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--pink-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
+                    <svg class="ui-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--pink-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>
                     <span>Tags em Alta</span>
                 </h3>
                 {% if trending_tags %}
@@ -282,7 +306,7 @@
 
             <section class="sidebar-widget">
                 <h3 class="sidebar-widget-title">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--pink-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+                    {{ icon('user-plus', 17) }}
                     <span>Devs para Seguir</span>
                 </h3>
                 {% if suggested_devs %}
@@ -317,10 +341,22 @@
                                         data-username="{{ dev.username }}"
                                         data-status="{{ rel }}"
                                     >
-                                        {% if rel == 'following' %}Seguindo{% elif rel == 'pending' %}Solicitado{% else %}Seguir{% endif %}
+                                        {% if rel == 'following' %}
+                                            {{ icon('user-check', 13) }}
+                                            <span>Seguindo</span>
+                                        {% elif rel == 'pending' %}
+                                            {{ icon('clock', 13) }}
+                                            <span>Solicitado</span>
+                                        {% else %}
+                                            {{ icon('user-plus', 13) }}
+                                            <span>Seguir</span>
+                                        {% endif %}
                                     </button>
                                 {% else %}
-                                    <button type="button" class="btn-follow" data-open-modal="login-modal">Seguir</button>
+                                    <button type="button" class="btn-follow" data-open-modal="login-modal">
+                                        {{ icon('user-plus', 13) }}
+                                        <span>Seguir</span>
+                                    </button>
                                 {% endif %}
                             </div>
                         {% endfor %}

@@ -1,14 +1,15 @@
+{% from 'components/icons.html' import icon %}
 {% set wish_reactions = [
-    ('heart', '❤️', 'Carinho'),
-    ('party', '🎉', 'Festa'),
-    ('rocket', '🚀', 'Foguete'),
-    ('fire', '🔥', 'Brabo'),
-    ('code', '💻', 'Dev')
+    ('heart', 'Carinho'),
+    ('party', 'Festa'),
+    ('rocket', 'Foguete'),
+    ('fire', 'Incrível'),
+    ('code', 'Dev')
 ] %}
 <section class="section-block step-card {% if (active_step or 1) == 4 %}active{% endif %}" data-step="4">
     <article class="mockup-card">
         <h2 class="card-title icon-header">
-            <svg class="header-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            {{ icon('message-square', 24, 'header-icon') }}
             <span>Mural de Felicitações</span>
         </h2>
         <p class="card-desc">Deixe um recado memorável, código carinhoso ou reação para eternizar esta celebração.</p>
@@ -38,17 +39,17 @@
                     </div>
                     <div>
                         <button type="button" id="toggle-wish-snippet-btn" class="btn btn-xs btn-outline">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                            <span>+ Adicionar Snippet Dev Opcional</span>
+                            {{ icon('code', 13) }}
+                            <span>Adicionar Snippet Dev Opcional</span>
                         </button>
                     </div>
                     <div id="wish-snippet-group" class="form-group hidden">
                         <label for="wish-code-snippet">Snippet Dev (Opcional)</label>
-                        <textarea id="wish-code-snippet" name="code_snippet" class="form-control form-control-code" rows="3" maxlength="1000" placeholder="console.log('Parabéns pelo marco! 🎉');"></textarea>
+                        <textarea id="wish-code-snippet" name="code_snippet" class="form-control form-control-code" rows="3" maxlength="1000" placeholder="console.log('Parabens pelo marco!');"></textarea>
                     </div>
                     <div>
                         <button type="submit" class="btn btn-primary">
-                            <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                            <svg class="btn-icon ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                             <span>Publicar no Mural</span>
                         </button>
                     </div>
@@ -57,7 +58,7 @@
         {% else %}
             <div class="info-alert-banner">
                 <div class="info-alert-left">
-                    <svg class="alert-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    {{ icon('info', 20, 'alert-icon') }}
                     <span>{{ wish_restriction_reason or 'Faça login para deixar sua felicitação neste mural.' }}</span>
                 </div>
                 {% if not current_user.is_authenticated %}
@@ -70,7 +71,7 @@
 
         <div class="mural-scroll-container" id="mural-scroll-container">
             <div class="insta-counter-badge {% if wishes|length == 0 %}hidden{% endif %}" id="mural-counter-badge">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                {{ icon('message-square', 13) }}
                 <span id="mural-curr-idx">{{ 1 if wishes|length > 0 else 0 }}</span>/<span id="mural-total-idx">{{ wishes|length }}</span>
             </div>
 
@@ -91,7 +92,10 @@
                                             <a href="/@{{ wish.author_username }}" class="handle-link">@{{ wish.author_username }}</a>
                                         {% endif %}
                                         {% if wish.is_pinned %}
-                                            <span class="wish-pin-badge">📌 Fixado</span>
+                                            <span class="wish-pin-badge">
+                                                {{ icon('pin', 11) }}
+                                                <span>Fixado</span>
+                                            </span>
                                         {% endif %}
                                     </div>
                                     <div class="wish-role">{{ wish.role or 'Comunidade Dev' }} &middot; <span class="wish-time">{{ wish.timestamp }}</span></div>
@@ -101,12 +105,14 @@
                             <div class="table-actions-group">
                                 {% if can_edit %}
                                     <button type="button" class="btn btn-xs btn-outline btn-pin-wish" data-wish-id="{{ wish.id }}" title="{{ 'Desafixar' if wish.is_pinned else 'Fixar no topo' }}">
-                                        {{ 'Desafixar' if wish.is_pinned else '📌 Fixar' }}
+                                        {{ icon('pin-off' if wish.is_pinned else 'pin', 12) }}
+                                        <span>{{ 'Desafixar' if wish.is_pinned else 'Fixar' }}</span>
                                     </button>
                                 {% endif %}
                                 {% if can_edit or (current_user.is_authenticated and wish.user_id == current_user.id) %}
                                     <button type="button" class="btn btn-xs btn-danger-outline btn-delete-wish" data-wish-id="{{ wish.id }}" title="Remover felicitação">
-                                        Apagar
+                                        {{ icon('trash', 12) }}
+                                        <span>Apagar</span>
                                     </button>
                                 {% endif %}
                             </div>
@@ -118,7 +124,10 @@
                             <div class="code-snippet-block">
                                 <div class="code-snippet-header">
                                     <span class="code-lang-pill">snippet</span>
-                                    <button type="button" class="btn-copy-code">Copiar Código</button>
+                                    <button type="button" class="btn-copy-code">
+                                        {{ icon('copy', 12) }}
+                                        <span>Copiar Código</span>
+                                    </button>
                                 </div>
                                 <pre class="code-snippet-pre"><code>{{ wish.code_snippet }}</code></pre>
                             </div>
@@ -126,7 +135,7 @@
 
                         <div class="wish-footer-bar">
                             <div class="reactions-bar" data-wish-reactions="{{ wish.id }}">
-                                {% for r_key, r_emoji, r_label in wish_reactions %}
+                                {% for r_key, r_label in wish_reactions %}
                                     {% set r_count = (wish.reaction_counts or {}).get(r_key, 0) %}
                                     <button
                                         type="button"
@@ -134,15 +143,16 @@
                                         data-wish-id="{{ wish.id }}"
                                         data-reaction="{{ r_key }}"
                                         title="{{ r_label }}"
+                                        aria-label="{{ r_label }}"
                                     >
-                                        <span>{{ r_emoji }}</span>
+                                        {{ icon(r_key, 15, 'reaction-svg', filled=(r_key == 'heart' and wish.my_reaction == 'heart')) }}
                                         <span class="reaction-count">{{ r_count }}</span>
                                     </button>
                                 {% endfor %}
                             </div>
 
                             <button type="button" class="post-util-btn btn-toggle-wish-replies" data-wish-id="{{ wish.id }}">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                                <svg class="ui-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
                                 <span>Respostas (<span id="wish-replies-count-{{ wish.id }}">{{ wish.replies_count or 0 }}</span>)</span>
                             </button>
                         </div>
@@ -174,15 +184,15 @@
             </div>
 
             <button type="button" class="insta-arrow-btn prev-arrow {% if wishes|length <= 1 %}hidden{% endif %}" id="mural-prev-arrow" title="Felicitação Anterior" aria-label="Felicitação Anterior">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
             </button>
             <button type="button" class="insta-arrow-btn next-arrow {% if wishes|length <= 1 %}hidden{% endif %}" id="mural-next-arrow" title="Próxima Felicitação" aria-label="Próxima Felicitação">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
 
             <div id="mural-empty-state" class="empty-state-card {% if wishes|length > 0 %}hidden{% endif %}" style="margin-top: 12px;">
                 <div class="empty-state-icon">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    {{ icon('message-square', 26) }}
                 </div>
                 <h3>Ainda não há felicitações por aqui</h3>
                 <p class="card-desc" style="margin-bottom:0;">Seja a primeira pessoa a deixar uma mensagem especial neste mural!</p>
@@ -191,7 +201,7 @@
 
         <div class="step-nav-footer">
             <button type="button" class="btn btn-outline btn-prev-step">
-                <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                <svg class="btn-icon ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
                 <span>Voltar</span>
             </button>
         </div>

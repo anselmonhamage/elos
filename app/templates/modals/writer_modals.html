@@ -1,10 +1,11 @@
+{% from 'components/icons.html' import icon %}
 {% set images = space.get_images_list() if space.get_images_list is defined else (space.images or []) %}
 {% set invite_path = '/celebrations/' ~ space.slug ~ '?invite=' ~ (space.invite_token or '') %}
 
 {# Modal 1: Editar Boas-vindas & Galeria #}
 <div id="edit-welcome-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card modal-card-lg">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
         <h2 class="modal-title">Editar Boas-vindas &amp; Galeria</h2>
         <p class="modal-subtitle">Atualize o texto inicial e gerencie as imagens do carrossel deste espaço.</p>
 
@@ -75,7 +76,7 @@
 {# Overlay de Zoom de Imagem #}
 <div id="image-preview-overlay" class="image-preview-overlay hidden" aria-hidden="true">
     <div class="image-preview-box">
-        <button type="button" id="close-image-preview" class="modal-close-btn" style="top:-14px;right:-14px;" aria-label="Fechar pré-visualização">&times;</button>
+        <button type="button" id="close-image-preview" class="modal-close-btn" style="top:-14px;right:-14px;" aria-label="Fechar pré-visualização">{{ icon('x', 16) }}</button>
         <img id="image-preview-img" src="" alt="Pré-visualização ampliada">
     </div>
 </div>
@@ -83,7 +84,7 @@
 {# Modal 2: Editar Mensagem Especial #}
 <div id="edit-special-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card modal-card-lg">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
         <h2 class="modal-title">Editar Mensagem Especial</h2>
         <p class="modal-subtitle">Personalize a homenagem poética exibida no Passo 2 (separe parágrafos com uma linha em branco).</p>
 
@@ -109,7 +110,7 @@
 {# Modal 3: Configurações do Espaço & Link de Convite #}
 <div id="space-settings-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card modal-card-lg">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
         <h2 class="modal-title">Configurar Espaço de Celebração</h2>
         <p class="modal-subtitle">Controle privacidade, permissões do mural, link secreto de convite e terminal interativo.</p>
 
@@ -130,11 +131,11 @@
                     <div class="form-group">
                         <label for="ss-occasion">Ocasião</label>
                         <select id="ss-occasion" name="occasion_type" class="form-control">
-                            <option value="birthday" {% if space.occasion_type == 'birthday' %}selected{% endif %}>🎂 Aniversário Dev</option>
-                            <option value="promotion" {% if space.occasion_type == 'promotion' %}selected{% endif %}>🚀 Promoção / Novo Cargo</option>
-                            <option value="launch" {% if space.occasion_type == 'launch' %}selected{% endif %}>✨ Lançamento / Deploy</option>
-                            <option value="milestone" {% if space.occasion_type == 'milestone' %}selected{% endif %}>🏆 Conquista / Certificação</option>
-                            <option value="tribute" {% if space.occasion_type == 'tribute' %}selected{% endif %}>💖 Homenagem de Equipa</option>
+                            <option value="birthday" {% if space.occasion_type == 'birthday' %}selected{% endif %}>Aniversário Dev</option>
+                            <option value="promotion" {% if space.occasion_type == 'promotion' %}selected{% endif %}>Promoção / Novo Cargo</option>
+                            <option value="launch" {% if space.occasion_type == 'launch' %}selected{% endif %}>Lançamento / Deploy</option>
+                            <option value="milestone" {% if space.occasion_type == 'milestone' %}selected{% endif %}>Conquista / Certificação</option>
+                            <option value="tribute" {% if space.occasion_type == 'tribute' %}selected{% endif %}>Homenagem de Equipa</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -189,7 +190,7 @@
 {# Modal 4: Gerenciador de Comandos do Terminal do Espaço #}
 <div id="space-terminal-cmds-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card modal-card-lg">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
         <h2 class="modal-title">Comandos do Terminal Dev</h2>
         <p class="modal-subtitle">Adicione ou personalize comandos exclusivos para o terminal deste espaço de celebração.</p>
 

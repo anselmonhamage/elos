@@ -2,6 +2,7 @@
  * Header responsivo, menu "+ Criar" e Pesquisa Global com autocomplete (debounce 250ms).
  */
 
+import { renderIcon } from './icons.js';
 import { apiFetch, escapeHtml, safeUrl } from './utils.js';
 
 export function initHeader() {
@@ -10,9 +11,31 @@ export function initHeader() {
     const navExpandable = document.getElementById('header-nav-expandable');
 
     if (toggleBtn && navExpandable) {
+        const syncToggleIcons = (isOpen) => {
+            toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            const openIcon = toggleBtn.querySelector('.icon-open');
+            const closeIcon = toggleBtn.querySelector('.icon-close');
+            if (openIcon) openIcon.classList.toggle('hidden', isOpen);
+            if (closeIcon) closeIcon.classList.toggle('hidden', !isOpen);
+        };
+
         toggleBtn.addEventListener('click', () => {
             const isOpen = navExpandable.classList.toggle('open');
-            toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            syncToggleIcons(isOpen);
+        });
+
+        document.addEventListener('click', (e) => {
+            if (navExpandable.classList.contains('open') && !toggleBtn.contains(e.target) && !navExpandable.contains(e.target)) {
+                navExpandable.classList.remove('open');
+                syncToggleIcons(false);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && navExpandable.classList.contains('open')) {
+                navExpandable.classList.remove('open');
+                syncToggleIcons(false);
+            }
         });
     }
 
@@ -77,7 +100,7 @@ export function initHeader() {
                 spaces.slice(0, 4).forEach((sp) => {
                     html += `
                         <a href="/celebrations/${encodeURIComponent(sp.slug)}" class="search-result-item">
-                            <span class="avatar-circle" style="width:28px;height:28px;font-size:0.76rem;">🎉</span>
+                            <span class="avatar-circle search-result-icon">${renderIcon('gift', 14)}</span>
                             <div>
                                 <div class="search-result-title">${escapeHtml(sp.title)}</div>
                                 <div class="search-result-sub">@${escapeHtml(sp.owner_username || '')} · ${Number(sp.wishes_count || 0)} recados</div>
@@ -92,7 +115,7 @@ export function initHeader() {
                     const targetUrl = `/explore?q=${encodeURIComponent(p.title || query)}`;
                     html += `
                         <a href="${targetUrl}" class="search-result-item">
-                            <span class="avatar-circle" style="width:28px;height:28px;font-size:0.74rem;">💻</span>
+                            <span class="avatar-circle search-result-icon">${renderIcon('code', 14)}</span>
                             <div>
                                 <div class="search-result-title">${escapeHtml(p.title)}</div>
                                 <div class="search-result-sub">por @${escapeHtml(p.author_username || '')}</div>

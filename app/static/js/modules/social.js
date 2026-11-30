@@ -5,6 +5,7 @@
  * - Aceitar / Recusar pedidos de seguimento (/api/social/requests/<id>/accept|reject)
  */
 
+import { renderIcon } from './icons.js';
 import { openModalById } from './modals.js';
 import { apiFetch, escapeHtml, safeUrl, showToast } from './utils.js';
 
@@ -21,13 +22,13 @@ function applyFollowButtonState(btn, status) {
 
     if (normalized === 'following') {
         btn.classList.add('btn-following');
-        btn.textContent = 'Seguindo';
+        btn.innerHTML = `${renderIcon('user-check', 14)}<span>Seguindo</span>`;
     } else if (normalized === 'pending') {
         btn.classList.add('btn-pending');
-        btn.textContent = 'Solicitado';
+        btn.innerHTML = `${renderIcon('clock', 14)}<span>Solicitado</span>`;
     } else {
         btn.classList.add('btn-follow');
-        btn.textContent = 'Seguir';
+        btn.innerHTML = `${renderIcon('user-plus', 14)}<span>Seguir</span>`;
     }
 }
 
@@ -160,7 +161,8 @@ export function initSocial() {
                         const st = normalizeStatus(u.relationship_status || 'none');
                         const cls = st === 'following' ? 'btn-following' : st === 'pending' ? 'btn-pending' : 'btn-follow';
                         const lbl = st === 'following' ? 'Seguindo' : st === 'pending' ? 'Solicitado' : 'Seguir';
-                        actionHtml = `<button type="button" class="btn-follow-toggle ${cls}" data-username="${escapeHtml(u.username)}" data-status="${st}">${lbl}</button>`;
+                        const iconName = st === 'following' ? 'user-check' : st === 'pending' ? 'clock' : 'user-plus';
+                        actionHtml = `<button type="button" class="btn-follow-toggle ${cls}" data-username="${escapeHtml(u.username)}" data-status="${st}">${renderIcon(iconName, 13)}<span>${lbl}</span></button>`;
                     }
 
                     return `

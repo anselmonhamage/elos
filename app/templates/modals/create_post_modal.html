@@ -1,6 +1,7 @@
+{% from 'components/icons.html' import icon %}
 <div id="create-post-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card modal-card-lg">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
         <h2 class="modal-title">Nova Partilha Dev</h2>
         <p class="modal-subtitle">Compartilhe kudos, conquistas, snippets de código, discussões técnicas ou novos releases.</p>
 
@@ -11,11 +12,26 @@
                     <label>Tipo de Partilha</label>
                     <input type="hidden" id="cp-post-type" name="post_type" value="milestone">
                     <div class="post-type-selector" id="cp-post-type-pills">
-                        <button type="button" class="post-type-option" data-post-type="kudos">💖 Kudos</button>
-                        <button type="button" class="post-type-option active" data-post-type="milestone">🏆 Conquista</button>
-                        <button type="button" class="post-type-option" data-post-type="snippet">💻 Snippet</button>
-                        <button type="button" class="post-type-option" data-post-type="discussion">💬 Discussão</button>
-                        <button type="button" class="post-type-option" data-post-type="release">🚀 Release</button>
+                        <button type="button" class="post-type-option" data-post-type="kudos">
+                            {{ icon('heart', 14) }}
+                            <span>Kudos</span>
+                        </button>
+                        <button type="button" class="post-type-option active" data-post-type="milestone">
+                            {{ icon('trophy', 14) }}
+                            <span>Conquista</span>
+                        </button>
+                        <button type="button" class="post-type-option" data-post-type="snippet">
+                            {{ icon('code', 14) }}
+                            <span>Snippet</span>
+                        </button>
+                        <button type="button" class="post-type-option" data-post-type="discussion">
+                            {{ icon('message-square', 14) }}
+                            <span>Discussão</span>
+                        </button>
+                        <button type="button" class="post-type-option" data-post-type="release">
+                            {{ icon('rocket', 14) }}
+                            <span>Release</span>
+                        </button>
                     </div>
                 </div>
 
@@ -31,8 +47,8 @@
 
                 <div>
                     <button type="button" id="toggle-post-code-btn" class="btn btn-xs btn-outline">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                        <span>+ Anexar Bloco de Código</span>
+                        {{ icon('code', 13) }}
+                        <span>Anexar Bloco de Código</span>
                     </button>
                 </div>
 

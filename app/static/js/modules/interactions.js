@@ -69,7 +69,7 @@ export function initInteractions() {
     if (hugBtn) {
         hugBtn.addEventListener('click', () => {
             triggerConfetti();
-            showToast('Abraço virtual enviado com carinho! 💖', 'success');
+            showToast('Abraço virtual enviado com carinho!', 'success');
         });
     }
 

@@ -3,6 +3,7 @@
  * Persiste o passo ativo em POST /api/steps/active + localStorage + URL hash.
  */
 
+import { renderIcon } from './icons.js';
 import { soundFx } from './sound.js';
 import { apiFetch } from './utils.js';
 
@@ -113,7 +114,7 @@ export function initWizard() {
             item.classList.remove('active', 'completed');
             if (itemStep < globalCurrentStep) {
                 item.classList.add('completed');
-                if (badge) badge.textContent = '✓';
+                if (badge) badge.innerHTML = renderIcon('check', 14);
             } else if (itemStep === globalCurrentStep) {
                 item.classList.add('active');
                 if (badge) badge.textContent = String(displayNum);

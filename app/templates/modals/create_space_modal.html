@@ -1,6 +1,7 @@
+{% from 'components/icons.html' import icon %}
 <div id="create-space-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card modal-card-lg">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
         <h2 class="modal-title">Criar Espaço de Celebração</h2>
         <p class="modal-subtitle">Monte uma experiência interativa de 4 passos com galeria, carta especial, terminal dev e mural de recados.</p>
 
@@ -21,11 +22,11 @@
                     <div class="form-group">
                         <label for="cs-occasion">Ocasião</label>
                         <select id="cs-occasion" name="occasion_type" class="form-control">
-                            <option value="birthday">🎂 Aniversário Dev</option>
-                            <option value="promotion">🚀 Promoção / Novo Cargo</option>
-                            <option value="launch">✨ Lançamento / Deploy</option>
-                            <option value="milestone">🏆 Conquista / Certificação</option>
-                            <option value="tribute">💖 Homenagem de Equipa</option>
+                            <option value="birthday">Aniversário Dev</option>
+                            <option value="promotion">Promoção / Novo Cargo</option>
+                            <option value="launch">Lançamento / Deploy</option>
+                            <option value="milestone">Conquista / Certificação</option>
+                            <option value="tribute">Homenagem de Equipa</option>
                         </select>
                     </div>
                     <div class="form-group">

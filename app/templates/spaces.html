@@ -1,21 +1,9 @@
 {% extends "base.html" %}
+{% from 'components/icons.html' import icon, occasion_badge_content, visibility_badge_content %}
 
 {% block title %}Elos — Espaços de Celebração{% endblock %}
 
 {% block content %}
-{% set occasion_labels = {
-    'birthday': '🎂 Aniversário Dev',
-    'promotion': '🚀 Promoção',
-    'launch': '✨ Lançamento',
-    'milestone': '🏆 Conquista',
-    'tribute': '💖 Homenagem'
-} %}
-{% set visibility_labels = {
-    'public': 'Público',
-    'followers': 'Apenas Seguidores',
-    'private': 'Privado'
-} %}
-
 <div class="page-container">
     <section class="directory-hero">
         <div>
@@ -24,11 +12,14 @@
         </div>
         {% if current_user.is_authenticated %}
             <button type="button" class="btn btn-primary" data-open-modal="create-space-modal">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                {{ icon('plus', 16) }}
                 <span>Criar Espaço de Celebração</span>
             </button>
         {% else %}
-            <button type="button" class="btn btn-primary" data-open-modal="login-modal">Entrar para Criar Espaço</button>
+            <button type="button" class="btn btn-primary" data-open-modal="login-modal">
+                {{ icon('user', 15) }}
+                <span>Entrar para Criar Espaço</span>
+            </button>
         {% endif %}
     </section>
 
@@ -42,28 +33,32 @@
                 {% endif %}
             </div>
 
-            <form action="/spaces" method="get" style="display:flex;gap:8px;align-items:center;">
+            <form action="/spaces" method="get" class="directory-search-form">
                 <input type="hidden" name="scope" value="{{ active_scope or 'explore' }}">
                 {% if active_occasion %}
                     <input type="hidden" name="occasion" value="{{ active_occasion }}">
                 {% endif %}
-                <input type="search" name="q" value="{{ search_query or '' }}" class="form-control" style="padding:7px 12px;width:220px;" placeholder="Pesquisar celebração...">
-                <button type="submit" class="btn btn-outline btn-sm">Buscar</button>
+                <input type="search" name="q" value="{{ search_query or '' }}" class="form-control directory-search-input" placeholder="Pesquisar celebração...">
+                <button type="submit" class="btn btn-outline btn-sm">
+                    {{ icon('search', 14) }}
+                    <span>Buscar</span>
+                </button>
             </form>
         </div>
 
         <div class="filter-chips-row">
             {% set occ_filters = [
-                ('', 'Todas Ocasiões'),
-                ('birthday', '🎂 Aniversário Dev'),
-                ('promotion', '🚀 Promoção'),
-                ('launch', '✨ Lançamento'),
-                ('milestone', '🏆 Conquista'),
-                ('tribute', '💖 Homenagem')
+                ('', '', 'Todas Ocasiões'),
+                ('birthday', 'cake', 'Aniversário Dev'),
+                ('promotion', 'rocket', 'Promoção'),
+                ('launch', 'sparkles', 'Lançamento'),
+                ('milestone', 'trophy', 'Conquista'),
+                ('tribute', 'heart', 'Homenagem')
             ] %}
-            {% for o_key, o_label in occ_filters %}
+            {% for o_key, o_icon, o_label in occ_filters %}
                 <a href="/spaces?scope={{ active_scope or 'explore' }}{% if o_key %}&occasion={{ o_key }}{% endif %}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}" class="filter-chip {% if (active_occasion or '') == o_key %}active{% endif %}">
-                    {{ o_label }}
+                    {% if o_icon %}{{ icon(o_icon, 13) }}{% endif %}
+                    <span>{{ o_label }}</span>
                 </a>
             {% endfor %}
         </div>
@@ -85,16 +80,16 @@
                             {% endif %}
                         {% else %}
                             <div class="space-card-cover-placeholder">
-                                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                                {{ icon('gift', 32) }}
                                 <span>elos://celebration</span>
                             </div>
                         {% endif %}
                         <div class="space-card-cover-badges">
                             <span class="pill-badge pill-occasion-{{ sp.occasion_type or 'tribute' }}">
-                                {{ occasion_labels.get(sp.occasion_type, 'Celebração') }}
+                                {{ occasion_badge_content(sp.occasion_type) }}
                             </span>
                             <span class="pill-badge pill-vis-{{ sp.visibility or 'public' }}">
-                                {{ visibility_labels.get(sp.visibility, 'Público') }}
+                                {{ visibility_badge_content(sp.visibility, full_followers_label=True) }}
                             </span>
                         </div>
                     </a>
@@ -112,7 +107,10 @@
                             </a>
                             <div style="display:flex;align-items:center;gap:10px;">
                                 <span style="font-size:0.78rem;color:var(--text-secondary);">{{ sp.wishes_count or 0 }} recados</span>
-                                <a href="/celebrations/{{ sp.slug }}" class="btn btn-outline-pink btn-xs btn-pill">Abrir &rarr;</a>
+                                <a href="/celebrations/{{ sp.slug }}" class="btn btn-outline-pink btn-xs btn-pill">
+                                    <span>Abrir</span>
+                                    {{ icon('arrow-right', 12) }}
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -122,12 +120,15 @@
     {% else %}
         <div class="empty-state-card" style="margin-top:20px;">
             <div class="empty-state-icon">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/></svg>
+                {{ icon('gift', 26) }}
             </div>
             <h3>Nenhum espaço de celebração encontrado</h3>
             <p class="card-desc" style="margin-bottom:4px;">Crie uma celebração interativa para o seu aniversário, deploy especial ou homenagem à equipa!</p>
             {% if current_user.is_authenticated %}
-                <button type="button" class="btn btn-primary btn-sm" data-open-modal="create-space-modal">+ Criar Celebração</button>
+                <button type="button" class="btn btn-primary btn-sm" data-open-modal="create-space-modal">
+                    {{ icon('plus', 14) }}
+                    <span>Criar Celebração</span>
+                </button>
             {% endif %}
         </div>
     {% endif %}
@@ -135,11 +136,17 @@
     {% if pagination and pagination.pages > 1 %}
         <nav class="pagination-bar" aria-label="Paginação de Espaços">
             {% if pagination.has_prev %}
-                <a href="/spaces?scope={{ active_scope or 'explore' }}&page={{ pagination.page - 1 }}{% if active_occasion %}&occasion={{ active_occasion }}{% endif %}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}" class="btn btn-outline btn-sm">&larr; Anterior</a>
+                <a href="/spaces?scope={{ active_scope or 'explore' }}&page={{ pagination.page - 1 }}{% if active_occasion %}&occasion={{ active_occasion }}{% endif %}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}" class="btn btn-outline btn-sm">
+                    {{ icon('arrow-left', 14) }}
+                    <span>Anterior</span>
+                </a>
             {% endif %}
             <span class="pagination-info">Página {{ pagination.page }} de {{ pagination.pages }}</span>
             {% if pagination.has_next %}
-                <a href="/spaces?scope={{ active_scope or 'explore' }}&page={{ pagination.page + 1 }}{% if active_occasion %}&occasion={{ active_occasion }}{% endif %}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}" class="btn btn-outline btn-sm">Próxima &rarr;</a>
+                <a href="/spaces?scope={{ active_scope or 'explore' }}&page={{ pagination.page + 1 }}{% if active_occasion %}&occasion={{ active_occasion }}{% endif %}{% if search_query %}&q={{ search_query | urlencode }}{% endif %}" class="btn btn-outline btn-sm">
+                    <span>Próxima</span>
+                    {{ icon('arrow-right', 14) }}
+                </a>
             {% endif %}
         </nav>
     {% endif %}

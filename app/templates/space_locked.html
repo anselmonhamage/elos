@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from 'components/icons.html' import icon, occasion_badge_content %}
 
 {% block title %}Acesso Restrito — {{ space.title }} | Elos{% endblock %}
 
@@ -8,28 +9,27 @@
 {% set owner_name = owner_obj.name if owner_obj else (space.owner_name or 'Anfitrião') %}
 {% set owner_avatar = owner_obj.profile_image if owner_obj else space.owner_avatar %}
 {% set owner_initials = owner_obj.initials if owner_obj else (space.owner_initials or 'EL') %}
-{% set occasion_labels = {
-    'birthday': '🎂 Aniversário Dev',
-    'promotion': '🚀 Promoção',
-    'launch': '✨ Lançamento',
-    'milestone': '🏆 Conquista',
-    'tribute': '💖 Homenagem'
-} %}
 
 <div class="main-container">
     <section class="locked-gate-card">
         <div class="locked-icon-circle">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            {{ icon('lock', 32) }}
         </div>
 
         <div class="badges-row" style="justify-content:center;">
             <span class="pill-badge pill-occasion-{{ space.occasion_type or 'tribute' }}">
-                {{ occasion_labels.get(space.occasion_type, 'Celebração') }}
+                {{ occasion_badge_content(space.occasion_type) }}
             </span>
             {% if space.visibility == 'private' %}
-                <span class="pill-badge pill-vis-private">Privado por Convite</span>
+                <span class="pill-badge pill-vis-private">
+                    {{ icon('lock', 11) }}
+                    <span>Privado por Convite</span>
+                </span>
             {% else %}
-                <span class="pill-badge pill-vis-followers">Apenas Seguidores</span>
+                <span class="pill-badge pill-vis-followers">
+                    {{ icon('users', 11) }}
+                    <span>Apenas Seguidores</span>
+                </span>
             {% endif %}
         </div>
 
@@ -70,7 +70,16 @@
                         data-status="{{ rel }}"
                         data-reload-on-follow="true"
                     >
-                        {% if rel == 'following' %}Seguindo @{{ owner_username }}{% elif rel == 'pending' %}Solicitação Pendente{% else %}Seguir @{{ owner_username }}{% endif %}
+                        {% if rel == 'following' %}
+                            {{ icon('user-check', 14) }}
+                            <span>Seguindo @{{ owner_username }}</span>
+                        {% elif rel == 'pending' %}
+                            {{ icon('clock', 14) }}
+                            <span>Solicitação Pendente</span>
+                        {% else %}
+                            {{ icon('user-plus', 14) }}
+                            <span>Seguir @{{ owner_username }}</span>
+                        {% endif %}
                     </button>
                 {% elif not current_user.is_authenticated %}
                     <button type="button" class="btn btn-primary" data-open-modal="login-modal">Entrar para Seguir</button>

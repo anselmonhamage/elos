@@ -1,3 +1,4 @@
+{% from 'components/icons.html' import icon %}
 {% set post_type_labels = {
     'kudos': 'Kudos',
     'milestone': 'Conquista',
@@ -5,12 +6,19 @@
     'discussion': 'Discussão',
     'release': 'Release'
 } %}
+{% set post_type_icons = {
+    'kudos': 'heart',
+    'milestone': 'trophy',
+    'snippet': 'code',
+    'discussion': 'message-square',
+    'release': 'rocket'
+} %}
 {% set post_reactions = [
-    ('heart', '❤️', 'Curtir'),
-    ('rocket', '🚀', 'Foguete'),
-    ('fire', '🔥', 'Incrível'),
-    ('bulb', '💡', 'Ideia'),
-    ('clap', '👏', 'Parabéns')
+    ('heart', 'Curtir'),
+    ('rocket', 'Foguete'),
+    ('fire', 'Incrível'),
+    ('bulb', 'Ideia'),
+    ('clap', 'Parabéns')
 ] %}
 <article class="post-card" data-post-id="{{ post.id }}">
     <div class="post-card-header">
@@ -35,14 +43,18 @@
 
         <div class="badges-row">
             {% if post.is_pinned %}
-                <span class="pill-badge pill-occasion-tribute">📌 Fixado</span>
+                <span class="pill-badge pill-occasion-tribute">
+                    {{ icon('pin', 12) }}
+                    <span>Fixado</span>
+                </span>
             {% endif %}
             <span class="pill-badge pill-post-{{ post.post_type }}">
-                {{ post_type_labels.get(post.post_type, post.post_type) }}
+                {{ icon(post_type_icons.get(post.post_type, 'code'), 12) }}
+                <span>{{ post_type_labels.get(post.post_type, post.post_type) }}</span>
             </span>
             {% if post.visibility == 'followers' %}
                 <span class="pill-badge pill-vis-followers" title="Visível apenas para seguidores aceitos">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    {{ icon('users', 11) }}
                     <span>Apenas Seguidores</span>
                 </span>
             {% endif %}
@@ -64,7 +76,7 @@
                     <span>{{ post.code_language or 'code' }}</span>
                 </span>
                 <button type="button" class="btn-copy-code">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    {{ icon('copy', 13) }}
                     <span>Copiar Código</span>
                 </button>
             </div>
@@ -75,10 +87,13 @@
     {% if post.celebration_space_slug %}
         <a href="/celebrations/{{ post.celebration_space_slug }}" class="post-linked-space">
             <span class="post-linked-space-info">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--pink-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                {{ icon('gift', 18) }}
                 <span>Celebração vinculada: {{ post.celebration_space_title or post.celebration_space_slug }}</span>
             </span>
-            <span class="section-link">Abrir &rarr;</span>
+            <span class="section-link">
+                <span>Abrir</span>
+                {{ icon('arrow-right', 13) }}
+            </span>
         </a>
     {% endif %}
 
@@ -92,7 +107,7 @@
 
     <div class="post-footer-bar">
         <div class="reactions-bar" data-post-reactions="{{ post.id }}">
-            {% for r_key, r_emoji, r_label in post_reactions %}
+            {% for r_key, r_label in post_reactions %}
                 {% set r_count = (post.reaction_counts or {}).get(r_key, 0) %}
                 <button
                     type="button"
@@ -100,16 +115,17 @@
                     data-post-id="{{ post.id }}"
                     data-reaction="{{ r_key }}"
                     title="{{ r_label }}"
+                    aria-label="{{ r_label }}"
                 >
-                    <span>{{ r_emoji }}</span>
+                    {{ icon(r_key, 15, 'reaction-svg', filled=(r_key == 'heart' and post.my_reaction == 'heart')) }}
                     <span class="reaction-count">{{ r_count }}</span>
                 </button>
             {% endfor %}
         </div>
 
         <div class="post-utility-actions">
-            <button type="button" class="post-util-btn btn-toggle-comments" data-post-id="{{ post.id }}" aria-expanded="false">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <button type="button" class="post-util-btn btn-toggle-comments" data-post-id="{{ post.id }}" aria-expanded="false" aria-label="Comentários">
+                {{ icon('message-square', 14) }}
                 <span class="post-comments-count" id="post-comments-count-{{ post.id }}">{{ post.comments_count or 0 }}</span>
             </button>
 
@@ -119,13 +135,13 @@
                 data-post-id="{{ post.id }}"
                 title="{{ 'Remover dos guardados' if post.is_bookmarked else 'Guardar publicação' }}"
             >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="{{ 'currentColor' if post.is_bookmarked else 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                {{ icon('bookmark', 14, filled=post.is_bookmarked) }}
                 <span>{{ 'Guardado' if post.is_bookmarked else 'Guardar' }}</span>
             </button>
 
             {% if current_user.is_authenticated and (current_user.id == post.user_id or current_user.is_admin) %}
-                <button type="button" class="post-util-btn danger btn-delete-post" data-post-id="{{ post.id }}" title="Apagar publicação">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                <button type="button" class="post-util-btn danger btn-delete-post" data-post-id="{{ post.id }}" title="Apagar publicação" aria-label="Apagar publicação">
+                    {{ icon('trash', 14) }}
                 </button>
             {% endif %}
         </div>
@@ -149,7 +165,7 @@
                             <div style="display:flex;align-items:center;gap:8px;">
                                 <span class="wish-time">{{ comment.created_at }}</span>
                                 {% if current_user.is_authenticated and (current_user.id == comment.user_id or current_user.is_admin) %}
-                                    <button type="button" class="btn btn-xs btn-ghost btn-delete-comment" data-post-id="{{ post.id }}" data-comment-id="{{ comment.id }}" title="Remover comentário">&times;</button>
+                                    <button type="button" class="btn btn-xs btn-ghost btn-delete-comment" data-post-id="{{ post.id }}" data-comment-id="{{ comment.id }}" title="Remover comentário" aria-label="Remover comentário">{{ icon('x', 13) }}</button>
                                 {% endif %}
                             </div>
                         </div>

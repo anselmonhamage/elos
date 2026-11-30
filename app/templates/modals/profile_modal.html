@@ -1,6 +1,7 @@
+{% from 'components/icons.html' import icon %}
 <div id="profile-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card modal-card-lg">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
         <h2 class="modal-title">Meu Perfil Dev &amp; Privacidade</h2>
         <p class="modal-subtitle">Personalize sua identidade na comunidade, sua stack técnica e o controle de seguidores.</p>
 

@@ -1,6 +1,7 @@
+{% from 'components/icons.html' import icon %}
 <div id="notifications-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal-card modal-card-lg">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">&times;</button>
+        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:36px;margin-bottom:6px;">
             <h2 class="modal-title" style="margin-bottom:0;padding-right:0;">Notificações &amp; Pedidos</h2>
             <button type="button" id="mark-all-notifs-read-btn" class="btn btn-xs btn-outline">Marcar todas como lidas</button>

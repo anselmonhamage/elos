@@ -2,6 +2,8 @@
  * Utilitários centrais do Elos: CSRF, XSS escaping, apiFetch, Toast e Clipboard.
  */
 
+import { renderIcon } from './icons.js';
+
 export function getCsrfToken() {
     const meta = document.querySelector('meta[name="csrf-token"]');
     if (meta && meta.getAttribute('content')) {
@@ -36,7 +38,8 @@ export function showToast(message, type = 'info') {
     const toast = document.getElementById('toast');
     if (!toast) return;
 
-    toast.textContent = String(message || '');
+    const iconName = type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'info';
+    toast.innerHTML = `<span class="toast-icon">${renderIcon(iconName, 16)}</span><span class="toast-text">${escapeHtml(String(message || ''))}</span>`;
     toast.classList.remove('hidden', 'toast-error', 'toast-success');
     if (type === 'error') {
         toast.classList.add('toast-error');
