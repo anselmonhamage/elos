@@ -305,7 +305,7 @@
                         {% for dev in suggested_devs %}
                             <div class="sidebar-dev-item">
                                 <div class="sidebar-dev-info">
-                                    <a href="/@{{ dev.username }}">
+                                    <a href="/@{{ dev.username }}" class="sidebar-dev-avatar-link">
                                         {% if dev.profile_image %}
                                             <img src="{{ dev.profile_image }}" alt="{{ dev.name }}" class="avatar-circle">
                                         {% else %}
@@ -316,9 +316,9 @@
                                         <a href="/@{{ dev.username }}" class="sidebar-dev-name">{{ dev.name }}</a>
                                         <span class="sidebar-dev-sub font-code">@{{ dev.username }}</span>
                                         {% if dev.tech_stack %}
-                                            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;">
+                                            <div class="sidebar-dev-tags">
                                                 {% for tech in dev.tech_stack[:2] %}
-                                                    <span class="tech-tag" style="padding:1px 6px;font-size:0.65rem;">{{ tech }}</span>
+                                                    <span class="tech-tag">{{ tech }}</span>
                                                 {% endfor %}
                                             </div>
                                         {% endif %}

@@ -65,6 +65,11 @@ def test_css_contains_responsive_and_touch_rules() -> None:
         ".app-shell",
         ".app-sidebar",
         ".sidebar-scroll-body",
+        ".admin-members-list",
+        ".admin-member-card",
+        ".modal-card-admin",
+        ".modal-card-social",
+        "overflow: visible;",
         "scrollbar-width: thin;",
         "env(safe-area-inset-bottom",
         ".app-header.app-topbar",
@@ -87,6 +92,7 @@ def test_css_contains_responsive_and_touch_rules() -> None:
         "@media (max-height: 500px)",
         "@media (max-width: 768px)",
         "@media (max-width: 640px)",
+        "@media (max-width: 560px)",
         "@media (max-width: 540px)",
         "border-radius: 20px 20px 0 0;",
     ]
@@ -95,6 +101,15 @@ def test_css_contains_responsive_and_touch_rules() -> None:
     assert "scroll-behavior: smooth;" not in css, (
         "scroll-behavior: smooth global/CSS não deve travar o scroll nativo"
     )
+    html_block = css.split("html {", 1)[1].split("}", 1)[0]
+    assert "overflow-x: clip;" in html_block
+    spaces_block = css.split(".spaces-strip {", 1)[1].split("}", 1)[0]
+    assert "overflow: visible;" in spaces_block
+    wishes_block = css.split(".wishes-horizontal-scroll {", 1)[1].split("}", 1)[0]
+    assert "overflow: visible;" in wishes_block
+    admin_modal_tpl = (TEMPLATES_DIR / "modals" / "admin_modal.html").read_text(encoding="utf-8")
+    assert "table-scroll-wrap" not in admin_modal_tpl
+    assert 'class="admin-members-list"' in admin_modal_tpl
 
 
 def test_i18n_catalog_parity_and_locale_switching(client: FlaskClient) -> None:
@@ -250,6 +265,8 @@ def test_celebration_sidebar_and_terminal_removed(
             assert 'id="create-menu-toggle"' in html
             assert 'id="open-profile-btn"' in html
             assert scroll_start < html.index('id="create-menu-toggle"') < footer_start
+            assert 'id="admin-users-tbody" class="admin-members-list"' in html
+            assert "table-scroll-wrap" not in html
         else:
             assert 'id="open-login-btn"' in html
             assert 'id="open-register-btn"' in html

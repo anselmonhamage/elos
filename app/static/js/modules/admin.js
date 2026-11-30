@@ -7,7 +7,7 @@
  * - Interruptor global do Terminal (POST /admin/toggle-terminal)
  */
 
-import { apiFetch, escapeHtml, showToast } from './utils.js';
+import { apiFetch, escapeHtml, safeUrl, showToast } from './utils.js';
 import { syncWizardState } from './wizard.js';
 
 export function initAdmin() {
@@ -57,7 +57,7 @@ export function initAdmin() {
 
     async function loadUsers(search = '') {
         if (!usersTbody) return;
-        usersTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);">Carregando membros...</td></tr>';
+        usersTbody.innerHTML = '<p class="form-help" style="text-align:center;padding:12px 0;">Carregando membros...</p>';
 
         try {
             const qs = search ? `?q=${encodeURIComponent(search)}` : '';
@@ -65,7 +65,7 @@ export function initAdmin() {
             const users = data.users || [];
 
             if (!users.length) {
-                usersTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);">Nenhum membro encontrado.</td></tr>';
+                usersTbody.innerHTML = '<p class="form-help" style="text-align:center;padding:12px 0;">Nenhum membro encontrado.</p>';
                 return;
             }
 
@@ -84,6 +84,10 @@ export function initAdmin() {
                         ? '<span class="pill-badge pill-occasion-milestone">Ativo</span>'
                         : '<span class="pill-badge pill-vis-private">Suspenso</span>';
 
+                    const avatarHtml = u.profile_image
+                        ? `<img src="${escapeHtml(safeUrl(u.profile_image))}" alt="${escapeHtml(u.name || '')}" class="avatar-circle admin-member-avatar">`
+                        : `<span class="avatar-circle admin-member-avatar">${escapeHtml(u.initials || 'EL')}</span>`;
+
                     const writerBtn = !u.is_admin
                         ? `<button type="button" class="btn btn-xs btn-outline btn-admin-toggle-role" data-user-id="${Number(u.id)}">${u.is_writer ? 'Remover Escritor' : 'Tornar Escritor'}</button>`
                         : '';
@@ -93,26 +97,30 @@ export function initAdmin() {
                             ? `<button type="button" class="btn btn-xs ${isActive ? 'btn-danger-outline' : 'btn-outline-pink'} btn-admin-toggle-active" data-user-id="${Number(u.id)}">${isActive ? 'Suspender' : 'Reativar'}</button>`
                             : '';
 
+                    const actionsHtml = (writerBtn || activeBtn)
+                        ? `<div class="admin-member-actions">${writerBtn}${activeBtn}</div>`
+                        : '';
+
                     return `
-                        <tr data-user-row="${Number(u.id)}">
-                            <td>
-                                <strong>${escapeHtml(u.name || '')}</strong><br>
-                                <a href="/@${encodeURIComponent(u.username || '')}" class="handle-link">@${escapeHtml(u.username || '')}</a>
-                            </td>
-                            <td>${escapeHtml(u.email || '')}</td>
-                            <td>${roleBadge}</td>
-                            <td>${statusBadge}</td>
-                            <td>
-                                <div class="table-actions-group">
-                                    ${writerBtn}
-                                    ${activeBtn}
+                        <div class="admin-member-card" role="listitem" data-user-row="${Number(u.id)}">
+                            <div class="admin-member-main">
+                                ${avatarHtml}
+                                <div class="admin-member-info">
+                                    <div class="admin-member-top">
+                                        <span class="admin-member-name">${escapeHtml(u.name || '')}</span>
+                                        <a href="/@${encodeURIComponent(u.username || '')}" class="handle-link">@${escapeHtml(u.username || '')}</a>
+                                        ${roleBadge}
+                                        ${statusBadge}
+                                    </div>
+                                    <span class="admin-member-email">${escapeHtml(u.email || '')}</span>
                                 </div>
-                            </td>
-                        </tr>`;
+                            </div>
+                            ${actionsHtml}
+                        </div>`;
                 })
                 .join('');
         } catch (err) {
-            usersTbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--danger);">${escapeHtml(err.message || 'Erro ao carregar utilizadores.')}</td></tr>`;
+            usersTbody.innerHTML = `<p class="form-help" style="text-align:center;color:var(--danger);padding:12px 0;">${escapeHtml(err.message || 'Erro ao carregar utilizadores.')}</p>`;
         }
     }
 

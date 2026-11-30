@@ -87,45 +87,17 @@ export function updateMuralCarouselCounter() {
     const cards = list.querySelectorAll('.wish-scroll-card');
     const total = cards.length;
 
-    if (badge) badge.classList.toggle('hidden', total === 0);
-    if (prevBtn) prevBtn.classList.toggle('hidden', total <= 1);
-    if (nextBtn) nextBtn.classList.toggle('hidden', total <= 1);
+    if (badge) badge.classList.add('hidden');
+    if (prevBtn) prevBtn.classList.add('hidden');
+    if (nextBtn) nextBtn.classList.add('hidden');
     if (emptyState) emptyState.classList.toggle('hidden', total > 0);
-
     if (totalSpan) totalSpan.textContent = String(total);
-    if (total === 0) {
-        if (currSpan) currSpan.textContent = '0';
-        return;
-    }
-
-    const cardWidth = list.clientWidth;
-    const idx = cardWidth > 0 ? Math.round(list.scrollLeft / cardWidth) + 1 : 1;
-    if (currSpan) currSpan.textContent = String(Math.min(Math.max(idx, 1), total));
+    if (currSpan) currSpan.textContent = total > 0 ? '1' : '0';
 }
 
 export function initMuralCarousel() {
     const list = document.getElementById('wishes-list');
-    const container = document.getElementById('mural-scroll-container');
-    const prevBtn = document.getElementById('mural-prev-arrow');
-    const nextBtn = document.getElementById('mural-next-arrow');
-
     if (!list) return;
-    if (container) bindAutoHideActivity(container);
-
-    list.addEventListener('scroll', updateMuralCarouselCounter, { passive: true });
-
-    if (prevBtn) {
-        prevBtn.addEventListener('click', () => {
-            list.scrollBy({ left: -(list.clientWidth || 320), behavior: 'smooth' });
-        });
-    }
-
-    if (nextBtn) {
-        nextBtn.addEventListener('click', () => {
-            list.scrollBy({ left: list.clientWidth || 320, behavior: 'smooth' });
-        });
-    }
-
     updateMuralCarouselCounter();
 }
 
