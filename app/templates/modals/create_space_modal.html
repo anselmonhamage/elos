@@ -55,28 +55,23 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="cs-welcome-title">Título de Boas-vindas (Passo 1)</label>
+                    <label for="cs-welcome-title">Título de Boas-vindas</label>
                     <input type="text" id="cs-welcome-title" name="welcome_title" class="form-control" maxlength="200" placeholder="Ex: Bem-vindos à nossa celebração!">
                 </div>
 
                 <div class="form-group">
-                    <label for="cs-welcome-content">Mensagem de Boas-vindas (Passo 1)</label>
+                    <label for="cs-welcome-content">Mensagem de Boas-vindas</label>
                     <textarea id="cs-welcome-content" name="welcome_content" class="form-control" rows="2" maxlength="2000" placeholder="Você poderá adicionar fotos à galeria logo após criar o espaço."></textarea>
                 </div>
 
                 <div class="form-group">
-                    <label for="cs-special-title">Título da Mensagem Especial (Passo 2)</label>
+                    <label for="cs-special-title">Título da Mensagem Especial</label>
                     <input type="text" id="cs-special-title" name="special_title" class="form-control" maxlength="200" placeholder="Ex: Um Commit Especial para Você">
                 </div>
 
                 <div class="form-group">
-                    <label for="cs-special-content">Conteúdo da Mensagem Especial (Passo 2)</label>
+                    <label for="cs-special-content">Conteúdo da Mensagem Especial</label>
                     <textarea id="cs-special-content" name="special_content" class="form-control" rows="3" maxlength="5000" placeholder="Separe parágrafos com uma linha em branco..."></textarea>
-                </div>
-
-                <div class="form-group checkbox-group">
-                    <input type="checkbox" id="cs-terminal-enabled" name="terminal_enabled" value="y" checked>
-                    <label for="cs-terminal-enabled">Ativar Passo 3 — Terminal Interativo Dev</label>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-block">{{ t('modal.create_space_btn') }}</button>

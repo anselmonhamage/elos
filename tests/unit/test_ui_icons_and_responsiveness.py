@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections import Counter
 from pathlib import Path
 
 from flask.testing import FlaskClient
@@ -61,6 +62,11 @@ def test_css_contains_responsive_and_touch_rules() -> None:
         "touch-action: pan-x pan-y;",
         "body.modal-open",
         '[data-theme="dark"]',
+        ".app-shell",
+        ".app-sidebar",
+        ".app-header.app-topbar",
+        ".space-compact-header",
+        ".space-section-tabs",
         ".header-utility-controls",
         ".lang-dropdown-menu",
         ".hero-explore-btn",
@@ -70,13 +76,10 @@ def test_css_contains_responsive_and_touch_rules() -> None:
         ".profile-tabs-bar",
         ".tab-count-pill",
         ".directory-search-form",
-        "flex: 0 0 100%;",
         "grid-template-columns: minmax(0, 1fr);",
-        ".step-nav-footer",
         ".quick-composer-card",
-        ".space-context-right",
         "@media (hover: none), (pointer: coarse)",
-        "@media (max-width: 1120px)",
+        "@media (max-width: 1180px)",
         "@media (max-width: 960px)",
         "@media (max-width: 768px)",
         "@media (max-width: 640px)",
@@ -190,3 +193,55 @@ def test_rendered_pages_use_svg_icons_without_emojis(
         assert not SELF_HOSTED_UI_RE.search(html), f"Texto self-hosted detectado em {route}"
         assert 'class="ui-icon' in html, f"Nenhum ícone SVG .ui-icon em {route}"
         assert html.count("<svg") == html.count("</svg>"), f"Tags SVG desbalanceadas em {route}"
+
+
+def test_celebration_sidebar_and_terminal_removed(
+    client: FlaskClient,
+    create_user,
+    create_space,
+    login_as,
+) -> None:
+    """Layout usa sidebar lateral sem steps wizard e sem terminal na UI nem IDs duplicados."""
+    admin = create_user(
+        name="Admin UI",
+        email="admin.sidebar@elos.test",
+        username="adminui",
+        role_slug="admin",
+    )
+    space = create_space(owner=admin, title="Celebracao Sem Terminal", is_featured=True)
+
+    def _assert_layout_contracts(html: str, is_space_route: bool) -> None:
+        assert '<aside class="app-sidebar"' in html
+        for removed_marker in (
+            "steps-wizard-nav",
+            "step-terminal-section",
+            'id="terminal-input"',
+            "space-terminal-cmds-modal",
+            "global-terminal-toggle",
+        ):
+            assert removed_marker not in html, f"Elemento removido ainda presente: {removed_marker}"
+
+        ids = re.findall(r'\bid="([^"]+)"', html)
+        duplicates = [id_val for id_val, count in Counter(ids).items() if count > 1]
+        assert not duplicates, f"IDs duplicados encontrados no HTML: {duplicates}"
+
+        if is_space_route:
+            assert 'data-step-target="1"' in html
+            assert 'data-step-target="2"' in html
+            assert 'data-step-target="4"' in html
+            assert 'data-step-target="3"' not in html
+
+    # Visitante
+    _assert_layout_contracts(client.get("/").get_data(as_text=True), is_space_route=False)
+    _assert_layout_contracts(
+        client.get(f"/celebrations/{space.slug}").get_data(as_text=True),
+        is_space_route=True,
+    )
+
+    # Admin autenticado (renderiza sidebar completo, modais de edicao, admin modal, etc.)
+    login_as("admin.sidebar@elos.test")
+    _assert_layout_contracts(client.get("/").get_data(as_text=True), is_space_route=False)
+    _assert_layout_contracts(
+        client.get(f"/celebrations/{space.slug}").get_data(as_text=True),
+        is_space_route=True,
+    )

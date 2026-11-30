@@ -30,22 +30,6 @@
                 </div>
             </div>
 
-            {# Global Terminal Setting #}
-            <div class="admin-control-row">
-                <div>
-                    <strong style="font-size:0.92rem;">Terminal Interativo Global</strong>
-                    <p class="form-help">Habilita ou desabilita o Passo 3 (Terminal Dev) em todos os espaços da instância.</p>
-                </div>
-                <button
-                    type="button"
-                    id="global-terminal-toggle"
-                    class="btn btn-sm {% if global_terminal_enabled %}btn-primary{% else %}btn-outline{% endif %}"
-                    data-enabled="{{ 'true' if global_terminal_enabled else 'false' }}"
-                >
-                    {{ 'Ativo' if global_terminal_enabled else 'Desativado' }}
-                </button>
-            </div>
-
             {# Searchable Users Table #}
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
                 <h3 style="font-size:0.96rem;font-weight:800;">Membros da Comunidade</h3>

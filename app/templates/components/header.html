@@ -1,15 +1,34 @@
 {% from 'components/icons.html' import icon with context %}
-{% set total_notifs = (unread_notifications_count or 0) + (pending_follow_requests_count or 0) %}
-{% set current_path = request.path if request else '/' %}
-<header class="app-header" id="app-header">
-    <div class="header-container">
-        <div class="header-branding">
-            <a href="/" class="app-logo" aria-label="{{ t('nav.home_aria') }}">
+<header class="app-header app-topbar" id="app-header">
+    <div class="topbar-container">
+        <div class="topbar-left">
+            <button id="header-toggle-btn" class="header-toggle-btn" type="button" aria-label="{{ t('nav.open_menu') }}" aria-expanded="false" aria-controls="app-sidebar">
+                <span class="icon-open">
+                    <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </span>
+                <span class="icon-close hidden">
+                    {{ icon('x', 18) }}
+                </span>
+            </button>
+            <a href="/" class="app-logo topbar-mobile-brand" aria-label="{{ t('nav.home_aria') }}">
                 <img src="{{ url_for('static', filename='images/elos_logo.png') }}" alt="Elos" class="app-logo-img">
             </a>
         </div>
 
-        <div class="header-utility-controls">
+        <div class="header-search-wrap topbar-search">
+            <svg class="header-search-icon ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input
+                type="search"
+                id="global-search-input"
+                class="header-search-input"
+                placeholder="{{ t('header.search_placeholder') }}"
+                autocomplete="off"
+                aria-label="{{ t('header.search_aria') }}"
+            >
+            <div id="global-search-results" class="global-search-results hidden" role="listbox"></div>
+        </div>
+
+        <div class="header-utility-controls topbar-utilities">
             <div class="lang-switcher-wrap" id="lang-switcher-wrap">
                 <button
                     id="lang-switcher-btn"
@@ -52,133 +71,6 @@
                 <span class="theme-icon-moon">{{ icon('moon', 15) }}</span>
                 <span class="theme-icon-sun hidden">{{ icon('sun', 15) }}</span>
             </button>
-
-            <button id="header-toggle-btn" class="header-toggle-btn" type="button" aria-label="{{ t('nav.open_menu') }}" aria-expanded="false" aria-controls="header-nav-expandable">
-                <span class="icon-open">
-                    <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                </span>
-                <span class="icon-close hidden">
-                    {{ icon('x', 18) }}
-                </span>
-            </button>
-        </div>
-
-        <div id="header-nav-expandable" class="header-nav-expandable">
-            <nav class="header-primary-nav" aria-label="{{ t('nav.primary_aria') }}">
-                <a href="/" class="header-nav-link {% if current_path == '/' %}active{% endif %}">
-                    {{ icon('rss', 14) }}
-                    <span>{{ t('nav.feed') }}</span>
-                </a>
-                <a href="/explore" class="header-nav-link {% if current_path == '/explore' %}active{% endif %}">
-                    {{ icon('compass', 14) }}
-                    <span>{{ t('nav.explore') }}</span>
-                </a>
-                <a href="/spaces" class="header-nav-link {% if current_path.startswith('/spaces') or current_path.startswith('/celebrations') %}active{% endif %}">
-                    {{ icon('gift', 14) }}
-                    <span>{{ t('nav.celebrations') }}</span>
-                </a>
-                {% if current_user.is_authenticated %}
-                    <a href="/bookmarks" class="header-nav-link {% if current_path == '/bookmarks' %}active{% endif %}">
-                        {{ icon('bookmark', 14) }}
-                        <span>{{ t('nav.bookmarks') }}</span>
-                    </a>
-                    <a href="/@{{ current_user.username }}" class="header-nav-link {% if current_path == '/@' ~ current_user.username %}active{% endif %}">
-                        {{ icon('user', 14) }}
-                        <span>{{ t('nav.my_profile') }}</span>
-                    </a>
-                {% endif %}
-            </nav>
-
-            <div class="header-search-wrap">
-                <svg class="header-search-icon ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input
-                    type="search"
-                    id="global-search-input"
-                    class="header-search-input"
-                    placeholder="{{ t('header.search_placeholder') }}"
-                    autocomplete="off"
-                    aria-label="{{ t('header.search_aria') }}"
-                >
-                <div id="global-search-results" class="global-search-results hidden" role="listbox"></div>
-            </div>
-
-            <div class="header-right-group">
-                <div class="header-actions">
-                    <button id="confetti-btn" type="button" class="nav-action-btn" title="{{ t('header.confetti_title') }}">
-                        <svg class="btn-icon ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.8 11.3 2 22l10.7-3.79"/><path d="M4 3h.01"/><path d="M22 8h.01"/><path d="M15 2h.01"/><path d="M22 20h.01"/><path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"/><path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11-.11.7-.72 1.22-1.43 1.22H17"/><path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7"/><path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"/></svg>
-                        <span class="nav-label-desktop">{{ t('header.confetti') }}</span>
-                    </button>
-
-                    <button id="audio-toggle-btn" type="button" class="nav-action-btn" title="{{ t('header.sound_title') }}">
-                        <svg id="sound-icon-on" class="btn-icon ui-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-                        <svg id="sound-icon-off" class="btn-icon ui-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>
-                        <span id="sound-btn-text" class="nav-label-desktop">{{ t('header.sound_on') }}</span>
-                    </button>
-
-                    {% if current_user.is_authenticated %}
-                        <div class="create-dropdown-wrap">
-                            <button id="create-menu-toggle" type="button" class="btn btn-primary btn-sm btn-pill" aria-expanded="false">
-                                {{ icon('plus', 14) }}
-                                <span>{{ t('header.create') }}</span>
-                            </button>
-                            <div id="create-menu-dropdown" class="create-dropdown-menu hidden">
-                                <button id="open-create-post-btn" type="button" class="create-dropdown-item">
-                                    {{ icon('code', 16) }}
-                                    <span>
-                                        <span class="create-dropdown-item-title">{{ t('header.create_post_title') }}</span>
-                                        <span class="create-dropdown-item-desc">{{ t('header.create_post_desc') }}</span>
-                                    </span>
-                                </button>
-                                <button id="open-create-space-btn" type="button" class="create-dropdown-item">
-                                    {{ icon('gift', 16) }}
-                                    <span>
-                                        <span class="create-dropdown-item-title">{{ t('header.create_space_title') }}</span>
-                                        <span class="create-dropdown-item-desc">{{ t('header.create_space_desc') }}</span>
-                                    </span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <button id="open-notifications-btn" type="button" class="nav-action-btn nav-icon-btn" title="{{ t('header.notifications') }}" aria-label="{{ t('header.notifications_aria') }}">
-                            <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-                            <span id="notif-unread-badge" class="notif-badge {% if total_notifs == 0 %}hidden{% endif %}">{{ total_notifs }}</span>
-                        </button>
-
-                        {% if current_user.is_admin %}
-                            <button id="open-admin-btn" type="button" class="nav-action-btn" title="{{ t('header.admin_title') }}">
-                                {{ icon('shield', 14) }}
-                                <span class="nav-label-desktop">{{ t('header.admin') }}</span>
-                            </button>
-                        {% endif %}
-                    {% endif %}
-                </div>
-
-                <div class="auth-status-bar">
-                    {% if current_user.is_authenticated %}
-                        <button id="open-profile-btn" type="button" class="user-pill" title="{{ t('header.edit_profile_title') }}">
-                            {% if current_user.profile_image %}
-                                <img id="header-user-avatar" src="{{ current_user.profile_image }}" alt="{{ current_user.name }}" class="user-avatar-sm">
-                            {% else %}
-                                <span id="header-user-avatar" class="avatar-circle">{{ current_user.initials }}</span>
-                            {% endif %}
-                            <span id="header-user-name" class="user-pill-name">{{ current_user.name }}</span>
-                            {% if current_user.is_admin %}
-                                <span class="role-pill role-admin">{{ t('role.admin') }}</span>
-                            {% elif current_user.is_writer %}
-                                <span class="role-pill role-writer">{{ t('role.writer') }}</span>
-                            {% else %}
-                                <span class="role-pill role-user">{{ t('role.user') }}</span>
-                            {% endif %}
-                        </button>
-                        <a href="/logout" class="nav-action-btn nav-icon-btn" title="{{ t('header.logout_title') }}" aria-label="{{ t('header.logout') }}">
-                            <svg class="ui-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                        </a>
-                    {% else %}
-                        <button id="open-login-btn" type="button" class="btn btn-outline btn-sm btn-pill">{{ t('header.login') }}</button>
-                        <button id="open-register-btn" type="button" class="btn btn-primary btn-sm btn-pill">{{ t('header.register') }}</button>
-                    {% endif %}
-                </div>
-            </div>
         </div>
     </div>
 </header>

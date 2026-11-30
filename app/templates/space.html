@@ -5,64 +5,91 @@
 
 {% block content %}
 {% set share_path = '/celebrations/' ~ space.slug ~ ('?invite=' ~ space.invite_token if (can_edit and space.visibility == 'private' and space.invite_token) else '') %}
+{% set initial_sec = 1 if (active_step or 1) == 3 else (active_step or 1) %}
 
-<div class="main-container">
-    <div class="space-context-bar">
-        <div class="space-context-left">
-            <a href="/spaces" class="btn btn-xs btn-outline">
-                {{ icon('arrow-left', 12) }}
-                <span>{{ t('space.back_to_spaces') }}</span>
-            </a>
-            {% if space.owner %}
-                <a href="/@{{ space.owner.username }}" style="display:inline-flex;align-items:center;gap:6px;">
-                    {% if space.owner.profile_image %}
-                        <img src="{{ space.owner.profile_image }}" alt="{{ space.owner.name }}" class="avatar-circle" style="width:26px;height:26px;">
-                    {% else %}
-                        <span class="avatar-circle" style="width:26px;height:26px;font-size:0.7rem;">{{ space.owner.initials }}</span>
-                    {% endif %}
-                    <span class="handle-link">@{{ space.owner.username }}</span>
-                </a>
-            {% endif %}
-            <span class="pill-badge pill-occasion-{{ space.occasion_type or 'tribute' }}">
-                {{ occasion_badge_content(space.occasion_type) }}
-            </span>
-            <span class="pill-badge pill-vis-{{ space.visibility or 'public' }}">
-                {{ visibility_badge_content(space.visibility, full_followers_label=True) }}
-            </span>
-            {% if space.event_date %}
-                <span class="pill-badge pill-vis-public font-code">
-                    {{ icon('calendar', 11) }}
-                    <span>{{ space.event_date.strftime('%d/%m/%Y') if space.event_date.strftime is defined else space.event_date }}</span>
-                </span>
-            {% endif %}
-        </div>
-
-        <div class="space-context-right">
-            <button type="button" class="btn btn-xs btn-outline-pink btn-share-space" data-share-path="{{ share_path }}">
-                <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                <span>{{ t('space.share_link') }}</span>
-            </button>
-            {% if can_edit %}
-                <button id="open-space-settings-btn" type="button" class="btn btn-xs btn-primary">
-                    <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                    <span>{{ t('space.settings') }}</span>
-                </button>
-            {% endif %}
-        </div>
-    </div>
-
+<div class="main-container celebration-page-container">
     <div
-        class="wizard-wrapper"
+        class="celebration-workspace"
         id="celebration-wizard"
         data-space-slug="{{ space.slug }}"
         data-active-step="{{ active_step or 1 }}"
         data-terminal-enabled="{{ 'true' if terminal_enabled else 'false' }}"
         data-invite-token="{{ invite_token or '' }}"
     >
-        {% include 'components/steps_nav.html' %}
+        <section class="space-compact-header">
+            <div class="space-compact-top">
+                <div class="space-compact-title-group">
+                    <div class="space-compact-kicker">
+                        <a href="/spaces" class="btn btn-xs btn-outline">
+                            {{ icon('arrow-left', 12) }}
+                            <span>{{ t('space.back_to_spaces') }}</span>
+                        </a>
+                        <span class="pill-badge pill-occasion-{{ space.occasion_type or 'tribute' }}">
+                            {{ occasion_badge_content(space.occasion_type) }}
+                        </span>
+                        <span class="pill-badge pill-vis-{{ space.visibility or 'public' }}">
+                            {{ visibility_badge_content(space.visibility, full_followers_label=True) }}
+                        </span>
+                        {% if space.event_date %}
+                            <span class="pill-badge pill-vis-public font-code">
+                                {{ icon('calendar', 11) }}
+                                <span>{{ space.event_date.strftime('%d/%m/%Y') if space.event_date.strftime is defined else space.event_date }}</span>
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <h1 class="space-compact-title">{{ space.title }}</h1>
+
+                    <div class="space-compact-meta">
+                        {% if space.owner %}
+                            <a href="/@{{ space.owner.username }}" style="display:inline-flex;align-items:center;gap:6px;">
+                                {% if space.owner.profile_image %}
+                                    <img src="{{ space.owner.profile_image }}" alt="{{ space.owner.name }}" class="avatar-circle" style="width:22px;height:22px;">
+                                {% else %}
+                                    <span class="avatar-circle" style="width:22px;height:22px;font-size:0.64rem;">{{ space.owner.initials }}</span>
+                                {% endif %}
+                                <span class="handle-link">@{{ space.owner.username }}</span>
+                            </a>
+                        {% endif %}
+                        {% if space.subtitle %}
+                            <span class="space-compact-subtitle">{{ space.subtitle }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="space-compact-actions">
+                    <button type="button" class="btn btn-xs btn-outline-pink btn-share-space" data-share-path="{{ share_path }}">
+                        <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                        <span>{{ t('space.share_link') }}</span>
+                    </button>
+                    {% if can_edit %}
+                        <button id="open-space-settings-btn-inline" type="button" class="btn btn-xs btn-primary" data-open-modal="space-settings-modal">
+                            <svg class="ui-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            <span>{{ t('space.settings') }}</span>
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <nav class="space-section-tabs" aria-label="{{ t('sidebar.current_space') }}">
+                <button type="button" class="space-tab-btn space-section-trigger {% if initial_sec == 1 %}active{% endif %}" data-step-target="1">
+                    {{ icon('sparkles', 14) }}
+                    <span>{{ t('wizard.step1') }}</span>
+                </button>
+                <button type="button" class="space-tab-btn space-section-trigger {% if initial_sec == 2 %}active{% endif %}" data-step-target="2">
+                    {{ icon('heart', 14) }}
+                    <span>{{ t('wizard.step2') }}</span>
+                </button>
+                <button type="button" class="space-tab-btn space-section-trigger {% if initial_sec == 4 %}active{% endif %}" data-step-target="4">
+                    {{ icon('message-square', 14) }}
+                    <span>{{ t('wizard.step4') }}</span>
+                    <span class="tab-count-pill">{{ wishes | length }}</span>
+                </button>
+            </nav>
+        </section>
+
         {% include 'components/step_welcome.html' %}
         {% include 'components/step_special_msg.html' %}
-        {% include 'components/step_terminal.html' %}
         {% include 'components/step_mural.html' %}
     </div>
 </div>

@@ -86,7 +86,7 @@
     <div class="modal-card modal-card-lg">
         <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
         <h2 class="modal-title">Editar Mensagem Especial</h2>
-        <p class="modal-subtitle">Personalize a homenagem poética exibida no Passo 2 (separe parágrafos com uma linha em branco).</p>
+        <p class="modal-subtitle">Personalize a homenagem poética exibida na seção de Mensagem (separe parágrafos com uma linha em branco).</p>
 
         <div class="modal-body-scroll">
             <form id="edit-special-form" class="form-container" data-space-slug="{{ space.slug }}">
@@ -112,7 +112,7 @@
     <div class="modal-card modal-card-lg">
         <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
         <h2 class="modal-title">Configurar Espaço de Celebração</h2>
-        <p class="modal-subtitle">Controle privacidade, permissões do mural, link secreto de convite e terminal interativo.</p>
+        <p class="modal-subtitle">Controle privacidade, permissões do mural e link secreto de convite.</p>
 
         <div class="modal-body-scroll">
             <form id="space-settings-form" class="form-container" data-space-slug="{{ space.slug }}">
@@ -161,10 +161,6 @@
                         </select>
                     </div>
                 </div>
-                <div class="form-group checkbox-group">
-                    <input type="checkbox" id="ss-terminal-enabled" name="terminal_enabled" value="y" {% if space.terminal_enabled %}checked{% endif %}>
-                    <label for="ss-terminal-enabled">Ativar Passo 3 (Terminal Interativo Dev) neste espaço</label>
-                </div>
                 <button type="submit" class="btn btn-primary btn-block">Salvar Configurações</button>
             </form>
 
@@ -180,62 +176,8 @@
 
             <div class="danger-zone-box">
                 <h4 class="danger-zone-title">Zona de Perigo — Apagar Celebração</h4>
-                <p class="form-help" style="color:#991b1b;">Remove permanentemente este espaço, todas as felicitações do mural e comandos do terminal.</p>
+                <p class="form-help" style="color:#991b1b;">Remove permanentemente este espaço e todas as felicitações do mural.</p>
                 <button type="button" id="delete-space-btn" class="btn btn-danger btn-sm" data-space-slug="{{ space.slug }}">Eliminar Este Espaço</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-{# Modal 4: Gerenciador de Comandos do Terminal do Espaço #}
-<div id="space-terminal-cmds-modal" class="modal-overlay" aria-hidden="true">
-    <div class="modal-card modal-card-lg">
-        <button type="button" class="modal-close-btn" data-close-modal aria-label="Fechar">{{ icon('x', 16) }}</button>
-        <h2 class="modal-title">Comandos do Terminal Dev</h2>
-        <p class="modal-subtitle">Adicione ou personalize comandos exclusivos para o terminal deste espaço de celebração.</p>
-
-        <div class="modal-body-scroll">
-            <form id="space-terminal-cmd-form" class="form-container" data-space-slug="{{ space.slug }}">
-                <div class="form-row-grid">
-                    <div class="form-group">
-                        <label for="st-cmd-name">Comando</label>
-                        <input type="text" id="st-cmd-name" name="command" class="form-control font-code" maxlength="60" placeholder="ex: deploy, coffee, equipa" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="st-cmd-resp">Resposta do Terminal</label>
-                        <input type="text" id="st-cmd-resp" name="response" class="form-control" maxlength="1500" placeholder="Texto exibido ao executar o comando..." required>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-primary btn-sm">Adicionar / Atualizar Comando</button>
-            </form>
-
-            <div class="table-scroll-wrap">
-                <table class="users-table">
-                    <thead>
-                        <tr>
-                            <th>Comando</th>
-                            <th>Resposta</th>
-                            <th style="width:90px;">Ação</th>
-                        </tr>
-                    </thead>
-                    <tbody id="space-terminal-cmds-tbody" data-space-slug="{{ space.slug }}">
-                        {% if terminal_cmds %}
-                            {% for cmd in terminal_cmds %}
-                                <tr data-cmd-id="{{ cmd.id }}">
-                                    <td class="font-code" style="color:var(--pink-primary);font-weight:700;">{{ cmd.command }}</td>
-                                    <td>{{ cmd.response }}</td>
-                                    <td>
-                                        <button type="button" class="btn btn-xs btn-danger-outline btn-delete-space-cmd" data-cmd-id="{{ cmd.id }}">Remover</button>
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        {% else %}
-                            <tr>
-                                <td colspan="3" style="text-align:center;color:var(--text-secondary);">Nenhum comando customizado ainda. Os comandos nativos (help, poetry, whoami, stack, stats) continuam ativos.</td>
-                            </tr>
-                        {% endif %}
-                    </tbody>
-                </table>
             </div>
         </div>
     </div>

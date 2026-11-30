@@ -7,12 +7,17 @@ import { renderIcon } from './icons.js';
 import { apiFetch, escapeHtml, safeUrl } from './utils.js';
 
 export function initHeader() {
-    // 1. Mobile Hamburger Toggle
+    // 1. Mobile Sidebar Drawer Toggle (#app-sidebar + #sidebar-backdrop)
     const toggleBtn = document.getElementById('header-toggle-btn');
-    const navExpandable = document.getElementById('header-nav-expandable');
+    const sidebar = document.getElementById('app-sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    const closeBtn = document.getElementById('sidebar-close-btn');
 
-    if (toggleBtn && navExpandable) {
-        const syncToggleIcons = (isOpen) => {
+    if (toggleBtn && sidebar) {
+        const setSidebarOpen = (isOpen) => {
+            sidebar.classList.toggle('open', isOpen);
+            if (backdrop) backdrop.classList.toggle('open', isOpen);
+            document.body.classList.toggle('sidebar-open', isOpen);
             toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
             const openIcon = toggleBtn.querySelector('.icon-open');
             const closeIcon = toggleBtn.querySelector('.icon-close');
@@ -21,32 +26,30 @@ export function initHeader() {
         };
 
         toggleBtn.addEventListener('click', () => {
-            const isOpen = navExpandable.classList.toggle('open');
-            syncToggleIcons(isOpen);
+            setSidebarOpen(!sidebar.classList.contains('open'));
         });
 
-        navExpandable.addEventListener('click', (e) => {
-            if (!navExpandable.classList.contains('open')) return;
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => setSidebarOpen(false));
+        }
+
+        if (backdrop) {
+            backdrop.addEventListener('click', () => setSidebarOpen(false));
+        }
+
+        sidebar.addEventListener('click', (e) => {
+            if (!sidebar.classList.contains('open')) return;
             const autoCloseTrigger = e.target.closest(
-                'a, #open-login-btn, #open-register-btn, #open-profile-btn, #open-notifications-btn, #open-admin-btn, #open-create-post-btn, #open-create-space-btn, [data-open-modal]'
+                'a, .space-section-trigger, .btn-share-space, #open-space-settings-btn, #open-login-btn, #open-register-btn, #open-profile-btn, #open-notifications-btn, #open-admin-btn, #open-create-post-btn, #open-create-space-btn, [data-open-modal]'
             );
             if (autoCloseTrigger) {
-                navExpandable.classList.remove('open');
-                syncToggleIcons(false);
-            }
-        });
-
-        document.addEventListener('click', (e) => {
-            if (navExpandable.classList.contains('open') && !toggleBtn.contains(e.target) && !navExpandable.contains(e.target)) {
-                navExpandable.classList.remove('open');
-                syncToggleIcons(false);
+                setSidebarOpen(false);
             }
         });
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && navExpandable.classList.contains('open')) {
-                navExpandable.classList.remove('open');
-                syncToggleIcons(false);
+            if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+                setSidebarOpen(false);
             }
         });
     }

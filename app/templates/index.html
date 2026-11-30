@@ -142,13 +142,6 @@
                         {% endif %}
                         <a href="/explore" class="feed-tab {% if active_tab == 'explore' %}active{% endif %}">{{ t('feed.tab_explore') }}</a>
                     </div>
-
-                    {% if current_user.is_authenticated %}
-                        <button type="button" class="btn btn-primary btn-xs btn-pill" data-open-modal="create-post-modal">
-                            {{ icon('plus', 13) }}
-                            <span>{{ t('feed.new_post') }}</span>
-                        </button>
-                    {% endif %}
                 </div>
 
                 <div class="filter-chips-row">

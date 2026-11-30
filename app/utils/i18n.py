@@ -50,7 +50,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "header.create_post_title": "Nova Partilha Dev",
         "header.create_post_desc": "Kudos, marco, snippet ou release",
         "header.create_space_title": "Nova Celebração",
-        "header.create_space_desc": "Espaço interativo de 4 passos",
+        "header.create_space_desc": "Galeria, mensagem especial e mural",
         "header.notifications": "Notificações e Pedidos",
         "header.notifications_aria": "Notificações",
         "header.admin": "Admin",
@@ -60,6 +60,9 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "header.logout_title": "Sair da Conta",
         "header.login": "Entrar",
         "header.register": "Cadastrar",
+        "sidebar.menu_section": "Menu",
+        "sidebar.current_space": "Espaço Atual",
+        "sidebar.close_menu": "Fechar menu",
         # Roles, ocasiões e visibilidade
         "role.admin": "Admin",
         "role.writer": "Escritor",
@@ -82,8 +85,8 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "hero.title_highlight": "crie elos",
         "hero.title_suffix": "na comunidade tech.",
         "hero.subtitle": (
-            "Crie espaços interativos de celebração com galeria, mensagem especial, "
-            "terminal dev e mural de felicitações — com privacidade por seguidores ou link de convite."
+            "Crie espaços interativos de celebração com galeria, mensagem especial e mural de "
+            "felicitações — com privacidade por seguidores ou link de convite."
         ),
         "hero.btn_new_space": "Nova Celebração",
         "hero.btn_new_post": "Nova Partilha Dev",
@@ -172,7 +175,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "spaces.title": "Espaços de Celebração",
         "spaces.subtitle": (
             "Explore homenagens públicas, celebrações da sua rede de devs ou gerencie "
-            "os seus próprios espaços de 4 passos."
+            "os seus próprios espaços de celebração."
         ),
         "spaces.cta_create": "Criar Espaço de Celebração",
         "spaces.cta_login": "Entrar para Criar Espaço",
@@ -335,8 +338,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "auth.login_link": "Entrar agora",
         "modal.create_space_title": "Criar Espaço de Celebração",
         "modal.create_space_subtitle": (
-            "Monte uma experiência interativa de 4 passos com galeria, carta especial, "
-            "terminal dev e mural de recados."
+            "Monte uma celebração completa com galeria de fotos, carta especial e mural de recados."
         ),
         "modal.create_space_btn": "Criar & Abrir Celebração",
         "modal.create_post_title": "Nova Partilha Dev",
@@ -419,7 +421,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "header.create_post_title": "New Dev Post",
         "header.create_post_desc": "Kudos, milestone, snippet or release",
         "header.create_space_title": "New Celebration",
-        "header.create_space_desc": "Interactive 4-step space",
+        "header.create_space_desc": "Gallery, special letter and wishes wall",
         "header.notifications": "Notifications & Requests",
         "header.notifications_aria": "Notifications",
         "header.admin": "Admin",
@@ -429,6 +431,9 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "header.logout_title": "Sign out",
         "header.login": "Sign in",
         "header.register": "Sign up",
+        "sidebar.menu_section": "Menu",
+        "sidebar.current_space": "Current Space",
+        "sidebar.close_menu": "Close menu",
         "role.admin": "Admin",
         "role.writer": "Writer",
         "role.user": "Member",
@@ -449,8 +454,8 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "hero.title_highlight": "build bonds",
         "hero.title_suffix": "in the tech community.",
         "hero.subtitle": (
-            "Create interactive celebration spaces with photo galleries, special letters, "
-            "dev terminal and a wishes wall — with follower or invite-link privacy."
+            "Create interactive celebration spaces with photo galleries, special letters and "
+            "a wishes wall — with follower or invite-link privacy."
         ),
         "hero.btn_new_space": "New Celebration",
         "hero.btn_new_post": "New Dev Post",
@@ -534,7 +539,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "post.react_clap": "Congrats",
         "spaces.title": "Celebration Spaces",
         "spaces.subtitle": (
-            "Explore public tributes, celebrations from your dev network or manage your own 4-step spaces."
+            "Explore public tributes, celebrations from your dev network or manage your own celebration spaces."
         ),
         "spaces.cta_create": "Create Celebration Space",
         "spaces.cta_login": "Sign in to Create Space",
@@ -684,7 +689,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "auth.login_link": "Sign in now",
         "modal.create_space_title": "Create Celebration Space",
         "modal.create_space_subtitle": (
-            "Build an interactive 4-step experience with gallery, special letter, dev terminal and wishes wall."
+            "Build a celebration space with a photo gallery, special letter and wishes wall."
         ),
         "modal.create_space_btn": "Create & Open Celebration",
         "modal.create_post_title": "New Dev Post",
@@ -766,7 +771,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "header.create_post_title": "Nueva Publicación Dev",
         "header.create_post_desc": "Kudos, logro, snippet o release",
         "header.create_space_title": "Nueva Celebración",
-        "header.create_space_desc": "Espacio interactivo de 4 pasos",
+        "header.create_space_desc": "Galería, mensaje especial y mural",
         "header.notifications": "Notificaciones y Solicitudes",
         "header.notifications_aria": "Notificaciones",
         "header.admin": "Admin",
@@ -776,6 +781,9 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "header.logout_title": "Cerrar Sesión",
         "header.login": "Entrar",
         "header.register": "Registrarse",
+        "sidebar.menu_section": "Menú",
+        "sidebar.current_space": "Espacio Actual",
+        "sidebar.close_menu": "Cerrar menú",
         "role.admin": "Admin",
         "role.writer": "Escritor",
         "role.user": "Miembro",
@@ -796,8 +804,8 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "hero.title_highlight": "crea lazos",
         "hero.title_suffix": "en la comunidad tech.",
         "hero.subtitle": (
-            "Crea espacios interactivos de celebración con galería, mensaje especial, "
-            "terminal dev y mural de felicitaciones — con privacidad por seguidores o enlace de invitación."
+            "Crea espacios interactivos de celebración con galería, mensaje especial y mural de "
+            "felicitaciones — con privacidad por seguidores o enlace de invitación."
         ),
         "hero.btn_new_space": "Nueva Celebración",
         "hero.btn_new_post": "Nueva Publicación",
@@ -881,7 +889,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "post.react_clap": "Felicidades",
         "spaces.title": "Espacios de Celebración",
         "spaces.subtitle": (
-            "Explora homenajes públicos, celebraciones de tu red o gestiona tus espacios de 4 pasos."
+            "Explora homenajes públicos, celebraciones de tu red o gestiona tus espacios de celebración."
         ),
         "spaces.cta_create": "Crear Espacio de Celebración",
         "spaces.cta_login": "Entrar para Crear Espacio",
@@ -1028,8 +1036,7 @@ TRANSLATIONS: Dict[str, Dict[str, str]] = {
         "auth.login_link": "Iniciar sesión",
         "modal.create_space_title": "Crear Espacio de Celebración",
         "modal.create_space_subtitle": (
-            "Crea una experiencia interactiva de 4 pasos con galería, mensaje especial, "
-            "terminal dev y mural."
+            "Crea una celebración con galería de fotos, mensaje especial y mural."
         ),
         "modal.create_space_btn": "Crear y Abrir Celebración",
         "modal.create_post_title": "Nueva Publicación Dev",
